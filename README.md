@@ -1,7 +1,9 @@
 # UNIVERSAL_LOG (v7.6.0)
 
 [![CI/CD Pipeline](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml/badge.svg)](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/tag/v7.6.0)
+[![PyPI version](https://img.shields.io/pypi/v/universal-log-ts.svg)](https://pypi.org/project/universal-log-ts/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637051.svg)](https://doi.org/10.5281/zenodo.24637051)
+[![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/latest)
 [![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb)
@@ -243,6 +245,27 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 - [Testing Guide](docs/testing_guide.md)
 - [Real Datasets Guide](docs/real_datasets_guide.md)
 - [Project Summary](PROJECT_SUMMARY.md)
+
+---
+
+## Citation
+
+If you use `UNIVERSAL_LOG` (`universal-log-ts`) in your research, please cite the archived Zenodo release ([`CITATION.cff`](CITATION.cff)):
+
+- **Concept DOI (all versions):** [`10.5281/zenodo.24637051`](https://doi.org/10.5281/zenodo.24637051)
+- **Version DOI (`v7.6.0.post1`):** [`10.5281/zenodo.24637052`](https://doi.org/10.5281/zenodo.24637052)
+
+```bibtex
+@software{drasse_menard_2026_universal_log,
+  author       = {Drasse-M{\'e}nard, Zackary},
+  title        = {{UNIVERSAL\_LOG}: Domain-Agnostic Structural Threshold Detection and Multi-Null Falsification in Time Series},
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v7.6.0.post1},
+  doi          = {10.5281/zenodo.24637051},
+  url          = {https://doi.org/10.5281/zenodo.24637051}
+}
+```
 
 ---
 
