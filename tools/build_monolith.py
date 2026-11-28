@@ -111,7 +111,7 @@ def main() -> None:
             raise SystemExit(f"Monolith out of date: {OUT}")
         print(f"OK: {OUT} matches package")
         return
-    OUT.write_text(content, encoding="utf-8")
+    OUT.write_text(content, encoding="utf-8", newline="\n")
     print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB)")
 
 

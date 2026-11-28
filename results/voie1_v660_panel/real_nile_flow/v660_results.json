@@ -1,0 +1,222 @@
+{
+  "version": "v6.6.0-holographic-calibrated",
+  "status": "ok",
+  "elapsed_seconds": 2.77,
+  "metadata": {
+    "csv_path": "c:\\Users\\citys\\Desktop\\11-27-2026\\datasets_real\\real_nile_flow.csv",
+    "data_hash_sha256": "a43a5d1347a9efc2b68156aadaf7874b0418cff354cb1036f20f340aceb2c4ba",
+    "control": "year",
+    "target": "flow",
+    "n": 100,
+    "seed": 42,
+    "n_null": 39
+  },
+  "threshold": {
+    "T0_raw": 1899.0,
+    "T0_pct": 28.28,
+    "cohen_d": -2.9641170928863643,
+    "p_scan": 0.0014992503748125937,
+    "cascade": {
+      "status": "ok",
+      "T_minus2": {
+        "idx": 24,
+        "control_value": 1895.0,
+        "metric_value": -24.025769028197885,
+        "absolute_metric": 24.025769028197885,
+        "derivative_order": "F2"
+      },
+      "T_minus1": {
+        "idx": 27,
+        "control_value": 1898.0,
+        "metric_value": -69.55413871565474,
+        "absolute_metric": 69.55413871565474,
+        "derivative_order": "F1"
+      },
+      "T0": {
+        "idx": 28,
+        "control_value": 1899.0,
+        "f1_velocity": -60.007113670763545,
+        "f2_acceleration": 13.486348020181993,
+        "derivative_order": "F1+F2"
+      },
+      "T_plus1": {
+        "idx": 44,
+        "control_value": 1915.0,
+        "metric_value": 47.39232803369367,
+        "absolute_metric": 47.39232803369367,
+        "derivative_order": "F1"
+      },
+      "T_plus2": {
+        "idx": 42,
+        "control_value": 1913.0,
+        "metric_value": 33.82739559728151,
+        "absolute_metric": 33.82739559728151,
+        "derivative_order": "F2"
+      },
+      "derivative_specification": "gradient(y_smooth, p_coord); gradient(F1, p_coord)",
+      "smoothing": "Gaussian",
+      "gaussian_sigma": 2.0
+    }
+  },
+  "holographic_tension_calibrated": {
+    "version": "v6.6.0-holographic-calibrated",
+    "control_col": "year",
+    "n_samples": 100,
+    "phi_lag1": 0.5051,
+    "D_vector": {
+      "d_sat": 1.5591,
+      "d_crit": 2.0983,
+      "d_div": 2.07,
+      "H0_UnionFind": 2.07
+    },
+    "Delta_tension": 0.5109,
+    "Delta_calibrated_perm": {
+      "null_median": 0.5221,
+      "shift": -0.0112,
+      "z": -0.05,
+      "p": 0.975
+    },
+    "Delta_calibrated_ar1": {
+      "null_median": 0.5277,
+      "shift": -0.0169,
+      "z": -0.1,
+      "p": 0.85
+    },
+    "T_gap_calibrated_perm": -0.0516,
+    "triangulation": {
+      "preset": "default",
+      "trio": [
+        "Higuchi",
+        "InformationD1",
+        "LevinaBickel"
+      ],
+      "trio_values": {
+        "Higuchi": 1.8964,
+        "InformationD1": 1.5245,
+        "LevinaBickel": 1.9243
+      },
+      "trio_gap_E": 0.0279,
+      "trio_calibrated_perm": {
+        "null_median": 0.0231,
+        "shift": 0.0048,
+        "z": 0.07,
+        "p": 0.925
+      },
+      "trio_calibrated_ar1": {
+        "null_median": 0.1928,
+        "shift": -0.1649,
+        "z": -1.36,
+        "p": 0.2
+      }
+    },
+    "dominant_regime": "null_indistinguishable",
+    "dominant_regime_relative": "null_indistinguishable|control=year",
+    "regime_note": "Indistinguable d'une permutation aléatoire (bruit blanc) : aucun régime structurel affirmé.",
+    "relative_layer": {
+      "z_by_estimator": {
+        "Higuchi": -0.0248,
+        "Katz": 0.4352,
+        "Petrosian": -0.4308,
+        "Sevcik": -0.2131,
+        "BoxCounting": -0.162,
+        "DFA": -0.6092,
+        "CorrelationD2": -0.2202,
+        "GrassbergerProcaccia": 0.3285,
+        "InformationD1": -0.2043,
+        "TwoNN": 0.0727,
+        "FisherDimension": 4.2731,
+        "LevinaBickel": -0.0113,
+        "PCA_Participation": 0.0685,
+        "LocalPCA": 1.0003,
+        "GraphCluster": -0.6012,
+        "H0_UnionFind": 0.059,
+        "SpectralBeta": -0.5909,
+        "Hurst": -0.4488,
+        "SampleEn": -0.1788,
+        "PermutationEntropy": -0.4602,
+        "LyapunovRosenstein": -0.9266,
+        "KolmogorovLZ": -0.459,
+        "Autocorr1": -0.6962
+      },
+      "cohen_between_classes": {
+        "saturation_vs_divergence": 0.5786,
+        "saturation_vs_criticality": 0.7752,
+        "criticality_vs_divergence": -0.5254
+      }
+    },
+    "estimators": {
+      "Higuchi": 1.89644,
+      "Katz": 2.84958,
+      "Petrosian": 1.05512,
+      "Sevcik": 1.50609,
+      "BoxCounting": 1.61214,
+      "DFA": 0.68532,
+      "CorrelationD2": 1.49149,
+      "GrassbergerProcaccia": 2.6284,
+      "InformationD1": 1.52451,
+      "TwoNN": 2.09831,
+      "FisherDimension": 10.80225,
+      "LevinaBickel": 1.92433,
+      "PCA_Participation": 2.08976,
+      "LocalPCA": 4.02046,
+      "GraphCluster": 0.70205,
+      "H0_UnionFind": 2.06999,
+      "SpectralBeta": 0.72333,
+      "Hurst": 1.01781,
+      "SampleEn": 1.57719,
+      "PermutationEntropy": 0.99417,
+      "LyapunovRosenstein": 0.02771,
+      "KolmogorovLZ": 0.99658,
+      "Autocorr1": 0.50505
+    }
+  },
+  "L7b_robustesse": {
+    "version": "L7b-ROBUSTESSE-v6.6.0",
+    "verdict": "ROBUSTE",
+    "lecture": "Rupture localisée stable, significative contre permutations et substitut autocorrélé.",
+    "checks": {
+      "scan_permutation": {
+        "statut": "PASS",
+        "detail": "|d|=2.96, p_scan=0.0015"
+      },
+      "stabilite_multi_fenetres": {
+        "statut": "PASS",
+        "detail": "stability=0.88 (seuil 0.60)"
+      },
+      "surrogate_autocorrele": {
+        "statut": "PASS",
+        "detail": "model=ar1, p=0.0100"
+      },
+      "coherence_split_half": {
+        "statut": "PASS",
+        "detail": "opposite_significant=False"
+      },
+      "controle_monotone": {
+        "statut": "PASS",
+        "detail": "|rho|=0.44"
+      }
+    }
+  },
+  "csd_consensus": {
+    "status": "ok",
+    "window": 20,
+    "rho_variance": -0.6929,
+    "p_variance": 0.95,
+    "rho_ar1": -0.3314,
+    "p_ar1": 0.925,
+    "csd_detected": false
+  },
+  "estimator_redundancy": {
+    "status": "ok",
+    "n_windows": 14,
+    "mean_abs_spearman": 0.4011,
+    "n_redundant_pairs_ge_085": 1,
+    "top_redundant_pairs": [
+      {
+        "a": "PCA_Participation",
+        "b": "Autocorr1",
+        "rho": -0.978
+      }
+    ]
+  }
+}

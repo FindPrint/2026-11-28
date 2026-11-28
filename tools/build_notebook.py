@@ -151,7 +151,7 @@ def main() -> None:
             raise SystemExit(f"Notebook monolith out of date: {OUT}")
         print(f"OK: {OUT} matches package")
         return
-    OUT.write_text(content, encoding="utf-8")
+    OUT.write_text(content, encoding="utf-8", newline="\n")
     n_cells = len(json.loads(content)["cells"])
     print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB, {n_cells} cells)")
 

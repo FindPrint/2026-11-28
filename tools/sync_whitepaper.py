@@ -39,6 +39,17 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def sha256_text_lf(path: Path) -> str:
+    """OS-independent SHA-256 over UTF-8 text with normalized LF newlines."""
+    norm = path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()
+
+
+def kb_text_lf(path: Path) -> float:
+    norm = path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    return len(norm.encode("utf-8")) / 1024.0
+
+
 def line_count(path: Path) -> int:
     return len(path.read_text(encoding="utf-8", errors="replace").splitlines())
 
@@ -81,6 +92,7 @@ def build_auto_sync_block() -> str:
     tool_files = sorted((ROOT / "tools").glob("*.py"))
 
     v1_path = ROOT / "tracks" / "voie_1_holographique_v6.5.0" / "universal_v6.5.0_cohen.py"
+    v1b_path = ROOT / "tracks" / "voie_1_holographique_v6.6.0" / "universal_v6.6.0_calibrated.py"
     v2_path = ROOT / "tracks" / "voie_2_socle_p1_p8_v7.1.5" / "UNIVERSAL_LOG_v7.1.5_universal.py"
     mono_py = ROOT / "monoliths" / f"UNIVERSAL_LOG_v{version}_universal.py"
     mono_nb = ROOT / "monoliths" / f"UNIVERSAL_LOG_v{version}_universal.ipynb"
@@ -88,12 +100,13 @@ def build_auto_sync_block() -> str:
     def _file_stats(p: Path) -> Tuple[str, str, str]:
         if not p.exists():
             return ("absent", "—", "—")
-        kb = f"{p.stat().st_size / 1024:.1f} Ko"
+        kb = f"{kb_text_lf(p):.1f} Ko"
         lc = f"{line_count(p):,} lignes".replace(",", " ") if p.suffix == ".py" else "notebook JSON"
-        h = sha256_file(p)[:12]
+        h = sha256_text_lf(p)[:12]
         return (lc, kb, f"`{h}`")
 
     v1_lc, v1_kb, v1_h = _file_stats(v1_path)
+    v1b_lc, v1b_kb, v1b_h = _file_stats(v1b_path)
     v2_lc, v2_kb, v2_h = _file_stats(v2_path)
     mp_lc, mp_kb, mp_h = _file_stats(mono_py)
     mn_lc, mn_kb, mn_h = _file_stats(mono_nb)
@@ -117,7 +130,8 @@ def build_auto_sync_block() -> str:
         "| Composant | Quantité / Métrique | Détail / Empreinte SHA-256 (12 hex) |",
         "|---|---|---|",
         f"| **Version canonique (Voie 3)** | `v{version}` | `universal_log/` ({len(pkg_files)} modules, {pkg_lines} lignes) |",
-        f"| **Voie 1 (`v6.5.0` holographique)** | {v1_lc} ({v1_kb}) | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` · {v1_h} |",
+        f"| **Voie 1 (`v6.5.0` holographique origine)** | {v1_lc} ({v1_kb}) | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` · {v1_h} |",
+        f"| **Voie 1.1 (`v6.6.0` holographique calibrée)** | {v1b_lc} ({v1b_kb}) | `tracks/voie_1_holographique_v6.6.0/universal_v6.6.0_calibrated.py` · {v1b_h} |",
         f"| **Voie 2 (`v7.1.5` socle P1–P8)** | {v2_lc} ({v2_kb}) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · {v2_h} |",
         f"| **Voie 3 — Monolithe `.py`** | {mp_lc} ({mp_kb}) | `monoliths/UNIVERSAL_LOG_v{version}_universal.py` · {mp_h} |",
         f"| **Voie 3 — Monolithe `.ipynb`** | {mn_lc} ({mn_kb}) | `monoliths/UNIVERSAL_LOG_v{version}_universal.ipynb` · {mn_h} |",
@@ -181,14 +195,14 @@ def main() -> None:
         updated = append_changelog_entry(updated, args.log)
 
     if args.check:
-        if updated != original:
+        if updated.replace("\r\n", "\n") != original.replace("\r\n", "\n"):
             raise SystemExit(
                 f"LIVRE_BLANC.md AUTO-SYNC block is out of date. Run: python tools/sync_whitepaper.py"
             )
         print(f"OK: {WHITEPAPER.name} is synchronized with the repository")
         return
 
-    WHITEPAPER.write_text(updated, encoding="utf-8")
+    WHITEPAPER.write_text(updated, encoding="utf-8", newline="\n")
     print(f"Updated {WHITEPAPER} ({WHITEPAPER.stat().st_size / 1024:.1f} KB)")
 
 

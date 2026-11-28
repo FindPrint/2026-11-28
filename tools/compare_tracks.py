@@ -21,6 +21,7 @@ from typing import Any, Dict, List
 
 ROOT = Path(__file__).resolve().parent.parent
 V1_SCRIPT = ROOT / "tracks" / "voie_1_holographique_v6.5.0" / "universal_v6.5.0_cohen.py"
+V1B_SCRIPT = ROOT / "tracks" / "voie_1_holographique_v6.6.0" / "universal_v6.6.0_calibrated.py"
 V2_SCRIPT = ROOT / "tracks" / "voie_2_socle_p1_p8_v7.1.5" / "UNIVERSAL_LOG_v7.1.5_universal.py"
 
 
@@ -63,6 +64,44 @@ def run_voie_1(csv_path: str, control: str, target: str, out_dir: Path, seed: in
         "trio_gap_E": trio.get("trio_gap_E"),
         "D_vector": holo.get("D_vector"),
         "T_log_class_median": (holo.get("geometric_layer") or {}).get("T_log_class_median"),
+        "L7b_verdict": l7b.get("verdict"),
+    }
+
+
+def run_voie_1b(csv_path: str, control: str, target: str, out_dir: Path, seed: int) -> Dict[str, Any]:
+    od = out_dir / "voie_1_1_v6.6.0"
+    od.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        sys.executable,
+        str(V1B_SCRIPT),
+        "--input", csv_path,
+        "--control", control,
+        "--target", target,
+        "--seed", str(seed),
+        "--output", str(od),
+    ]
+    t0 = time.time()
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    dt = round(time.time() - t0, 2)
+    rp = od / "v660_results.json"
+    if proc.returncode != 0 or not rp.exists():
+        return {"track": "Voie 1.1 (v6.6.0)", "status": "error", "elapsed_s": dt, "stderr": proc.stderr[-400:]}
+    res = json.loads(rp.read_text(encoding="utf-8"))
+    holo = res.get("holographic_tension_calibrated") or {}
+    th = res.get("threshold") or {}
+    l7b = res.get("L7b_robustesse") or {}
+    return {
+        "track": "Voie 1.1 (v6.6.0 holographique calibrée)",
+        "status": "ok",
+        "elapsed_s": dt,
+        "threshold_T0": th.get("T0_raw"),
+        "cohen_d": th.get("cohen_d"),
+        "p_scan": th.get("p_scan"),
+        "regime": holo.get("dominant_regime"),
+        "Delta_tension": holo.get("Delta_tension"),
+        "Delta_p_perm": (holo.get("Delta_calibrated_perm") or {}).get("p"),
+        "Delta_p_ar1": (holo.get("Delta_calibrated_ar1") or {}).get("p"),
+        "H0_UnionFind": (holo.get("D_vector") or {}).get("H0_UnionFind"),
         "L7b_verdict": l7b.get("verdict"),
     }
 
@@ -157,7 +196,7 @@ def main() -> None:
     ap.add_argument("--input", required=True, help="Path to CSV file.")
     ap.add_argument("--control", required=True, help="Control column name.")
     ap.add_argument("--target", required=True, help="Target column name.")
-    ap.add_argument("--tracks", default="3", help="Comma-separated tracks to run: e.g. '3', '2,3', or '1,2,3'.")
+    ap.add_argument("--tracks", default="3", help="Comma-separated tracks to run: e.g. '3', '1b,3', or '1,1b,2,3'.")
     ap.add_argument("--complexity-diagnostics", action="store_true", help="Enable calibrated T_log + L7 on Voie 3.")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--output", default="results/track_comparison")
@@ -170,6 +209,8 @@ def main() -> None:
 
     if "1" in selected:
         rows.append(run_voie_1(args.input, args.control, args.target, out_dir, args.seed))
+    if "1b" in selected:
+        rows.append(run_voie_1b(args.input, args.control, args.target, out_dir, args.seed))
     if "2" in selected:
         rows.append(run_voie_2(args.input, args.control, args.target, out_dir, args.seed))
     if "3" in selected:
