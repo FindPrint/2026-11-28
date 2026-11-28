@@ -1,0 +1,82 @@
+{
+  "version": "7.4.0",
+  "created_utc": "2026-11-28T15:18:24.037706+00:00",
+  "frozen_code_sha256": {
+    "universal_log/config.py": "d27ea0a644fe17eed82379bc4e5975089f58fd20a0c8823a109aaf222be606b1",
+    "universal_log/detection.py": "f8eb0d34a0b4b5a8fb44492beffcd69600414c872a5d9b94fa8a281e2d4ecbf3",
+    "universal_log/falsification.py": "46aabf2ffafed6be3308680db692f6974c75a2de80e5700d28a60eec4787c2d8",
+    "universal_log/pipeline.py": "aa8fe909373cdc24e60017b6a7b192b67a2249f5af16f0b372e3c804e585b640",
+    "universal_log/data.py": "37160b873becd385c53e20d9e9a3df86be5005359bd652021a88d390d101e8a9",
+    "universal_log/levels.py": "bcc34214ac94e8208ce69f0ae17bb4026c357c40ccafb2de2d062a2aa7a011ee",
+    "universal_log/stats.py": "985189924659c7b231d1bef967583974f0d718b6c28f22ca138a55d9174377e2"
+  },
+  "protocol": "Columns, URLs, and negative-control flags were fixed before any download. analyze() is not called here. Any code/data hash mismatch aborts evaluation.",
+  "datasets": [
+    {
+      "file": "holdout_v740_south_atlantic_pressure.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-30&longitude=-20&start_date=2024-08-01&end_date=2024-08-14&hourly=pressure_msl&timezone=UTC",
+      "control": "hour_index",
+      "target": "pressure_msl",
+      "expected_negative_control": true,
+      "n_rows": 336,
+      "description": "Negative control: two weeks hourly sea-level pressure in South Atlantic 30S 20W (Aug 2024)",
+      "sha256": "62aeada1664632ce2fb319ced5728435f01d8a685390700fed01601292c8d4b4"
+    },
+    {
+      "file": "holdout_v740_indian_ocean_temp.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-15&longitude=75&start_date=2024-05-01&end_date=2024-05-14&hourly=temperature_2m&timezone=UTC",
+      "control": "hour_index",
+      "target": "temperature_2m",
+      "expected_negative_control": true,
+      "n_rows": 336,
+      "description": "Negative control: two weeks hourly 2m temperature in Indian Ocean 15S 75E (May 2024)",
+      "sha256": "c7af490bfa9329aa40f82843b06d33ff8abcb5aad2ccd669fdf7e07357d3343d"
+    },
+    {
+      "file": "holdout_v740_brain_net2_rh.csv",
+      "kind": "seaborn_brain_2_1_rh",
+      "url": "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/brain_networks.csv",
+      "control": "tr_index",
+      "target": "bold_net2_node1_rh",
+      "expected_negative_control": true,
+      "n_rows": 920,
+      "description": "Negative control: resting-state human cortical fMRI BOLD network 2 node 1 right hemisphere",
+      "sha256": "a27d2804f8af43829a91420753274956fdae24b3b2c734aba62907595630b27a"
+    },
+    {
+      "file": "holdout_v740_tokyo_solar_2021.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=35.68&longitude=139.77&start_date=2021-01-01&end_date=2021-12-31&daily=shortwave_radiation_sum&timezone=UTC",
+      "control": "day_index",
+      "target": "shortwave_radiation_sum",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "Unlabeled test: ERA5 daily shortwave solar radiation in Tokyo (2021)",
+      "sha256": "fb5ad2490a34ced8e1e14b920e681b794c34ddcf015f4788f0813d6be7594bc1"
+    },
+    {
+      "file": "holdout_v740_nairobi_rain_2021.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-1.29&longitude=36.82&start_date=2021-01-01&end_date=2021-12-31&daily=precipitation_sum&timezone=UTC",
+      "control": "day_index",
+      "target": "precipitation_sum",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "Unlabeled test: ERA5 daily precipitation sum in Nairobi (2021)",
+      "sha256": "271b0c5789aa64a7d28a6bd114e6d40f10dd5d10df47917f8b11f5db6786e903"
+    },
+    {
+      "file": "holdout_v740_usgs_eq_m45_2022.csv",
+      "kind": "usgs_eq_daily_2022",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2022-01-01&endtime=2022-12-31&minmagnitude=4.5",
+      "control": "day_index",
+      "target": "n_events",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "Unlabeled test: USGS global daily earthquake counts M>=4.5 (2022)",
+      "sha256": "876a6e0cd1f8fb51bff066067ec99a428108085cdd660abd532d99fec4268e58"
+    }
+  ]
+}

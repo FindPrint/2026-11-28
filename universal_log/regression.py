@@ -1,0 +1,181 @@
+# -*- coding: utf-8 -*-
+"""Fast built-in regression test suite (--self-test)."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import math
+import tempfile
+from typing import Any, Dict, List
+
+import numpy as np
+
+from .config import UniversalConfig
+from .data import demo_dataset
+from .diagnostics import estimator_validation_suite
+from .estimators import ESTIMATORS, UNIQUE_ESTIMATORS, est_boxcount, est_lz_complexity
+from .pipeline import analyze
+from .prediction import predict_universal
+
+
+def run_regression_tests() -> Dict[str, Any]:
+    """Run comprehensive non-regression checks across core pipeline invariants."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        checks: List[Dict[str, Any]] = []
+
+        def _check(name: str, ok: bool, detail: str = "") -> None:
+            checks.append({"name": name, "passed": bool(ok), "detail": str(detail)[:200]})
+
+        cfg = UniversalConfig(mode="fast", verbose=False)
+        with contextlib.redirect_stdout(io.StringIO()):
+            res = analyze(demo_dataset("step", n=200), config=cfg, output_dir=f"{tmpdir}/step")
+
+        _check("step finds threshold", res.get("scan", {}).get("status") == "ok")
+        _check(
+            "adjusted scan null p present",
+            math.isfinite(res.get("scan", {}).get("p_channel_adjusted", float("nan"))),
+        )
+        _check(
+            "L6 disabled in core",
+            res.get("levels", {}).get("L6_prediction", {}).get("status") == "disabled_in_core",
+        )
+        _check(
+            "L5 single-pass contrast on default path",
+            res.get("levels", {}).get("L5_complexity", {}).get("status") == "ok"
+            and res.get("levels", {}).get("L5_complexity", {}).get("mode") == "single_pass_contrast"
+            and res.get("levels", {}).get("L7_interactions", {}).get("status") == "disabled_by_default",
+        )
+        _check(
+            "L4 signal present",
+            res.get("levels", {}).get("L4_signal", {}).get("status") == "ok",
+        )
+        _check(
+            "relative windows applied",
+            res.get("config", {}).get("window_sizes")
+            == sorted({max(8, 200 // 10), max(8, 200 // 5), max(8, 200 // 3)}),
+        )
+
+        # Explicit opt-in enables exploratory T_log and L7 interactions
+        cfg_exp = UniversalConfig(mode="fast", verbose=False, run_complexity_diagnostics=True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            res_exp = analyze(demo_dataset("step", n=200), config=cfg_exp, output_dir=f"{tmpdir}/step_exp")
+        _check(
+            "T_log calibrated on step (exploratory opt-in)",
+            bool(res_exp.get("t_log_target", {}).get("calibrated")),
+        )
+        _check(
+            "L7 interactions ok (exploratory opt-in)",
+            res_exp.get("levels", {}).get("L7_interactions", {}).get("status") == "ok",
+        )
+
+        # Null series MUST produce Grade D
+        cfg2 = UniversalConfig(mode="fast", verbose=False)
+        with contextlib.redirect_stdout(io.StringIO()):
+            res_null = analyze(
+                demo_dataset("null", n=200), config=cfg2, output_dir=f"{tmpdir}/null"
+            )
+        _check(
+            "null yields grade D",
+            res_null.get("grade", {}).get("grade") == "D",
+            f"grade={res_null.get('grade', {}).get('grade')}",
+        )
+
+        # Predict refused by default
+        _check("predict refused on empty", predict_universal([], "").get("status") == "refused")
+        _check(
+            "predict refused on mixed/weak",
+            predict_universal([res, res_null], "test question").get("status") == "refused",
+        )
+
+        # Permuted control collapses
+        pc = res.get("falsification", {}).get("permuted_control_same_cut", {})
+        _check(
+            "permuted control collapses",
+            math.isfinite(pc.get("d_permuted_median", float("nan")))
+            and abs(pc.get("d_permuted_median", 999)) < 0.5 * abs(pc.get("d_observed", 0)),
+        )
+
+        # Walk-forward tracks abstentions & conservative F1
+        wf = res.get("walk_forward", {})
+        _check(
+            "walk-forward tracks abstentions",
+            "n_abstentions" in wf and "mean_f1_conservative" in wf,
+        )
+
+        # Candidates respect [w, n-w) for n > 400
+        cfg_big = UniversalConfig(mode="fast", verbose=False)
+        with contextlib.redirect_stdout(io.StringIO()):
+            res_big = analyze(
+                demo_dataset("step", n=1000, seed=42),
+                config=cfg_big,
+                output_dir=f"{tmpdir}/big",
+            )
+        w_big = res_big.get("config", {}).get("window_sizes", [80])[0]
+        idx_big = res_big.get("scan", {}).get("idx")
+        _check(
+            "candidate index inside [w, n-w)",
+            idx_big is not None and w_big <= idx_big < 1000 - w_big,
+            f"idx={idx_big} w={w_big}",
+        )
+
+        # 29 estimators registered and LZ / BoxCount distinguish noise from line
+        _check("29 estimators registered", len(ESTIMATORS) == 29, f"unique={len(UNIQUE_ESTIMATORS)}")
+        rng = np.random.default_rng(42)
+        white = rng.normal(0.0, 1.0, 200)
+        line = np.linspace(0.0, 10.0, 200)
+        _check(
+            "LZ distinguishes noise vs line",
+            est_lz_complexity(white) > 3.0 * est_lz_complexity(line),
+            f"white={est_lz_complexity(white):.3f} line={est_lz_complexity(line):.3f}",
+        )
+        _check(
+            "BoxCount distinguishes noise vs line",
+            est_boxcount(white) > est_boxcount(line) + 0.2,
+            f"white={est_boxcount(white):.3f} line={est_boxcount(line):.3f}",
+        )
+
+        # Config immutability across consecutive analyze() calls
+        cfg_mut = UniversalConfig(mode="fast", verbose=False)
+        ws_before = list(cfg_mut.window_sizes)
+        with contextlib.redirect_stdout(io.StringIO()):
+            analyze(demo_dataset("step", n=120), config=cfg_mut, output_dir=f"{tmpdir}/mut1")
+            analyze(demo_dataset("step", n=300), config=cfg_mut, output_dir=f"{tmpdir}/mut2")
+        _check("config not mutated by analyze()", list(cfg_mut.window_sizes) == ws_before)
+
+        # Single window stability == 0
+        cfg_1w = UniversalConfig(
+            mode="fast", verbose=False, use_relative_windows=False, window_sizes=[50]
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            res_1w = analyze(
+                demo_dataset("step", n=200), config=cfg_1w, output_dir=f"{tmpdir}/1w"
+            )
+        _check(
+            "single window stability is 0.0",
+            res_1w.get("falsification", {}).get("multi_window", {}).get("stability") == 0.0,
+        )
+
+        # Optional segmented validation smoke check
+        suite = estimator_validation_suite(
+            np.sin(np.linspace(0, 20, 100)) + np.random.default_rng(7).normal(0, 0.1, 100),
+            seed=123,
+            n_mc_paths=50,
+            threshold_idx=50,
+        )
+        _check(
+            "29 estimators across 3 segmented cohorts",
+            all(
+                len(suite.get("stages", {}).get(st, {}).get("per_estimator", {})) == 29
+                for st in ("initial", "pre_threshold", "post_threshold")
+            ),
+        )
+
+        ok_all = all(c["passed"] for c in checks)
+        print(
+            f"[REGRESSION] {'ALL PASSED' if ok_all else 'FAILED'}: "
+            f"{sum(c['passed'] for c in checks)}/{len(checks)}"
+        )
+        for c in checks:
+            print(f"  {'PASS' if c['passed'] else 'FAIL'} {c['name']} {c['detail']}")
+        return {"all_passed": ok_all, "checks": checks}

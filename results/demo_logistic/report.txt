@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.4.0-universal — Universal Threshold & Falsification Report
+Control: time | Target: value | n = 200 | Fluxes: 1
+Grade: C — weak evidence — do not base decisions on this threshold
+Reasons: AR1 surrogate null failed (level_shift, phi=0.90, p_ar1=0.274 > 0.05) — break may be autocorrelation/random-walk artifact; strong monotonic trend Spearman rho=0.94 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift
+Threshold T0 (level_shift): time = 102 | effect_d = 3.855 CI95% [3.223, 5.167] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 1.236 | post_stat = 3.013
+Direction L1: up | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (102/98 pts, 13 dimension estimators):
+  TwoNN                   : left=2.3121  right=2.0758  delta=-0.2363
+  DFA                     : left=1.4243  right=1.5132  delta=+0.0889
+  GrassbergerProcaccia    : left=2.2327  right=2.1481  delta=-0.0846
+  InformationD1           : left=1.0284  right=1.1013  delta=+0.0729
+  CorrelationD2           : left=0.8626  right=0.9025  delta=+0.0400
+  LocalPCA                : left=3.5820  right=3.5424  delta=-0.0396
+  BoxCounting             : left=1.3739  right=1.4113  delta=+0.0374
+  Higuchi                 : left=1.6648  right=1.6935  delta=+0.0287
+Evaluated channels (m=4): level=102.0 (d=3.86, p_adj=0.0020) | jump=107.0 (d=2.49, p_adj=1.0000) | slope=133.0 (t=-39.93, p_adj=0.0020) | vol=108.0 (d=-0.86, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [62, 78, 100, 120, 136]
+Walk-forward F1: 1.0 (conservative: 1.0) | Multi-window stability: 0.976311330613516
+Rename invariance: True (P3)
+Manifest: sha256=8d3d15d5ca0c8562... seed=42 mode=fast elapsed=3.89s
+Limits: detection + falsification only. Independent replication required before action.

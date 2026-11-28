@@ -1,0 +1,207 @@
+# Technical Documentation — UNIVERSAL_LOG (v7.4.0)
+
+## Table of Contents
+
+1. [Modular Architecture](#modular-architecture)
+2. [Design Principles (v7)](#design-principles-v7)
+3. [Data Ingestion & Universal Contract](#data-ingestion--universal-contract)
+4. [Threshold Detection & Multi-Channel Scans](#threshold-detection--multi-channel-scans)
+5. [Two-Stage Permutation Refinement](#two-stage-permutation-refinement)
+6. [The 29 Complexity Estimators & Calibrated T_log](#the-29-complexity-estimators--calibrated-t_log)
+7. [Falsification Suite & Evidence Grading](#falsification-suite--evidence-grading)
+8. [Walk-Forward Validation](#walk-forward-validation)
+9. [Levels L1–L7 & Locked Prediction](#levels-l1l7--locked-prediction)
+10. [Reproducibility & Measured Performance](#reproducibility--measured-performance)
+
+---
+
+## Modular Architecture
+
+```text
+universal_log/
+├── config.py        -> UniversalConfig, MODE_PRESETS, mathematical constants
+├── data.py          -> UniversalDataset, load_universal_dataset, synthetic demos
+├── stats.py         -> cohen_d, bootstrap_ci_cohen_d, permutation_p_value, stability_weight
+├── estimators.py    -> 29 complexity/statistical estimators + permutation-calibrated compute_tlog
+├── detection.py     -> Vectorized sliding scans, structural channels, two-stage permutation refinement, cascade
+├── falsification.py -> falsification_suite, walk_forward, grade_evidence (monotonic level_shift cap to C)
+├── diagnostics.py   -> Optional 3-cohort MC & Step 1-4 trajectory diagnostics
+├── levels.py        -> L1..L4 structural summary, L5 single-pass roughness contrast (default), L7 segment interactions (opt-in)
+├── prediction.py    -> Locked cross-study predict_universal() (behind --complexity-diagnostics)
+├── pipeline.py      -> analyze() orchestrator + JSON/CSV/TXT/HTML serialization
+├── report_html.py   -> Self-contained HTML5/SVG report generator (offline, zero CDN)
+├── regression.py    -> run_regression_tests() (--self-test)
+└── cli.py           -> Command-line interface
+```
+
+---
+
+## Design Principles (v7)
+
+- **P1 (Zero domain priors):** No column name triggers domain behavior; `control`, `target`, and `fluxes` are handled uniformly.
+- **P2 (Stability weighting):** `stability_weight = 1 / (1 + CV)` (with `len(v) >= 2`).
+- **P3 (Empirical direction):** Sign comes strictly from empirical Cohen's *d* `(mean_post - mean_pre) / pooled_std`. A live column-rename invariance check verifies numerical identity on every `analyze()` call.
+- **P4 (No harmonic prior):** All Monte Carlo nulls are uniform/permutation/AR(1). Harmonic jitter (`--harmonic-ablation`) is strictly an optional perturbation test.
+- **P5 (Falsification first):** Multi-null falsification gates grading.
+- **P6 (Effect + CI + *p*):** Reported metrics always bundle effect magnitude, bootstrap 95% confidence interval, and scan-corrected *p*-value.
+- **P7 (Reproducibility):** All RNG streams are derived deterministically via `np.random.default_rng` and `SeedSequence`.
+- **P8 (Calibrated $T_{\log}$):** $T_{\log}$ is calibrated against temporal permutations of the target series (`d_median - d_null_median`).
+
+---
+
+## Data Ingestion & Universal Contract
+
+`load_universal_dataset(df, control=None, target=None, fluxes=None)` performs:
+
+1. Numeric column discovery (`select_dtypes(include=[np.number])`).
+2. Control inference: explicit column, else first strictly monotonic numeric column, else `__index__`.
+3. Target inference: explicit column, else first numeric column distinct from control.
+4. Flux identification: all numeric columns distinct from control (normalized alphanumeric match excluded).
+5. Stable sort by control and explicit drop of rows with non-finite control/target (logged, never silently imputed).
+
+---
+
+## Threshold Detection & Multi-Channel Scans
+
+### 1. Vectorized Level-Shift Scan (`scan_threshold`)
+
+Evaluates every interior index $i \in [w, n - w)$ using symmetric local windows $[i - w, i)$ vs $[i, i + w)$, where $w = \min(\text{window}, \max(\text{min\_group}, \lfloor n/3 \rfloor))$.
+
+Using $O(n)$ cumulative prefix sums (`_sliding_cohen_d_vec`), all interior candidate positions are evaluated exactly without subsampling bias.
+
+### 2. Scan-Corrected *p*-Value (`scan_corrected_p`)
+
+Each of `n_scan_permutations` full permutations of `target` is re-scanned from scratch across all candidate positions to obtain the empirical null distribution of $\max_i |d_i|$:
+
+$$p_{\text{scan-corr}} = \frac{1 + \sum_{k=1}^{M} \mathbf{1}(\max |d_k^{\text{perm}}| \ge |d_{\text{obs}}|)}{M + 1}$$
+
+### 3. Complementary Structural Channels & Multiplicity (`scan_structural_channels`)
+
+In `detection_mode="auto"`, `analyze()` evaluates up to five domain-free candidate detectors (`level_shift`, `detrended_jump`, `slope_break`, `volatility_shift`, and `deseasonalized_shift`):
+
+- **`level_shift` / `volatility_shift` / `deseasonalized_shift`**: Evaluated against full-scan target permutations (`null_model = "target_permutation_scan"`).
+- **`detrended_jump` / `slope_break`**: Evaluated against contiguous block permutations of baseline-detrended residuals (`null_model = "residual_block_permutation_scan"`), with `y_null = base_j + block_permuted_residuals` matching observed-series structure for `detrended_jump`. Bootstrap CIs are computed on the exact same OLS jump/slope estimator with explicit `stat_kind` (`"slope_per_step"`, `"extrapolated_boundary_level"`), `pre_stat`, and `post_stat` fields.
+- **Cross-Channel Multiplicity Control:** In `auto` mode, Holm–Bonferroni correction (`p_channel_adjusted`, family size `m = n_channels_family`) is applied across all finite candidate channels (`m = 4` or `5`), and `grade_evidence()` gates strictly on `p_channel_adjusted <= 0.05`.
+
+### 4. 5-Point Cascade (`cascade_5_thresholds`)
+
+Around $T_0$, Gaussian-smoothed derivatives $F_1 = \nabla_x y_{\text{smooth}}$ and $F_2 = \nabla_x F_1$ identify:
+- $T_{-2}$: pre-$T_0$ extremum of $|F_2|$
+- $T_{-1}$: pre-$T_0$ extremum of $|F_1|$
+- $T_0$: primary detected threshold
+- $T_{+1}$: post-$T_0$ extremum of $|F_1|$
+- $T_{+2}$: post-$T_0$ extremum of $|F_2|$
+
+---
+
+## Two-Stage Permutation Refinement (v7.3.1+)
+
+In `fast` mode, Stage-1 screens with `n_scan_permutations = 200`, giving a *p*-value floor of `1/201 ≈ 0.005`. For every channel whose `p_screen <= 0.10`, an independent Stage-2 test of `n_scan_refined_permutations = 2000` runs on a fresh `SeedSequence([seed, salt, 2000])` — never pooled with Stage-1, never stopped early.
+
+This yields `p_refined` with resolution `1/2001 ≈ 0.0005`. Holm–Bonferroni then corrects across the refined *p*-values. The report shows `p_screen`, `p_refined`, and `p_channel_adjusted`.
+
+**Observed effect:** The melanoma series screens at `p_screen = 0.045` but refines to `p_refined = 0.062`, then Holm-corrects to `p_adjusted = 0.187`, falling honestly to Grade D. Series with `p_screen > 0.10` (e.g. yeast at 0.52) skip refinement entirely — the 2 000-perm cost is paid only on borderline cases.
+
+---
+
+## The 29 Complexity Estimators & Calibrated $T_{\log}$
+
+`ESTIMATORS` contains **29 distinct functions** (28 active + `est_danco` returning explicit `NaN`; `PersistentHomology` requires optional `ripser`):
+
+- **Fractal & Scaling:** `Higuchi`, `DFA`, `Katz`, `Hurst`, `Petrosian`, `Sevcik`, `BoxCounting` (true 2D curve box counting), `MFA`, `MFDFASpectrum`.
+- **Entropy & Spectral:** `SampleEn` (cKDTree Chebyshev), `PermutationEntropy`, `SpectralBeta`, `KolmogorovLZ` (Kaspar-Schuster LZ76), `FisherDimension`, `Autocorr1`, `Skewness`, `Kurtosis`.
+- **Intrinsic & Correlation Dimension:** `CorrelationD2`, `GrassbergerProcaccia`, `InformationD1`, `LevinaBickel`, `TwoNN`, `PCA_Participation`, `LocalPCA`, `Danco` (`NaN`).
+- **Dynamical & Topological:** `LyapunovRosenstein` (with Theiler window), `VisibilityGraph`, `GraphCluster`, `PersistentHomology`.
+
+### Calibrated $T_{\log}$ (P8)
+
+`compute_tlog(est, n, series=ds.target, n_perm=25, seed=...)` computes the median across valid dimension estimators $d_{\text{median}}$, then compares it against `n_perm` temporal permutations of `series`:
+
+$$T_{\log} = (d_{\text{median}} - d_{\text{null,median}}) \ln(n), \qquad z = \frac{d_{\text{median}} - d_{\text{null,median}}}{\max(\sigma_{\text{null}}, 10^{-6})}$$
+
+Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, preventing spurious complexity alerts.
+
+---
+
+## Falsification Suite & Evidence Grading
+
+`falsification_suite()` evaluates:
+
+1. **Permuted control / target at fixed split** (`permuted_control_same_cut`), matched to the active detector statistic (`cohen_d`, `slope_break` $t/\sqrt{w}$, or `detrended_jump` boundary jump).
+2. **Spearman monotonic trend diagnostic** (`trend_spearman`) computed on the **active detector series** (deseasonalized/volatility signal when applicable, P0.2 fix) as well as raw target.
+3. **White-noise null** matched in length, variance, **exact primary window**, and **active detector statistic** (hash-salted seed).
+4. **Shuffled-target null** matched in **exact primary window** and **active detector statistic**.
+5. **Autocorrelated surrogate null** (`ar1_surrogate_null`) guarding against random walks, smooth periodic curves, and integrated momentum diffusion — uses stationary **AR(1)**, or **integrated ARIMA(1,1,0)** whenever $\phi_{\text{within}} \ge 0.75$ and $\phi_{\Delta y} \ge 0.25$ (smooth weather/pressure diffusion), applied uniformly to ALL detectors.
+6. **Split-half consistency** (`split_half`) matched to the active detector, flagging significant opposite-direction half splits.
+7. **Multi-window stability** (`1 - std(thresholds) / (0.20 * span(control))`).
+8. **Multi-seed permutation stability** (`multi_seed_p`).
+9. **Optional harmonic ablation** (`--harmonic-ablation`).
+
+### Conservative Grading (`grade_evidence`) — v7.4.0
+
+- **Grade A:** All 5 core checks pass (`|d| >= 0.5`, `p_channel_adjusted <= 0.05`, `stability >= 0.60`, `walk_forward F1 >= 0.50` with `>= 2` voted splits, white-noise `|d| < 0.5 * |d_obs|`) and no falsification flags trigger.
+- **Grade B:** 4+/5 core checks pass with secondary reasons, or monotonic trend cap (`|rho_active| >= 0.85`) on non-`level_shift` detectors (e.g. `slope_break`, `deseasonalized_shift`).
+- **Grade C:** 3/5 core checks pass, **or** single hard cap applies:
+  - `level_shift` on a monotonic axis (`|rho_active| >= 0.85`) → cap at C
+  - Multi-window stability < 0.60 or walk-forward insufficient → cap at C
+  - Single AR(1)/ARIMA(1,1,0) surrogate, split-half, or null-specificity failure → cap at C
+- **Grade D:** `< 3` core checks pass, `p_channel_adjusted > 0.05` (hard floor), **or compound falsification failure (v7.4.0)**:
+  - Failing the autocorrelated `AR(1)` / `ARIMA(1,1,0)` surrogate **and** failing any of stability, walk-forward, white-noise specificity, or split-half consistency → **Grade D**
+  - Failing multi-window stability (`< 0.60`) **and** producing opposite significant split halves (non-stationary wandering drift) → **Grade D**
+
+**Key v7.4.0 hardening impact:** All 3 unseen negative controls in `holdout_v740` (hourly South Atlantic sea-level pressure, hourly Indian Ocean temperature, and resting-state cortical BOLD) drop cleanly to **Grade D** without touching any routing gate (`DEFAULT_ROUTING_GATES`). On the 19-dataset benchmark, `real_arctic_seaice` drops honestly A→B (P0.2 active-series Spearman $\rho = -0.89$), and `real_healthexp_us_jp` and `real_ecology_lakehuron` drop C→D under compound falsification failure.
+
+---
+
+## Walk-Forward Validation
+
+`walk_forward(ds, best_scan, cfg, n_splits=5)` trains the threshold detector strictly on past data `[:train_end]` and evaluates on the unseen future slice `[edges[s+1]:edges[s+2]]`. Low-confidence splits abstain and are tracked separately in `mean_f1_conservative = successes / (trials + abstentions)`.
+
+---
+
+## Levels L1–L7 & Locked Prediction
+
+### Default Path (no `--complexity-diagnostics`)
+
+- **L1 Direction:** Empirical sign + multi-horizon stability (`horizons = 1..12`).
+- **L2 Magnitude:** Absolute standardized effect + mean pre/post levels + multi-horizon confidence.
+- **L3 Regime:** Relative series position (`pre`, `transition`, `post`) + multi-window confidence.
+- **L4 Signal:** Signal strength (`strong`, `moderate`, `weak`) + multiplicity-adjusted *p*.
+- **L5 Roughness Contrast (v7.4.0):** Single-pass computation of the 13 unique dimension estimators (`apply_dimension_estimators`) on the left and right segments around $T_0$. Reports `value_left`, `value_right`, and `delta` in `results.json`, `report.txt`, and `report.html`. Strictly descriptive — does **not** vote in `grade_evidence()`.
+- **L6 Prediction:** Intentionally disabled in `analyze()`.
+- **L7 Interactions:** Disabled on default path (`status = "disabled_by_default"`).
+
+### Exploratory Path (`--complexity-diagnostics`)
+
+Adds calibrated $T_{\log}$ (25 permutations), L7 sliding-window segment interactions (the expensive part: ~8s on yeast), and unlocks `predict_universal()` examination. The L5 roughness contrast is also present and merged with the full estimator output.
+
+`predict_universal(analyses, question)` stays **refused** unless `>= 5` analyses share an explicit `question_id` and `protocol_id`, all achieve Grade A or B, share a complementary estimator pair across `>= 3` replications, and pass held-out segment checks. The refusal on fMRI and occupancy temperature is the solid part. The 3 motifs on occupancy light do not constitute a validation of the method.
+
+---
+
+## Reproducibility & Measured Performance
+
+Vectorized sliding-window prefix sums (`_sliding_cohen_d_vec`), vectorized OLS windowing (`_local_linear_stats_vec`), vectorized MFDFA/DFA/LocalPCA/PermutationEntropy, `cKDTree`-backed Sample Entropy, and shared visibility-graph construction.
+
+### Actually measured `fast`-mode runtimes (v7.4.0, Windows, Python 3.11)
+
+Evaluating only the 13 dimension estimators in default L5 contrast cuts runtime while keeping full two-stage permutation refinement (200 + 2 000 draws). Observed `v7.4.0` benchmark runtimes:
+
+| Dataset | n | Time |
+|---------|---|------|
+| `real_fungi_yeast` | 742 | 1.17s (p_screen > 0.10, Stage-2 skipped) |
+| `real_plant_treering` | 600 | 1.80s |
+| `real_arctic_seaice_sep` | 40 | 1.83s |
+| `real_animal_lynx` | 114 | 1.85s |
+| `real_tools_cpu_transistors` | 90 | 2.15s |
+| `real_airline_flights` | 144 | 2.31s |
+| `real_molecule_esol` | 564 | 2.44s |
+| `real_uk_driver_deaths` | 192 | 2.46s |
+| `real_nile_flow` | 100 | 3.04s |
+| `real_arctic_seaice` | 480 | 3.19s |
+| `real_gpu_sgemm_kernel` | 504 | 4.38s |
+| `real_cancer_breast` | 569 | 4.93s |
+| `real_dowjones` | 649 | 7.29s |
+| 9 synthetic datasets (`run_tests.py`) | 180–365 | 44.67s total |
+
+The heavy 3-cohort MC + trajectory validation suite (`estimator_validation_suite`) is opt-in via `--full-validation` (`run_estimator_validation=True`).

@@ -1,0 +1,237 @@
+# UNIVERSAL_LOG (v7.4.0)
+
+**Domain-agnostic structural threshold detection and falsification for time series and multidimensional systems.**
+
+---
+
+## Overview
+
+`UNIVERSAL_LOG` is a statistical instrument for detecting regime changes, abrupt jumps, slope breaks, and structural phase transitions without domain priors. It combines vectorized sliding-window effect sizes, multi-channel structural detectors, permutation-based and AR(1) falsification suites, walk-forward validation, and 29 complexity/topological estimators organized across levels **L1–L7**.
+
+### Core Design Principles (v7)
+
+- **P1 — Zero domain priors:** No domain names, domain lexicons, or domain-tuned heuristics in code.
+- **P2 — No hand-tuned weights:** Inverse-variance stability weighting (`1 / (1 + CV)`), or equal weights.
+- **P3 — Name-invariant direction:** Direction equals the empirical sign of Cohen's *d* (verified at runtime by column-rename invariance tests).
+- **P4 — No harmonic prior:** Uniform Monte Carlo and permutation nulls; harmonic jitter is an optional comparative ablation only.
+- **P5 — Falsification first:** Every threshold faces permutation-corrected scans, white-noise nulls, shuffled-target nulls, AR(1) surrogate nulls, split-half checks, multi-window stability, and walk-forward validation.
+- **P6 — Effect + CI + *p*:** Never a bare score alone.
+- **P7 — Full reproducibility:** Fixed seeds, input/code metadata, SHA-256 hashes, and deterministic outputs.
+- **P8 — Calibrated diagnostic ($T_{\log}$):** $T_{\log}$ is explicitly calibrated against its temporal permutation null and serves strictly as a diagnostic, never as proof.
+
+---
+
+## Installation
+
+### Requirements
+
+- Python 3.9+
+- `numpy`, `pandas`, `scipy` (core)
+- `matplotlib`, `seaborn` (visualization)
+- `pytest`, `pytest-cov` (testing)
+- `ripser` (optional, for `PersistentHomology`)
+
+### Editable / Local Install
+
+```bash
+pip install -r requirements.txt
+pip install -e ".[dev]"
+```
+
+With optional persistent homology support:
+
+```bash
+pip install -e ".[dev,full]"
+```
+
+---
+
+## Project Structure
+
+```text
+11-27-2026/
+├── LIVRE_BLANC.md                   # Master living whitepaper ("monolithe pour tous", auto-synced)
+├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.4.0)
+│   ├── __init__.py                  # Public API exports (13 symbols)
+│   ├── __main__.py                  # Entry point for `python -m universal_log`
+│   ├── cli.py                       # CLI argument parser & --describe-limits
+│   ├── config.py                    # UniversalConfig & mode presets
+│   ├── data.py                      # UniversalDataset loader & synthetic demos
+│   ├── stats.py                     # Cohen's d, bootstrap CI, permutation tests
+│   ├── estimators.py                # 29 complexity estimators + permutation-calibrated T_log
+│   ├── detection.py                 # Vectorized scans, 5 structural channels, cascade
+│   ├── falsification.py             # Falsification suite, AR(1)/ARIMA(1,1,0), walk-forward, grading
+│   ├── diagnostics.py               # Optional segmented MC + Step 1-4 suite
+│   ├── levels.py                    # L1..L7 universal structural diagnostics
+│   ├── prediction.py                # Locked cross-study motif prediction
+│   ├── pipeline.py                  # analyze() orchestration & exports
+│   ├── report_html.py               # Self-contained offline HTML5/SVG report renderer
+│   └── regression.py                # Built-in non-regression self-tests
+├── tracks/                          # The 3 analytical tracks (Voie 1, Voie 2, Voie 3 pointer)
+│   ├── README.md                    # Comparative guide & CLI invocation for all 3 tracks
+│   ├── voie_1_holographique_v6.5.0/ # Voie 1: holographic 2-layer T_log, 3-anchor triangulation, CSD, L1-L7a/b
+│   ├── voie_2_socle_p1_p8_v7.1.5/   # Voie 2: minimalist P1-P8 single-channel baseline + 3-cohort MC
+│   └── voie_3_instrument_calibre_v7.4.0/ # Pointer to universal_log/ & monoliths/
+├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb)
+├── theory/                          # Theoretical T_log corpus (original concept + calibrated v7.4.0)
+├── docs/                            # Technical, testing, real-data, and canonical T_log spec
+├── tools/                           # Monolith builders, SHA-256 manifest, whitepaper sync
+├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.4.0)
+├── datasets/                        # 9 synthetic benchmark CSVs + metadata
+├── datasets_real/                   # 19 real non-synthetic empirical CSVs (+ occupancy) + metadata
+├── datasets_holdout*/               # 4 chronological SHA-256 blind holdout cohorts (R, v731, v732, v740)
+├── tests/                           # Unit tests, integration & real-data runners, ablation, visualizer
+├── notebooks/exploration.ipynb      # Interactive Jupyter exploration notebook
+├── .github/workflows/ci.yml         # Automated CI/CD pipeline
+├── MANIFEST.sha256                  # Complete SHA-256 provenance manifest
+├── pyproject.toml                   # Package configuration
+├── pytest.ini                       # Pytest configuration
+├── requirements.txt                 # Python dependencies
+└── LICENSE                          # MIT License
+```
+
+---
+
+## Usage
+
+### Command Line
+
+```bash
+# Analyze a CSV / Parquet / JSON dataset
+python -m universal_log --input datasets/demo_step.csv --mode fast --output results/demo_step
+
+# Or via installed console script (after `pip install -e .`)
+universal-log --input datasets/demo_step.csv --mode robust
+
+# Specify explicit control and target columns
+python -m universal_log --input data.csv --control time --target signal_1
+
+# Run synthetic built-in demos
+python -m universal_log --demo step
+python -m universal_log --demo logistic
+python -m universal_log --demo null
+
+# Run built-in non-regression test suite
+python -m universal_log --self-test
+
+# Print frozen routing gates, stubs, surrogate rules, and non-claims
+python -m universal_log --describe-limits
+```
+
+### Key CLI Flags
+
+- `--input`: Path to CSV, Parquet, or JSON file.
+- `--control`: Ordered control axis column name (auto-inferred if omitted).
+- `--target`: Target variable column name (auto-inferred if omitted).
+- `--mode`: Sampling preset: `fast`, `robust`, or `full`.
+- `--detection-mode`: `auto` (selects among `level_shift`, `detrended_jump`, and `slope_break` when appropriate) or `mean` (raw level shift only).
+- `--output`: Output directory (default: `./results_v7`).
+- `--complexity-diagnostics`: Enable exploratory calibrated `T_log`, full-flux estimators, and `L7` sliding-window interactions (disabled by default on the standard `analyze()` path; required by `predict_universal()`). A single-pass `L5` pre/post-$T_0$ contrast across the 13 unique dimension estimators always runs on the default path as a non-voting descriptor.
+- `--describe-limits`: Print frozen `DEFAULT_ROUTING_GATES`, estimator stubs, surrogate/grading limits, and non-claims.
+- `--full-validation`: Enable heavy 3-cohort segmented MC + trajectory validation.
+- `--harmonic-ablation`: Run optional harmonic-jitter robustness ablation.
+- `--seed`: Random seed (default: `42`).
+
+### Python API
+
+```python
+from universal_log import UniversalConfig, analyze
+
+config = UniversalConfig(
+    seed=42,
+    mode="robust",
+    detection_mode="auto",
+    output_dir="./results_v7",
+    verbose=True,
+)
+
+result = analyze("datasets/demo_step.csv", config=config)
+print(result["grade"]["grade"], result["scan"]["control_value"])
+```
+
+---
+
+## Execution Modes
+
+| Mode | Bootstrap | Pairwise Permutations | Scan Permutations | MC Paths (`--full-validation`) |
+|------|-----------|-----------------------|-------------------|--------------------------------|
+| `fast` | 100 | 200 | 200 | 100 |
+| `robust` | 300 | 500 | 500 | 200 |
+| `full` | 1000 | 1000 | 1000 | 400 |
+
+---
+
+## Testing & Visualization
+
+```bash
+# Unit & integration tests
+pytest -v
+
+# Built-in non-regression checks
+python -m universal_log --self-test
+
+# Regenerate synthetic benchmark datasets
+python tests/generate_test_datasets.py
+
+# Run full synthetic benchmark suite and write reports to results/reports/
+python tests/run_tests.py
+
+# Run multi-mode stability comparison (fast vs robust)
+python tests/run_multi_mode_tests.py
+
+# Run cross-domain benchmark on 19 real non-synthetic empirical datasets + predict_universal() validation
+python tests/run_real_datasets.py --mode fast
+
+# Run frozen gate sensitivity ablation (+-10%, +-20%)
+python tests/run_ablation.py --ablation
+
+# Prepare blind SHA-256 holdout manifest (downloads, hashes code + data, NO analysis)
+python tests/run_ablation.py --prepare-holdout
+
+# Evaluate blind holdout ONCE (verifies code/data hashes, then runs analyze)
+python tests/run_ablation.py --evaluate-holdout
+
+# Render summary plots to results/visualizations/
+python tests/visualize_results.py
+```
+
+---
+
+## Outputs
+
+Each `analyze()` run writes four files into `--output`:
+
+1. **`results.json`**: Full structured output (`universal_contract`, `scan`, `level_shift_scan`, `structural_scans`, `cascade`, `levels` L1–L7, `falsification`, `walk_forward`, `grade`, `estimators_by_flux`, `t_log_target`, `invariance_rename_test`, `manifest`).
+2. **`thresholds.csv`**: Central threshold $T_0$ and 5-point derivative cascade ($T_{-2}, T_{-1}, T_0, T_{+1}, T_{+2}$).
+3. **`report.txt`**: Concise human-readable summary.
+4. **`report.html`**: Self-contained interactive HTML5/SVG visual report (series + $T_0$ + cascade $T_{-2}\dots T_{+2}$ + active transformed view + null comparison + L1–L7 & estimators) directly openable offline in any browser.
+
+---
+
+## Disclaimer
+
+**STATUS:** Threshold detection and falsification instrument.
+- **NOT** scientific proof of a causal theory.
+- **NOT** a medical diagnosis.
+- **NOT** financial advice.
+
+All detected thresholds (even Grade A) must be interpreted cautiously and replicated on independent data.
+
+---
+
+## Documentation
+
+- [**Livre Blanc Complet (`LIVRE_BLANC.md`)**](LIVRE_BLANC.md) — Monolithe documentaire vivant (les 3 Voies, théorie `T_log`, résultats mesurés, journal)
+- [Guide des 3 Voies (`tracks/README.md`)](tracks/README.md)
+- [Spécification canonique `T_log` (`docs/tlog_spec.md`)](docs/tlog_spec.md)
+- [T_log calibré v7.4.0 (`theory/calibrated/TLOG_calibrated_v7.4.0.md`)](theory/calibrated/TLOG_calibrated_v7.4.0.md) & [Concept original (`theory/original/TLog_original.txt`)](theory/original/TLog_original.txt)
+- [Technical Documentation](docs/technical_documentation.md)
+- [Testing Guide](docs/testing_guide.md)
+- [Real Datasets Guide](docs/real_datasets_guide.md)
+- [Project Summary](PROJECT_SUMMARY.md)
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.4.0-universal — Universal Threshold & Falsification Report
+Control: hour_index | Target: pressure_msl | n = 336 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.64, p_ar1=0.811 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): hour_index = 174 | effect_d = -4.269 CI95% [-5.112, -3.615] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 1021 | post_stat = 1017
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (174/162 pts, 13 dimension estimators):
+  LevinaBickel            : left=0.9826  right=1.4806  delta=+0.4980
+  GrassbergerProcaccia    : left=1.2702  right=1.4968  delta=+0.2266
+  BoxCounting             : left=1.2837  right=1.4341  delta=+0.1505
+  DFA                     : left=1.6900  right=1.8286  delta=+0.1386
+  Higuchi                 : left=1.3006  right=1.1630  delta=-0.1376
+  LocalPCA                : left=1.9689  right=2.0708  delta=+0.1019
+  TwoNN                   : left=0.2936  right=0.3943  delta=+0.1008
+  Sevcik                  : left=1.2364  right=1.2925  delta=+0.0562
+Evaluated channels (m=4): level=174.0 (d=-4.27, p_adj=0.0020) | jump=153.0 (d=5.56, p_adj=0.2438) | slope=112.0 (t=-21.38, p_adj=0.0020) | vol=212.0 (d=0.39, p_adj=0.0940) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [46, 123, 174, 242, 272]
+Walk-forward F1: 0.75 (conservative: 0.75) | Multi-window stability: 0.670663300230142
+Rename invariance: True (P3)
+Manifest: sha256=62aeada1664632ce... seed=42 mode=fast elapsed=4.40s
+Limits: detection + falsification only. Independent replication required before action.

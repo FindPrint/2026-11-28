@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.4.0-universal — Universal Threshold & Falsification Report
+Control: year_frac | Target: extent_m_km2 | n = 480 | Fluxes: 1
+Grade: B — moderate evidence
+Reasons: strong monotonic trend Spearman rho=-0.89 (detector=deseasonalized_shift) — break threshold may reflect smooth trend rather than discrete shift; boundary case: FFT deseasonalization followed by a mean shift on a strongly monotonic series is the border between a regime change and a trend with its seasonal cycle removed; Grade B names that border and is not a stronger claim
+Threshold T0 (deseasonalized_shift): year_frac = 2005 | effect_d = -1.991 CI95% [-2.437, -1.593] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=5) = 0.0025
+Pre/Post (deseasonalized_mean): pre_stat = 11.43 | post_stat = 10.81
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.002498750624687656
+L5 roughness contrast around T0 (300/180 pts, 13 dimension estimators):
+  LocalPCA                : left=1.7739  right=1.3424  delta=-0.4315
+  Katz                    : left=3.1346  right=2.8557  delta=-0.2789
+  TwoNN                   : left=2.0101  right=1.8745  delta=-0.1356
+  LevinaBickel            : left=1.6066  right=1.5029  delta=-0.1037
+  GrassbergerProcaccia    : left=1.1476  right=1.0569  delta=-0.0907
+  CorrelationD2           : left=1.0919  right=1.0087  delta=-0.0832
+  InformationD1           : left=1.4929  right=1.4267  delta=-0.0662
+  DFA                     : left=0.9009  right=0.8631  delta=-0.0379
+Evaluated channels (m=5): level=2004.0 (d=-0.19, p_adj=1.0000) | jump=2012.9166666666667 (d=0.90, p_adj=1.0000) | slope=1997.6666666666667 (t=-1.08, p_adj=1.0000) | vol=2005.4166666666667 (d=0.42, p_adj=0.0160) | deseas=2005.0 (d=-1.99, p_adj=0.0025)
+Multi-threshold segmentation (5 breaks): [1989, 2000, 2005, 2010, 2016]
+Walk-forward F1: 1.0 (conservative: 1.0) | Multi-window stability: 1.0
+Rename invariance: True (P3)
+Manifest: sha256=4275310cb009bec2... seed=42 mode=fast elapsed=3.15s
+Limits: detection + falsification only. Independent replication required before action.

@@ -1,0 +1,60 @@
+{
+  "version": "7.3.2",
+  "created_utc": "2026-11-28T13:06:20.056947+00:00",
+  "frozen_code_sha256": {
+    "universal_log/config.py": "87dbaaa607b8a266163ecf88242d15e9f3831a2565023efeeab4428c8ec3a2df",
+    "universal_log/detection.py": "f8eb0d34a0b4b5a8fb44492beffcd69600414c872a5d9b94fa8a281e2d4ecbf3",
+    "universal_log/falsification.py": "2260a7c9752ade83eb91321443d6bb2aacba82b21d8e05a4cb71ae3aeb552d89",
+    "universal_log/pipeline.py": "95e2b218ecbf807e98ae4a0129fe1abfd3026d4bf12ec8be37af18629e468ebc",
+    "universal_log/data.py": "37160b873becd385c53e20d9e9a3df86be5005359bd652021a88d390d101e8a9",
+    "universal_log/levels.py": "1052a7a6d6fdf531f862fab7baabfcd704e027fcc8b636c4891644cd097568af",
+    "universal_log/stats.py": "985189924659c7b231d1bef967583974f0d718b6c28f22ca138a55d9174377e2"
+  },
+  "protocol": "Columns, URLs, and negative-control flags were written before this download. analyze() is not called here. A later hash mismatch must abort evaluation.",
+  "datasets": [
+    {
+      "file": "holdout_hourly_pressure_midatlantic.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=35&longitude=-40&start_date=2024-06-01&end_date=2024-06-14&hourly=pressure_msl&timezone=UTC",
+      "control": "hour_index",
+      "target": "pressure_msl",
+      "expected_negative_control": true,
+      "n_rows": 336,
+      "description": "Negative control: two weeks of hourly sea-level pressure at 35N 40W (2024-06-01 to 2024-06-14), a short weather window with no multi-year regime",
+      "sha256": "317cbdc943281c2e081d87fabdc4fd20f30afbcbdfce6ede1baf93021f8c23a3"
+    },
+    {
+      "file": "holdout_hourly_temp_central_pacific.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=10&longitude=160&start_date=2024-03-01&end_date=2024-03-14&hourly=temperature_2m&timezone=UTC",
+      "control": "hour_index",
+      "target": "temperature_2m",
+      "expected_negative_control": true,
+      "n_rows": 336,
+      "description": "Negative control: two weeks of hourly 2 m temperature at 10N 160E (2024-03-01 to 2024-03-14). FRED DEXUSEU did not answer; this series replaces it before any grade was read. A 14-day tropical window has no seasonal swing inside the file.",
+      "sha256": "70ac212e144566d37157e783c7dc0f8117af676f4ef8bf9596bdf83f99c3a6a2"
+    },
+    {
+      "file": "holdout_reykjavik_sunshine_2019.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=64.15&longitude=-21.94&start_date=2019-01-01&end_date=2019-12-31&daily=sunshine_duration&timezone=UTC",
+      "control": "day_index",
+      "target": "sunshine_duration",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "Unlabeled test: ERA5 daily sunshine duration in Reykjavik during 2019",
+      "sha256": "f478baa7440b25a1eb7869dbbdb21c7ccad86aaf4d11a7456d8333cceb62758e"
+    },
+    {
+      "file": "holdout_manaus_precip_2022.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-3.12&longitude=-60.02&start_date=2022-01-01&end_date=2022-12-31&daily=precipitation_sum&timezone=UTC",
+      "control": "day_index",
+      "target": "precipitation_sum",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "Unlabeled test: ERA5 daily precipitation sum in Manaus during 2022",
+      "sha256": "674fb6b1b8ef95d325e8715f3373e6473d83f7014df9ebe1812446bf1c06e748"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+# -*- coding: utf-8 -*-
+"""Command-line interface for UNIVERSAL_LOG."""
+
+from __future__ import annotations
+
+import argparse
+from typing import Any, List, Optional
+
+from .config import VERSION, UniversalConfig
+from .data import generate_example_csv
+from .estimators import ESTIMATORS
+from .pipeline import DEFAULT_ROUTING_GATES, analyze
+from .regression import run_regression_tests
+
+
+def describe_limits() -> str:
+    """Return a human-readable summary of frozen gates, stubs, and non-claims."""
+    lines = [
+        f"UNIVERSAL_LOG {VERSION} — frozen limits and non-claims",
+        "",
+        "Routing gates (DEFAULT_ROUTING_GATES):",
+    ]
+    for k, v in DEFAULT_ROUTING_GATES.items():
+        lines.append(f"  {k} = {v}")
+    n_stubs = 1  # Danco
+    lines += [
+        "",
+        f"Estimators registered: {len(ESTIMATORS)} total "
+        f"(13 unique dimension estimators evaluated in default L5 contrast; "
+        f"Danco is a permanent NaN stub; PersistentHomology needs optional ripser; "
+        f"{n_stubs} stub total).",
+        "Surrogate null: AR(1), or integrated ARIMA(1,1,0) when phi_within >= 0.75 and phi_diff1 >= 0.25.",
+        "Grading: compound falsification failure (AR/ARIMA + unstable/WF/white-noise/split-half, or unstable + opposite split-half) drops to Grade D.",
+        "T_log: permutation-calibrated diagnostic, n_perm=25 -> p-value floor 1/26 ~= 0.0385 "
+        "(resolution limit, not proof).",
+        "T_log never changes the A/B/C/D grade.",
+        "",
+        "Non-claims: detection + falsification only. NOT causal proof, NOT medical diagnosis, "
+        "NOT financial advice.",
+        "Any threshold (even Grade A) requires independent replication before action.",
+    ]
+    return "\n".join(lines)
+
+
+def main(argv: Optional[List[str]] = None) -> Any:
+    """Parse CLI arguments and dispatch analysis, demo, or regression self-test."""
+    ap = argparse.ArgumentParser(
+        description=f"UNIVERSAL_LOG ({VERSION}) — Domain-agnostic threshold detection & falsification."
+    )
+    ap.add_argument("--input", type=str, default=None, help="Input CSV, Parquet, or JSON file.")
+    ap.add_argument(
+        "--describe-limits",
+        action="store_true",
+        help="Print frozen gates, placeholders, and non-claims, then exit.",
+    )
+    ap.add_argument(
+        "--control",
+        type=str,
+        default=None,
+        help="Ordered control column name (auto-inferred if omitted).",
+    )
+    ap.add_argument(
+        "--target",
+        type=str,
+        default=None,
+        help="Target variable column name (auto-inferred if omitted).",
+    )
+    ap.add_argument(
+        "--mode",
+        type=str,
+        default="fast",
+        choices=["fast", "robust", "full"],
+        help="Sampling intensity preset.",
+    )
+    ap.add_argument(
+        "--detection-mode",
+        type=str,
+        default="auto",
+        choices=["auto", "mean"],
+        help="'auto' evaluates structural channels (jump/slope/vol) alongside level shifts; 'mean' restricts primary scan to level shift.",
+    )
+    ap.add_argument(
+        "--output",
+        type=str,
+        default="./results_v7",
+        help="Output directory for results.json, thresholds.csv, report.txt, and report.html.",
+    )
+    ap.add_argument(
+        "--demo",
+        type=str,
+        default=None,
+        choices=["step", "logistic", "null"],
+        help="Generate and analyze a synthetic domain-free demo dataset.",
+    )
+    ap.add_argument(
+        "--harmonic-ablation",
+        action="store_true",
+        help="Run comparative harmonic-jitter ablation test (P4).",
+    )
+    ap.add_argument(
+        "--complexity-diagnostics",
+        action="store_true",
+        help="Enable exploratory 29-estimator complexity (L5 T_log) and L7 sliding interactions.",
+    )
+    ap.add_argument(
+        "--full-validation",
+        action="store_true",
+        help="Run the heavy 3-cohort segmented MC + trajectory validation suite.",
+    )
+    ap.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Run the built-in non-regression test suite.",
+    )
+    ap.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
+    ap.add_argument("--quiet", action="store_true", help="Suppress verbose console output.")
+
+    args = ap.parse_args(argv)
+    cfg = UniversalConfig(
+        mode=args.mode,
+        seed=args.seed,
+        output_dir=args.output,
+        harmonic_ablation=args.harmonic_ablation,
+        run_complexity_diagnostics=args.complexity_diagnostics,
+        run_estimator_validation=args.full_validation,
+        detection_mode=args.detection_mode,
+        verbose=not args.quiet,
+    )
+
+    if args.describe_limits:
+        print(describe_limits())
+        return None
+
+    if args.self_test:
+        res = run_regression_tests()
+        if not res.get("all_passed"):
+            raise SystemExit(1)
+        return res
+
+    if args.demo:
+        path = generate_example_csv(args.demo, f"./demo_{args.demo}.csv", seed=args.seed)
+        if cfg.verbose:
+            print(f"[DEMO {args.demo}] generated: {path}", flush=True)
+        return analyze(path, config=cfg, output_dir=args.output)
+
+    if not args.input:
+        ap.error("--input is required (or specify --demo step|logistic|null or --self-test)")
+
+    return analyze(
+        args.input,
+        control=args.control,
+        target=args.target,
+        config=cfg,
+        output_dir=args.output,
+    )

@@ -1,0 +1,95 @@
+======================================================================
+UNIVERSAL_LOG Integration Test Report
+======================================================================
+
+Date: 2026-11-28 10:16:43
+Total tests: 9
+Passed: 9
+Failed: 0
+Total duration: 44.67s
+
+----------------------------------------------------------------------
+Results by dataset:
+----------------------------------------------------------------------
+
+[PASS] demo_logistic.csv (fast)
+  Duration: 5.44s
+  Description: Smooth logistic transition centered at x=100 (demonstration)
+  Grade: C (weak evidence — do not base decisions on this threshold)
+  Detector: level_shift
+  Threshold: 102.0
+  Effect (Cohen-d): 3.855208948904573
+  p-value: 0.0004997501249375312
+
+[PASS] demo_step.csv (fast)
+  Duration: 5.12s
+  Description: Abrupt step function at x=100 (demonstration)
+  Grade: A (strong evidence (under this protocol — independent replication required))
+  Detector: level_shift
+  Threshold: 100.0
+  Effect (Cohen-d): 25.706352508826804
+  p-value: 0.0004997501249375312
+
+[PASS] finance_stock.csv (fast)
+  Duration: 5.38s
+  Description: Simulated price walk with volatility/drift regime shift at day=150
+  Grade: C (weak evidence — do not base decisions on this threshold)
+  Detector: volatility_shift
+  Threshold: 150.0
+  Effect (Cohen-d): 0.8172705461613168
+  p-value: 0.0004997501249375312
+
+[PASS] medical_biomarker.csv (fast)
+  Duration: 5.42s
+  Description: Clinical biomarker series with intervention step at visit=120
+  Grade: A (strong evidence (under this protocol — independent replication required))
+  Detector: level_shift
+  Threshold: 120.0
+  Effect (Cohen-d): 4.771617118036496
+  p-value: 0.0004997501249375312
+
+[PASS] multivariate_system.csv (fast)
+  Duration: 4.49s
+  Description: Multivariate 3-signal system with structural break at time=150
+  Grade: A (strong evidence (under this protocol — independent replication required))
+  Detector: level_shift
+  Threshold: 150.0
+  Effect (Cohen-d): 2.068678495323642
+  p-value: 0.0004997501249375312
+
+[PASS] null_data.csv (fast)
+  Duration: 2.99s
+  Description: Pure white noise with no change point (falsification negative control)
+  Grade: D (no evidence — do not announce a threshold)
+  Detector: level_shift
+  Threshold: 167.0
+  Effect (Cohen-d): 0.7330013424149395
+  p-value: 0.7661691542288557
+
+[PASS] sensor_temperature.csv (fast)
+  Duration: 6.15s
+  Description: Seasonal temperature sensor with +5.0 offset anomaly at day=200
+  Grade: D (no evidence — do not announce a threshold)
+  Detector: detrended_jump
+  Threshold: 200.0
+  Effect (Cohen-d): 3.010855781551653
+  p-value: 0.02148925537231384
+
+[PASS] trend_break.csv (fast)
+  Duration: 4.90s
+  Description: Continuous linear trend with slope break (0.01 -> 0.03) at time=150
+  Grade: C (weak evidence — do not base decisions on this threshold)
+  Detector: slope_break
+  Threshold: 154.0
+  Effect (Cohen-d): 3.2837264197421128
+  p-value: 0.0004997501249375312
+
+[PASS] web_traffic.csv (fast)
+  Duration: 4.78s
+  Description: Weekly periodic web traffic with 2.5x campaign boost at date=90
+  Grade: A (strong evidence (under this protocol — independent replication required))
+  Detector: level_shift
+  Threshold: 90.0
+  Effect (Cohen-d): 4.504814056237002
+  p-value: 0.0004997501249375312
+

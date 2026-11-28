@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.3.2-universal — Universal Threshold & Falsification Report
+Control: hour_index | Target: temperature_2m | n = 336 | Fluxes: 1
+Grade: C — weak evidence — do not base decisions on this threshold
+Reasons: multi-window stability=0.00 < 0.6; walk-forward F1=0.25 < 0.5; AR(1) surrogate null failed (level_shift, phi=0.74, p_ar1=0.856 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected
+Threshold T0 (level_shift): hour_index = 64 | effect_d = -1.289 CI95% [-1.716, -0.990] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=5) = 0.0025
+Pre/Post (mean): pre_stat = 27.77 | post_stat = 27.05
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.002498750624687656
+L5 roughness contrast around T0 (64/272 pts, 13 dimension estimators):
+  Katz                    : left=1.9519  right=2.5208  delta=+0.5689
+  DFA                     : left=1.4718  right=1.0895  delta=-0.3824
+  LocalPCA                : left=2.8254  right=3.1201  delta=+0.2947
+  GrassbergerProcaccia    : left=1.9045  right=2.0877  delta=+0.1832
+  InformationD1           : left=1.3323  right=1.1816  delta=-0.1508
+  BoxCounting             : left=1.5339  right=1.6554  delta=+0.1216
+  Higuchi                 : left=1.5182  right=1.5969  delta=+0.0787
+  LevinaBickel            : left=0.2105  right=0.1319  delta=-0.0786
+Evaluated channels (m=5): level=64.0 (d=-1.29, p_adj=0.0025) | jump=158.0 (d=-1.94, p_adj=1.0000) | slope=113.0 (t=3.43, p_adj=1.0000) | vol=218.0 (d=-0.45, p_adj=0.0270) | deseas=65.0 (d=-1.60, p_adj=0.0025)
+Multi-threshold segmentation (5 breaks): [26, 64, 263, 302, 312]
+Walk-forward F1: 0.25 (conservative: 0.25) | Multi-window stability: 0.0
+Rename invariance: True (P3)
+Manifest: sha256=70ac212e144566d3... seed=42 mode=fast elapsed=2.91s
+Limits: detection + falsification only. Independent replication required before action.

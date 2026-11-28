@@ -1,0 +1,861 @@
+# -*- coding: utf-8 -*-
+"""Threshold scanning, multi-channel structural break detection, and F1/F2 cascade."""
+
+from __future__ import annotations
+
+import math
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+import numpy as np
+
+from .stats import bootstrap_ci_cohen_d, cohen_d, permutation_p_value, stability_weight
+
+
+def _gaussian_smooth_finite(y: Any, sigma: float = 2.0, truncate: float = 4.0) -> np.ndarray:
+    """Apply 1D Gaussian smoothing independently across contiguous finite blocks."""
+    a = np.asarray(y, dtype=float)
+    out = np.full(a.shape, np.nan, dtype=float)
+    good = np.isfinite(a)
+    if int(np.sum(good)) == 0:
+        return out
+
+    ids = np.flatnonzero(good)
+    cuts = np.where(np.diff(ids) > 1)[0] + 1
+    for block in np.split(ids, cuts):
+        vals = a[block]
+        if len(vals) == 1:
+            out[block] = vals
+            continue
+        radius = max(1, int(truncate * float(sigma)))
+        grid = np.arange(-radius, radius + 1, dtype=float)
+        kernel = np.exp(-0.5 * (grid / float(sigma)) ** 2)
+        kernel /= np.sum(kernel)
+        pad = np.pad(vals, (radius, radius), mode="reflect")
+        out[block] = np.convolve(pad, kernel, mode="valid")
+    return out
+
+
+def _f1_f2(y: Any, p_coord: Any = None, gaussian_sigma: float = 2.0) -> Dict[str, Any]:
+    """Compute first and second derivatives (F1, F2) of smoothed target wrt control."""
+    a = np.asarray(y, dtype=float)
+    x = np.arange(len(a), dtype=float) if p_coord is None else np.asarray(p_coord, dtype=float)
+    if len(x) != len(a):
+        raise ValueError("p_coord and y must have the same length.")
+
+    smooth = _gaussian_smooth_finite(a, sigma=gaussian_sigma)
+    f1 = np.full(a.shape, np.nan, dtype=float)
+    f2 = np.full(a.shape, np.nan, dtype=float)
+    good = np.isfinite(smooth) & np.isfinite(x)
+    ids = np.flatnonzero(good)
+    cuts = np.where(np.diff(ids) > 1)[0] + 1 if len(ids) else []
+    blocks = np.split(ids, cuts) if len(ids) else []
+
+    for block in blocks:
+        if len(block) < 2:
+            continue
+        xb = x[block]
+        if np.any(np.diff(xb) <= 0.0):
+            continue
+        f1b = np.gradient(smooth[block], xb, edge_order=1)
+        f1[block] = f1b
+        if len(block) >= 3:
+            f2[block] = np.gradient(f1b, xb, edge_order=1)
+
+    fin1 = f1[np.isfinite(f1)]
+    fin2 = f2[np.isfinite(f2)]
+    return {
+        "status": "ok" if len(fin1) >= 2 else "insufficient_data",
+        "gaussian_sigma": float(gaussian_sigma),
+        "smoothing": "Gaussian, finite contiguous blocks only",
+        "f1_definition": "gradient(y_smooth, p_coord)",
+        "f2_definition": "gradient(F1, p_coord)",
+        "f1": f1.tolist(),
+        "f2": f2.tolist(),
+        "f1_mean": float(np.mean(fin1)) if len(fin1) else float("nan"),
+        "f1_std": float(np.std(fin1)) if len(fin1) else float("nan"),
+        "f2_mean": float(np.mean(fin2)) if len(fin2) else float("nan"),
+        "f2_std": float(np.std(fin2)) if len(fin2) else float("nan"),
+        "n_finite_f1": int(len(fin1)),
+        "n_finite_f2": int(len(fin2)),
+    }
+
+
+def _sliding_cohen_d_vec(target: np.ndarray, w: int) -> Tuple[np.ndarray, np.ndarray]:
+    """O(n) prefix-sum vectorized sliding-window Cohen's d for centered finite array."""
+    n = len(target)
+    if n < 2 * w + 1 or w < 2:
+        return np.array([], dtype=int), np.array([], dtype=float)
+
+    xc = target - float(np.mean(target))
+    cs1 = np.concatenate(([0.0], np.cumsum(xc, dtype=float)))
+    cs2 = np.concatenate(([0.0], np.cumsum(xc * xc, dtype=float)))
+
+    idx = np.arange(w, n - w, dtype=int)
+    s_pre = cs1[idx] - cs1[idx - w]
+    s_post = cs1[idx + w] - cs1[idx]
+    s2_pre = cs2[idx] - cs2[idx - w]
+    s2_post = cs2[idx + w] - cs2[idx]
+
+    m_pre = s_pre / w
+    m_post = s_post / w
+    v_pre = np.maximum(0.0, (s2_pre - s_pre * m_pre) / (w - 1))
+    v_post = np.maximum(0.0, (s2_post - s_post * m_post) / (w - 1))
+    pooled = np.sqrt(0.5 * (v_pre + v_post))
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        d = np.where(
+            (pooled > 0.0) & np.isfinite(pooled),
+            (m_post - m_pre) / pooled,
+            np.where(m_pre == m_post, 0.0, np.nan),
+        )
+    return idx, d
+
+
+def _local_linear_stats_vec(
+    target: np.ndarray,
+    w: int,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vectorized sliding local-linear discontinuity (d_jump) and slope change (t_slope)."""
+    n = len(target)
+    if n < 2 * w + 1 or w < 4:
+        empty_i = np.array([], dtype=int)
+        empty_f = np.array([], dtype=float)
+        return empty_i, empty_f, empty_f
+
+    win = np.lib.stride_tricks.sliding_window_view(target, w)
+    t = np.arange(w, dtype=float)
+    tc = t - float(np.mean(t))
+    denom = float(np.sum(tc * tc))
+    ym = np.mean(win, axis=1)
+    b = np.sum((win - ym[:, None]) * tc[None, :], axis=1) / denom
+    a = ym - b * float(np.mean(t))
+    resid = win - (a[:, None] + b[:, None] * t[None, :])
+    sse = np.sum(resid * resid, axis=1)
+
+    idx = np.arange(w, n - w, dtype=int)
+    il = idx - w
+    ir = idx
+    s2 = (sse[il] + sse[ir]) / max(2 * w - 4, 1)
+    sd = np.sqrt(np.maximum(s2, 1e-18))
+
+    jump = a[ir] - (a[il] + b[il] * w)
+    d_jump = jump / sd
+    se_slope = sd * math.sqrt(2.0 / denom)
+    t_slope = (b[ir] - b[il]) / np.maximum(se_slope, 1e-18)
+    return idx, d_jump, t_slope
+
+
+def _scan_max_d(
+    control: Any,
+    target: Any,
+    window: int = 80,
+    min_group: int = 4,
+) -> Tuple[float, Optional[int]]:
+    """Fast scan returning signed Cohen's d of maximum |d| and its index."""
+    y = np.asarray(target, dtype=float)
+    n = len(y)
+    if n < 2 * min_group + 4:
+        return float("nan"), None
+
+    w = int(max(min_group, min(window, max(min_group, n // 3))))
+    if np.all(np.isfinite(y)):
+        idx, d_arr = _sliding_cohen_d_vec(y, w)
+        finite_mask = np.isfinite(d_arr)
+        if not np.any(finite_mask):
+            return float("nan"), None
+        valid_idx = idx[finite_mask]
+        valid_d = d_arr[finite_mask]
+        pos = int(np.argmax(np.abs(valid_d)))
+        return float(valid_d[pos]), int(valid_idx[pos])
+
+    # Fallback when NaNs remain in target
+    cands = list(range(w, n - w))
+    if len(cands) > 400:
+        cands = sorted(
+            {
+                int(x)
+                for x in np.linspace(w, n - w - 1, 400).astype(int)
+                if w <= int(x) < n - w
+            }
+        )
+    best_d, best_idx = float("nan"), None
+    for i in cands:
+        pre, post = y[max(0, i - w) : i], y[i : i + w]
+        d = cohen_d(pre, post)
+        if math.isfinite(d) and (best_idx is None or abs(d) > abs(best_d)):
+            best_d, best_idx = float(d), int(i)
+    return best_d, best_idx
+
+
+def _block_permute(
+    arr: np.ndarray,
+    block_len: int,
+    rng: np.random.Generator,
+) -> np.ndarray:
+    """Contiguous block permutation preserving local autocorrelation up to block_len."""
+    n = len(arr)
+    b = max(1, int(block_len))
+    if b <= 1 or b >= n:
+        return rng.permutation(arr)
+    blocks = [arr[i : i + b] for i in range(0, n, b)]
+    order = rng.permutation(len(blocks))
+    return np.concatenate([blocks[i] for i in order])[:n]
+
+
+def _refine_scan_p(
+    screen_fn: Callable[[int, np.random.Generator], float],
+    n_screen: int,
+    n_refined: int,
+    seed: int,
+    channel_salt: int,
+) -> Tuple[float, Optional[float], float, int]:
+    """Screen with n_screen permutations; if p_screen <= 0.10, run an independent n_refined test."""
+    rng1 = np.random.default_rng(np.random.SeedSequence([int(seed), int(channel_salt), 1]))
+    p_screen = float(screen_fn(int(n_screen), rng1))
+    if math.isfinite(p_screen) and p_screen <= 0.10 and int(n_refined) > int(n_screen):
+        rng2 = np.random.default_rng(np.random.SeedSequence([int(seed), int(channel_salt), 2000]))
+        p_refined = float(screen_fn(int(n_refined), rng2))
+        return p_screen, p_refined, p_refined, int(n_refined)
+    return p_screen, None, p_screen, int(n_screen)
+
+
+def scan_corrected_p(
+    control: Any,
+    target: Any,
+    window: int = 80,
+    min_group: int = 4,
+    n_perm: int = 200,
+    seed: int = 42,
+    rng: Optional[np.random.Generator] = None,
+) -> Tuple[float, float, float]:
+    """Full-scan permutation-corrected p-value eliminating search-max selection bias."""
+    y = np.asarray(target, dtype=float)
+    d_obs, _ = _scan_max_d(control, y, window=window, min_group=min_group)
+    if not math.isfinite(d_obs):
+        return float("nan"), float("nan"), float("nan")
+
+    r_gen = rng if rng is not None else np.random.default_rng(seed)
+    null_max: List[float] = []
+    for _ in range(int(n_perm)):
+        perm = r_gen.permutation(y)
+        d_perm, _ = _scan_max_d(control, perm, window=window, min_group=min_group)
+        if math.isfinite(d_perm):
+            null_max.append(abs(d_perm))
+
+    if not null_max:
+        return float("nan"), float("nan"), float("nan")
+
+    null_arr = np.asarray(null_max, dtype=float)
+    p_corr = (float(np.sum(null_arr >= abs(d_obs))) + 1.0) / (len(null_arr) + 1.0)
+    return float(p_corr), float(np.median(null_arr)), float(np.percentile(null_arr, 95))
+
+
+def scan_threshold(
+    control: Any,
+    target: Any,
+    window: int = 80,
+    min_group: int = 4,
+    seed: int = 42,
+    n_boot: int = 100,
+    n_perm: int = 200,
+    n_scan_perm: int = 200,
+    compute_scan_p: bool = True,
+    n_refined_perm: int = 2000,
+) -> Dict[str, Any]:
+    """Scan every valid interior split using a symmetric local window [idx-w, idx) vs [idx, idx+w)."""
+    y = np.asarray(target, dtype=float)
+    x = np.asarray(control, dtype=float)
+    n = len(y)
+    if n < 2 * min_group + 4:
+        return {"status": "insufficient_data", "reason": f"n={n} is too small"}
+
+    w = int(max(min_group, min(window, max(min_group, n // 3))))
+    d_best, best_idx = _scan_max_d(x, y, window=w, min_group=min_group)
+    if best_idx is None or not math.isfinite(d_best):
+        return {"status": "no_finite_threshold"}
+
+    pre_win = y[max(0, best_idx - w) : best_idx]
+    post_win = y[best_idx : best_idx + w]
+    d, lo, hi = bootstrap_ci_cohen_d(pre_win, post_win, n_boot=n_boot, seed=seed)
+    p_local = permutation_p_value(pre_win, post_win, n_perm=n_perm, seed=seed)
+    d_global = cohen_d(y[:best_idx], y[best_idx:])
+    p_global = permutation_p_value(y[:best_idx], y[best_idx:], n_perm=n_perm, seed=seed + 7)
+
+    p_screen: Optional[float] = None
+    p_refined: Optional[float] = None
+    n_perm_used = 0
+    if compute_scan_p:
+        stage_stats: Dict[int, Tuple[float, float]] = {}
+
+        def _lvl_scan(m_perm: int, r_gen: np.random.Generator) -> float:
+            pc, med, p95 = scan_corrected_p(
+                x, y, window=w, min_group=min_group, n_perm=m_perm, seed=seed + 11, rng=r_gen
+            )
+            stage_stats[m_perm] = (med, p95)
+            return pc
+
+        p_screen, p_refined, p_scan_corr, n_perm_used = _refine_scan_p(
+            _lvl_scan, int(n_scan_perm), int(n_refined_perm), seed, channel_salt=11
+        )
+        p_scan_null_med, p_scan_null_p95 = stage_stats.get(n_perm_used, (float("nan"), float("nan")))
+    else:
+        p_scan_corr, p_scan_null_med, p_scan_null_p95 = float("nan"), float("nan"), float("nan")
+
+    p_decide = (
+        p_scan_corr
+        if math.isfinite(p_scan_corr)
+        else (max(p_local, p_global) if math.isfinite(p_global) else p_local)
+    )
+
+    return {
+        "status": "ok",
+        "detector": "level_shift",
+        "idx": int(best_idx),
+        "control_value": float(x[best_idx]),
+        "cohen_d": float(d),
+        "n_pre": int(len(pre_win)),
+        "n_post": int(len(post_win)),
+        "mean_pre": float(np.mean(pre_win)),
+        "mean_post": float(np.mean(post_win)),
+        "window_used": int(w),
+        "window": int(window),
+        "cohen_d_ci_low": float(lo),
+        "cohen_d_ci_high": float(hi),
+        "p_permutation": float(p_decide),
+        "p_permutation_local": float(p_local),
+        "p_permutation_global": float(p_global),
+        "p_permutation_scan_corrected": float(p_scan_corr),
+        "p_screen": p_screen,
+        "p_refined": p_refined,
+        "n_scan_perm_used": int(n_perm_used),
+        "p_scan_null": float(p_decide),
+        "p_channel_raw": float(p_decide),
+        "null_model": "target_permutation_scan",
+        "p_scan_null_median_abs_d": float(p_scan_null_med),
+        "p_scan_null_p95_abs_d": float(p_scan_null_p95),
+        "cohen_d_global": float(d_global),
+    }
+
+
+def _ar1_lag1(seg: np.ndarray, detrend: bool = True) -> float:
+    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended)."""
+    fin = seg[np.isfinite(seg)]
+    if len(fin) < 12 or np.std(fin) == 0.0:
+        return 0.0
+    if detrend:
+        t = np.arange(len(fin), dtype=float)
+        slope, intercept = np.polyfit(t, fin, 1)
+        r = fin - (intercept + slope * t)
+    else:
+        r = fin
+    if np.std(r) == 0.0:
+        return 0.0
+    val = float(np.corrcoef(r[:-1], r[1:])[0, 1])
+    return val if math.isfinite(val) else 0.0
+
+
+def within_regime_ar1(y: np.ndarray, idx: int) -> float:
+    """Maximum-clamped median lag-1 residual autocorrelation inside pre and post regimes."""
+    phis = []
+    for seg in (y[:idx], y[idx:]):
+        if len(seg) >= 12:
+            phis.append(_ar1_lag1(seg, detrend=True))
+    if not phis:
+        return 0.0
+    return float(max(0.0, min(0.98, float(np.median(phis)))))
+
+
+def _volatility_deviation_series(y: np.ndarray) -> np.ndarray:
+    """Scale-normalized absolute first-difference deviations (domain-free, invariant to level scaling)."""
+    dy = np.diff(y)
+    sd_y = float(np.std(y)) if float(np.std(y)) > 0.0 else 1.0
+    denom = np.maximum(0.5 * (np.abs(y[:-1]) + np.abs(y[1:])), sd_y)
+    rel = dy / denom
+    return np.abs(rel - float(np.median(rel)))
+
+
+def _deseasonalize_fft_dominant(
+    y: np.ndarray,
+    min_dom_frac: float = 0.30,
+) -> Optional[Tuple[np.ndarray, float, int, List[int]]]:
+    """Domain-free spectral deseasonalization removing dominant narrowband cycle (>= 3 cycles).
+
+    Returns ``(y_deseasonalized, dominant_power_fraction, fundamental_bin, removed_bins)``
+    when a dominant periodic component accounts for >= ``min_dom_frac`` of detrended AC power,
+    else ``None``.
+    """
+    n = len(y)
+    if n < 24 or np.std(y) == 0.0 or not np.all(np.isfinite(y)):
+        return None
+    t = np.arange(n, dtype=float)
+    slope, intercept = np.polyfit(t, y, 1)
+    res = y - (intercept + slope * t)
+    spec = np.fft.rfft(res)
+    power = np.abs(spec) ** 2
+    if len(power) <= 5:
+        return None
+    total_ac = float(np.sum(power[1:]))
+    if total_ac <= 0.0:
+        return None
+
+    k_dom = 3 + int(np.argmax(power[3:]))
+    med_p = float(np.median(power[3:]))
+    cluster_bins = [
+        k
+        for k in (k_dom - 1, k_dom, k_dom + 1)
+        if 3 <= k < len(spec) and (k == k_dom or power[k] > 10.0 * med_p)
+    ]
+    dom_frac = float(sum(power[k] for k in cluster_bins) / total_ac)
+    if dom_frac < min_dom_frac:
+        return None
+
+    spec_seas = np.zeros_like(spec)
+    removed: List[int] = []
+    for m in (1, 2, 3, 4):
+        center = m * k_dom
+        for kb in (center - 1, center, center + 1):
+            if 3 <= kb < len(spec) and (kb in cluster_bins or (m > 1 and power[kb] > 10.0 * med_p)):
+                spec_seas[kb] = spec[kb]
+                removed.append(kb)
+
+    seasonal = np.fft.irfft(spec_seas, n=n)
+    return y - seasonal, dom_frac, k_dom, sorted(set(removed))
+
+
+def scan_structural_channels(
+    control: Any,
+    target: Any,
+    w_small: int,
+    w_large: int,
+    min_group: int = 4,
+    n_perm: int = 200,
+    seed: int = 42,
+    n_refined_perm: int = 2000,
+) -> Dict[str, Any]:
+    """Evaluate complementary domain-free break channels: jump, slope, volatility, and FFT deseasonalization."""
+    y = np.asarray(target, dtype=float)
+    x = np.asarray(control, dtype=float)
+    n = len(y)
+    out: Dict[str, Any] = {}
+
+    # 1. Detrended jump (local linear discontinuity at boundary)
+    t_idx = np.arange(n, dtype=float)
+    if n >= 2 * max(4, w_small) + 2 and np.all(np.isfinite(y)):
+        w_j = int(max(6, min(w_small, n // 3)))
+        idx_j, dj, _ = _local_linear_stats_vec(y, w_j)
+        if len(dj):
+            pos_j = int(np.argmax(np.abs(dj)))
+            best_i = int(idx_j[pos_j])
+            best_dj = float(dj[pos_j])
+            t_jump = float(abs(best_dj) / math.sqrt(8.0 / w_j))
+            phi_j = within_regime_ar1(y, best_i)
+            # Scan-corrected residual block-permutation null reconstructing base_j + permuted residual blocks
+            deg_j = min(3, max(1, n // 30))
+            base_j = np.polyval(np.polyfit(t_idx, y, deg_j), t_idx)
+            res_j = y - base_j
+            bl_j = int(max(2, min(8, w_j // 4)))
+
+            def _dj_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
+                null_j: List[float] = []
+                for _ in range(int(m_perm)):
+                    rb = _block_permute(res_j, bl_j, r_gen)
+                    _, sim_dj, _ = _local_linear_stats_vec(base_j + rb, w_j)
+                    if len(sim_dj):
+                        null_j.append(float(np.max(np.abs(sim_dj))))
+                return (
+                    (1.0 + float(np.sum(np.asarray(null_j) >= abs(best_dj)))) / (len(null_j) + 1.0)
+                    if null_j
+                    else float("nan")
+                )
+
+            p_scr_j, p_ref_j, p_j, n_used_j = _refine_scan_p(
+                _dj_scan_p, int(n_perm), int(n_refined_perm), seed, channel_salt=301
+            )
+            out["detrended_jump"] = {
+                "status": "ok",
+                "idx": best_i,
+                "control_value": float(x[best_i]),
+                "effect_d": best_dj,
+                "t_stat": t_jump,
+                "window_used": w_j,
+                "phi_within": phi_j,
+                "p_residual_block_perm_scan": float(p_j),
+                "p_screen": p_scr_j,
+                "p_refined": p_ref_j,
+                "n_scan_perm_used": int(n_used_j),
+                "p_scan_null": float(p_j),
+                "p_channel_raw": float(p_j),
+                "null_model": "residual_block_permutation_scan",
+                "null_block_len": bl_j,
+            }
+        else:
+            out["detrended_jump"] = {"status": "insufficient_data"}
+    else:
+        out["detrended_jump"] = {"status": "insufficient_data"}
+
+    # 2. Slope break (local linear slope difference on wider window)
+    if n >= 2 * max(8, w_large) + 2 and np.all(np.isfinite(y)):
+        w_s = int(max(8, min(w_large, n // 3)))
+        idx_s, _, ts = _local_linear_stats_vec(y, w_s)
+        if len(ts):
+            pos_s = int(np.argmax(np.abs(ts)))
+            best_is = int(idx_s[pos_s])
+            best_ts = float(ts[pos_s])
+            phi_s = within_regime_ar1(y, best_is)
+            d_slope_equiv = float(best_ts / math.sqrt(w_s))
+            # Scan-corrected residual block-permutation null under single global-line H0
+            res_s = y - np.polyval(np.polyfit(t_idx, y, 1), t_idx)
+            bl_s = int(max(2, min(8, w_s // 4)))
+
+            def _sb_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
+                null_s: List[float] = []
+                for _ in range(int(m_perm)):
+                    rb = _block_permute(res_s, bl_s, r_gen)
+                    _, _, sim_ts = _local_linear_stats_vec(rb, w_s)
+                    if len(sim_ts):
+                        null_s.append(float(np.max(np.abs(sim_ts))))
+                return (
+                    (1.0 + float(np.sum(np.asarray(null_s) >= abs(best_ts)))) / (len(null_s) + 1.0)
+                    if null_s
+                    else float("nan")
+                )
+
+            p_scr_s, p_ref_s, p_s, n_used_s = _refine_scan_p(
+                _sb_scan_p, int(n_perm), int(n_refined_perm), seed, channel_salt=302
+            )
+            out["slope_break"] = {
+                "status": "ok",
+                "idx": best_is,
+                "control_value": float(x[best_is]),
+                "t_stat": best_ts,
+                "cohen_d_equiv": d_slope_equiv,
+                "window_used": w_s,
+                "phi_within": phi_s,
+                "p_residual_block_perm_scan": float(p_s),
+                "p_screen": p_scr_s,
+                "p_refined": p_ref_s,
+                "n_scan_perm_used": int(n_used_s),
+                "p_scan_null": float(p_s),
+                "p_channel_raw": float(p_s),
+                "null_model": "residual_block_permutation_scan",
+                "null_block_len": bl_s,
+            }
+        else:
+            out["slope_break"] = {"status": "insufficient_data"}
+    else:
+        out["slope_break"] = {"status": "insufficient_data"}
+
+    # 3. Volatility / dispersion shift on scale-normalized first differences
+    if n >= 2 * max(8, w_large) + 4 and np.all(np.isfinite(y)):
+        vy = _volatility_deviation_series(y)
+        w_v = int(max(min_group, min(w_large, len(vy) // 3)))
+        d_vol, idx_v = _scan_max_d(x[1:], vy, window=w_v, min_group=min_group)
+        if idx_v is not None and math.isfinite(d_vol):
+            real_idx = int(min(n - 1, idx_v + 1))
+
+            def _vol_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
+                pv, _, _ = scan_corrected_p(
+                    x[1:], vy, window=w_v, min_group=min_group, n_perm=m_perm, seed=seed + 307, rng=r_gen
+                )
+                return pv
+
+            p_scr_v, p_ref_v, p_vol, n_used_v = _refine_scan_p(
+                _vol_scan_p, int(n_perm), int(n_refined_perm), seed, channel_salt=307
+            )
+            out["volatility_shift"] = {
+                "status": "ok",
+                "idx": real_idx,
+                "idx_vy": int(idx_v),
+                "control_value": float(x[real_idx]),
+                "cohen_d": float(d_vol),
+                "window_used": w_v,
+                "p_permutation_scan_corrected": float(p_vol),
+                "p_screen": p_scr_v,
+                "p_refined": p_ref_v,
+                "n_scan_perm_used": int(n_used_v),
+                "p_scan_null": float(p_vol),
+                "p_channel_raw": float(p_vol),
+                "null_model": "target_permutation_scan",
+            }
+        else:
+            out["volatility_shift"] = {"status": "no_finite_threshold"}
+    else:
+        out["volatility_shift"] = {"status": "insufficient_data"}
+
+    # 4. Spectral deseasonalized level shift (when strong periodic oscillation masks shifts)
+    deseas = _deseasonalize_fft_dominant(y) if (n >= 24 and np.all(np.isfinite(y))) else None
+    if deseas is not None:
+        y_des, dom_frac, k_dom, removed_bins = deseas
+        w_d = int(max(min_group, min(w_small, n // 3)))
+        d_des, idx_des = _scan_max_d(x, y_des, window=w_d, min_group=min_group)
+        if idx_des is not None and math.isfinite(d_des):
+            def _des_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
+                pd_val, _, _ = scan_corrected_p(
+                    x, y_des, window=w_d, min_group=min_group, n_perm=m_perm, seed=seed + 311, rng=r_gen
+                )
+                return pd_val
+
+            p_scr_d, p_ref_d, p_des, n_used_d = _refine_scan_p(
+                _des_scan_p, int(n_perm), int(n_refined_perm), seed, channel_salt=311
+            )
+            out["deseasonalized_shift"] = {
+                "status": "ok",
+                "idx": int(idx_des),
+                "control_value": float(x[int(idx_des)]),
+                "cohen_d": float(d_des),
+                "window_used": w_d,
+                "p_permutation_scan_corrected": float(p_des),
+                "p_screen": p_scr_d,
+                "p_refined": p_ref_d,
+                "n_scan_perm_used": int(n_used_d),
+                "p_scan_null": float(p_des),
+                "p_channel_raw": float(p_des),
+                "null_model": "target_permutation_scan",
+                "dominant_power_fraction": float(dom_frac),
+                "fundamental_fft_bin": int(k_dom),
+                "removed_fft_bins": removed_bins,
+            }
+        else:
+            out["deseasonalized_shift"] = {"status": "no_finite_threshold"}
+    else:
+        out["deseasonalized_shift"] = {"status": "not_strongly_periodic"}
+
+    return out
+
+
+def cascade_5_thresholds(
+    control: Any,
+    target: Any,
+    central_idx: Optional[int],
+    seed: int = 42,
+    gaussian_sigma: float = 2.0,
+) -> Dict[str, Any]:
+    """Derive 5-point F1/F2 cascade (T-2, T-1, T0, T+1, T+2) around central threshold T0."""
+    y = np.asarray(target, dtype=float)
+    x = np.asarray(control, dtype=float)
+    n = len(y)
+    if n < 20 or len(x) != n or central_idx is None or not (0 <= int(central_idx) < n):
+        return {"status": "insufficient_data"}
+
+    derivs = _f1_f2(y, x, gaussian_sigma=gaussian_sigma)
+    f1 = np.asarray(derivs["f1"], dtype=float)
+    f2 = np.asarray(derivs["f2"], dtype=float)
+    ci = int(central_idx)
+
+    def _peak(values: np.ndarray, lo: int, hi: int, order_name: str) -> Dict[str, Any]:
+        lo_c = max(0, int(lo))
+        hi_c = min(n, int(hi))
+        if hi_c - lo_c < 3:
+            return {
+                "idx": None,
+                "control_value": float("nan"),
+                "metric_value": float("nan"),
+                "derivative_order": order_name,
+                "note": "insufficient segment",
+            }
+        ix = np.arange(lo_c, hi_c)
+        ix = ix[np.isfinite(values[ix])]
+        if len(ix) == 0:
+            return {
+                "idx": None,
+                "control_value": float("nan"),
+                "metric_value": float("nan"),
+                "derivative_order": order_name,
+                "note": "derivative unavailable",
+            }
+        j = int(ix[np.argmax(np.abs(values[ix]))])
+        return {
+            "idx": j,
+            "control_value": float(x[j]),
+            "metric_value": float(values[j]),
+            "absolute_metric": float(abs(values[j])),
+            "derivative_order": order_name,
+        }
+
+    t0 = {
+        "idx": ci,
+        "control_value": float(x[ci]),
+        "f1_velocity": float(f1[ci]) if math.isfinite(f1[ci]) else float("nan"),
+        "f2_acceleration": float(f2[ci]) if math.isfinite(f2[ci]) else float("nan"),
+        "derivative_order": "F1+F2",
+    }
+    return {
+        "status": "ok",
+        "T_minus2": _peak(f2, 3, ci, "F2"),
+        "T_minus1": _peak(f1, 3, ci, "F1"),
+        "T0": t0,
+        "T_plus1": _peak(f1, ci + 1, n - 3, "F1"),
+        "T_plus2": _peak(f2, ci + 1, n - 3, "F2"),
+        "derivative_specification": f"{derivs['f1_definition']}; {derivs['f2_definition']}",
+        "smoothing": "Gaussian",
+        "gaussian_sigma": float(gaussian_sigma),
+    }
+
+
+def scan_multivariate_channels(
+    control: Any,
+    fluxes: Dict[str, np.ndarray],
+    window: int = 40,
+    min_group: int = 4,
+    n_perm: int = 200,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Composite multivariate break scan across all fluxes via P2 stability weighting.
+
+    Preserves instantaneous cross-flux correlations by permuting the time index
+    jointly across all fluxes when computing the scan-corrected p-value.
+    """
+    x = np.asarray(control, dtype=float)
+    n = len(x)
+    usable: List[Tuple[str, np.ndarray]] = []
+    for name, arr in fluxes.items():
+        a = np.asarray(arr, dtype=float)
+        if len(a) == n and np.all(np.isfinite(a)) and np.std(a) > 0.0:
+            usable.append((name, a))
+
+    if len(usable) < 2:
+        return {
+            "status": "univariate_only",
+            "n_fluxes_usable": len(usable),
+            "note": "at least 2 finite non-constant fluxes required for multivariate composite scan",
+        }
+
+    if n < 2 * min_group + 4:
+        return {"status": "insufficient_data", "n_fluxes_usable": len(usable)}
+
+    w = int(max(min_group, min(window, max(min_group, n // 3))))
+    d_curves: List[np.ndarray] = []
+    weights: List[float] = []
+    idx_ref: Optional[np.ndarray] = None
+
+    for _, arr in usable:
+        idx_c, d_c = _sliding_cohen_d_vec(arr, w)
+        if len(d_c) == 0:
+            continue
+        idx_ref = idx_c
+        d_clean = np.where(np.isfinite(d_c), d_c, 0.0)
+        d_curves.append(d_clean)
+        weights.append(stability_weight(np.abs(d_clean)))
+
+    if idx_ref is None or len(d_curves) < 2:
+        return {"status": "insufficient_data", "n_fluxes_usable": len(usable)}
+
+    w_arr = np.asarray(weights, dtype=float)
+    w_sum = float(np.sum(w_arr))
+    w_norm = w_arr / w_sum if w_sum > 0.0 else np.full(len(w_arr), 1.0 / len(w_arr))
+
+    d_mat = np.vstack(d_curves)  # (K, n_cands)
+    comp = np.sqrt(np.sum((w_norm[:, None]) * (d_mat ** 2), axis=0))
+    pos = int(np.argmax(comp))
+    best_idx = int(idx_ref[pos])
+    obs_comp = float(comp[pos])
+
+    per_flux_at_t0 = {
+        name: float(d_mat[k, pos]) for k, (name, _) in enumerate(usable)
+    }
+
+    rng = np.random.default_rng(seed + 404)
+    null_max: List[float] = []
+    for _ in range(int(n_perm)):
+        perm = rng.permutation(n)
+        d_perm_list = []
+        for _, arr in usable:
+            _, dp = _sliding_cohen_d_vec(arr[perm], w)
+            d_perm_list.append(np.where(np.isfinite(dp), dp, 0.0))
+        d_pmat = np.vstack(d_perm_list)
+        comp_p = np.sqrt(np.sum((w_norm[:, None]) * (d_pmat ** 2), axis=0))
+        null_max.append(float(np.max(comp_p)))
+
+    null_arr = np.asarray(null_max, dtype=float)
+    p_corr = (
+        (1.0 + float(np.sum(null_arr >= obs_comp))) / (len(null_arr) + 1.0)
+        if len(null_arr)
+        else float("nan")
+    )
+
+    return {
+        "status": "ok",
+        "idx": best_idx,
+        "control_value": float(x[best_idx]),
+        "composite_effect": obs_comp,
+        "p_permutation_scan_corrected": float(p_corr),
+        "window_used": w,
+        "n_fluxes": len(usable),
+        "flux_weights": {usable[k][0]: float(w_norm[k]) for k in range(len(usable))},
+        "per_flux_cohen_d_at_threshold": per_flux_at_t0,
+    }
+
+
+def detect_multiple_thresholds(
+    control: Any,
+    target: Any,
+    min_group: int = 4,
+    min_seg_len: int = 40,
+    min_cohen_d: float = 0.5,
+    max_p_perm: float = 0.05,
+    max_thresholds: int = 5,
+    n_perm: int = 100,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Iterative binary segmentation finding multiple significant mean-shift thresholds."""
+    x = np.asarray(control, dtype=float)
+    y = np.asarray(target, dtype=float)
+    n = len(y)
+    if n < min_seg_len:
+        return {"status": "insufficient_data", "n_thresholds": 0, "thresholds": []}
+
+    found: List[Dict[str, Any]] = []
+    queue: List[Tuple[int, int]] = [(0, n)]
+    step_seed = seed + 606
+
+    while queue and len(found) < int(max_thresholds):
+        # Process longest candidate segment first
+        queue.sort(key=lambda seg: seg[1] - seg[0], reverse=True)
+        lo, hi = queue.pop(0)
+        seg_len = hi - lo
+        if seg_len < min_seg_len:
+            continue
+        w = int(max(min_group, min(seg_len // 5, seg_len // 3)))
+        if seg_len < 2 * w + 2:
+            continue
+
+        x_seg, y_seg = x[lo:hi], y[lo:hi]
+        d_seg, local_idx = _scan_max_d(x_seg, y_seg, window=w, min_group=min_group)
+        if local_idx is None or not math.isfinite(d_seg) or abs(d_seg) < min_cohen_d:
+            continue
+
+        p_seg, _, _ = scan_corrected_p(
+            x_seg,
+            y_seg,
+            window=w,
+            min_group=min_group,
+            n_perm=n_perm,
+            seed=step_seed,
+        )
+        step_seed += 1
+        if not math.isfinite(p_seg) or p_seg > max_p_perm:
+            continue
+
+        global_idx = int(lo + local_idx)
+        found.append(
+            {
+                "idx": global_idx,
+                "control_value": float(x[global_idx]),
+                "cohen_d": float(d_seg),
+                "p_permutation_scan_corrected": float(p_seg),
+                "window_used": w,
+                "segment_start_idx": int(lo),
+                "segment_end_idx": int(hi),
+            }
+        )
+        if global_idx - lo >= min_seg_len:
+            queue.append((lo, global_idx))
+        if hi - global_idx >= min_seg_len:
+            queue.append((global_idx, hi))
+
+    found.sort(key=lambda item: item["control_value"])
+    return {
+        "status": "ok",
+        "n_thresholds": len(found),
+        "thresholds": found,
+    }

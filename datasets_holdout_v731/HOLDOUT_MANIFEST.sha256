@@ -1,0 +1,103 @@
+{
+  "version": "7.3.1",
+  "created_utc": "2026-11-27T20:04:51.647177+00:00",
+  "frozen_code_sha256": {
+    "universal_log/config.py": "6ce4e85691ebca9d135b2c31a17c1d233394508f166016059541ed5aeb00403f",
+    "universal_log/detection.py": "f8eb0d34a0b4b5a8fb44492beffcd69600414c872a5d9b94fa8a281e2d4ecbf3",
+    "universal_log/falsification.py": "a672825c8101ab2d05ffd4f6c3cea732540e96139d812401a8961842556a3807",
+    "universal_log/pipeline.py": "e30e0659a7e2334a9d03af205e76e09980489b0be3609245846941a7aea45a04",
+    "universal_log/data.py": "37160b873becd385c53e20d9e9a3df86be5005359bd652021a88d390d101e8a9",
+    "universal_log/levels.py": "f3f2b39b2d2c8ed75cafd3ce383995f75b57147be84926d324e5a4bc1a67de67",
+    "universal_log/stats.py": "985189924659c7b231d1bef967583974f0d718b6c28f22ca138a55d9174377e2"
+  },
+  "datasets": [
+    {
+      "file": "holdout_pacific_pressure.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=0.0&longitude=-140.0&start_date=2023-01-01&end_date=2023-12-31&daily=pressure_msl_mean&timezone=UTC",
+      "control": "day_index",
+      "target": "pressure_msl_mean",
+      "expected_negative_control": true,
+      "n_rows": 365,
+      "description": "Negative control: ERA5 daily mean sea-level pressure in equatorial central Pacific 0N 140W (2023, n=365)",
+      "sha256": "80b726af4eb63a88ec4bf3ad5df7df9017a555cbd81acc62b1538b8e09622831"
+    },
+    {
+      "file": "holdout_brain_bold_1_1_lh.csv",
+      "kind": "seaborn_brain",
+      "url": "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/brain_networks.csv",
+      "control": "tr_index",
+      "target": "bold_net1_node1_lh",
+      "expected_negative_control": true,
+      "n_rows": 920,
+      "description": "Negative control: resting-state human cortical fMRI BOLD signal network 1 node 1 left hemisphere",
+      "sha256": "4b155c698d03c76beca6be26b9db2f5f791315bdca7f5f53b0888a192414e6a4"
+    },
+    {
+      "file": "holdout_oslo_solar.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=59.91&longitude=10.75&start_date=2023-01-01&end_date=2023-12-31&daily=shortwave_radiation_sum&timezone=UTC",
+      "control": "day_index",
+      "target": "shortwave_radiation_sum",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "ERA5 daily shortwave solar radiation in Oslo Norway (2023, n=365)",
+      "sha256": "5c2e257b97c1fa95d164b7d67d73acc27e0303f47927d18a2f7abc0781700ddd"
+    },
+    {
+      "file": "holdout_phoenix_temp.csv",
+      "kind": "openmeteo_json",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.45&longitude=-112.07&start_date=2023-01-01&end_date=2023-12-31&daily=temperature_2m_mean&timezone=UTC",
+      "control": "day_index",
+      "target": "temperature_2m_mean",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "ERA5 daily mean air temperature in Phoenix Arizona (2023, n=365)",
+      "sha256": "35a74914a2b195369f7429589dce6bd47fe5c8001470c45902b204de0801ab06"
+    },
+    {
+      "file": "holdout_usgs_eq_m5.csv",
+      "kind": "usgs_eq_daily",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2023-01-01&endtime=2023-12-31&minmagnitude=5.0",
+      "control": "day_index",
+      "target": "n_events",
+      "expected_negative_control": false,
+      "n_rows": 365,
+      "description": "USGS global daily earthquake counts M>=5.0 (2023, n=365)",
+      "sha256": "77fc697693539e0958fb6aea75f06d480dcb6c125c268ce5921c47f89b9d13c0"
+    },
+    {
+      "file": "holdout_uci_bike_day.csv",
+      "kind": "uci_bike_day",
+      "url": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+      "control": "instant",
+      "target": "cnt",
+      "expected_negative_control": false,
+      "n_rows": 731,
+      "description": "UCI Bike Sharing daily total rentals in Washington DC (n=731)",
+      "sha256": "34d32231ad91a9476b406674ee3cf5b951e4a64bb4e5e8cc7e521e96135e1638"
+    },
+    {
+      "file": "holdout_uci_energy_t1.csv",
+      "kind": "uci_energy_t1",
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/00374/energydata_complete.csv",
+      "control": "step_10min",
+      "target": "T1",
+      "expected_negative_control": false,
+      "n_rows": 500,
+      "description": "UCI Appliances Energy kitchen temperature T1 first 500 10-minute intervals",
+      "sha256": "c3ea6bc9a1d73721df9b3135d0eba6e9d87e451f9d0ae2faa0a4c5f2856b6dae"
+    },
+    {
+      "file": "holdout_uci_air_no2.csv",
+      "kind": "uci_air_no2",
+      "url": "https://archive.ics.uci.edu/static/public/360/air+quality.zip",
+      "control": "hour_index",
+      "target": "NO2(GT)",
+      "expected_negative_control": false,
+      "n_rows": 500,
+      "description": "UCI Air Quality hourly reference NO2(GT) first 500 valid readings",
+      "sha256": "fbc0daa6b165b48f9aa01574fea03428b8e53557b6ef2002696b8e0fc5bedd9a"
+    }
+  ]
+}
