@@ -51,6 +51,19 @@ def _simulate_rw(n: int, y0: float, sigma_dy: float, rng: np.random.Generator) -
     return float(y0) + np.cumsum(rng.normal(0.0, sd, size=n))
 
 
+def _kendall_bias_corrected_phi(phi_within: float, cut_idx: int, n: int) -> float:
+    """First-order Kendall (1954) / Marriott-Pope (1954) finite-sample bias correction.
+
+    Demeaning each half around an in-sample split biases positive lag-1 autocorrelation
+    downward by roughly -(1 + 3*phi)/m, where m is the shorter regime half length.
+    """
+    if not math.isfinite(phi_within) or phi_within <= 0.0:
+        return float(phi_within) if math.isfinite(phi_within) else 0.0
+    m = max(10.0, float(min(max(cut_idx, 1), max(n - cut_idx, 1))))
+    phi_corr = (m * float(phi_within) + 1.0) / max(m - 3.0, 1.0)
+    return float(min(0.99, max(float(phi_within), phi_corr)))
+
+
 def _local_linear_at_cut(
     y: np.ndarray,
     idx: int,
@@ -328,24 +341,34 @@ def falsification_suite(
         ar_max: List[float] = []
 
         if detector == "volatility_shift":
-            # Pipeline-matched surrogate (v7.5.0): simulate raw ds.target process (RW/ARIMA/AR1)
-            # and apply _volatility_deviation_series() so denominator drift on unit-root random
-            # walks is faithfully reproduced under the null.
+            # Pipeline-matched surrogate (v7.5.0/v7.6.0): simulate raw ds.target process
+            # (RW/ARIMA/AR1) and apply _volatility_deviation_series() so denominator drift
+            # on unit-root random walks is faithfully reproduced under the null.
+            # v7.6.0 applies Kendall/Marriott-Pope finite-sample bias correction and global
+            # unit-root check (volatility breaks have no mean-step inflation of global phi).
             raw_y = np.asarray(ds.target, dtype=float)
             raw_cut = int(max(2, min(len(raw_y) - 2, int(active_idx) + 1)))
             phi_within = within_regime_ar1(raw_y, raw_cut)
+            phi_corr = _kendall_bias_corrected_phi(phi_within, raw_cut, len(raw_y))
+            phi_raw_global = (
+                float(np.corrcoef(raw_y[:-1], raw_y[1:])[0, 1])
+                if len(raw_y) >= 10 and np.std(raw_y) > 0.0
+                else 0.0
+            )
+            if not math.isfinite(phi_raw_global):
+                phi_raw_global = 0.0
             dy_raw = np.diff(raw_y)
             phi_dy = 0.0
             if len(dy_raw) >= 10 and np.std(dy_raw) > 0.0:
                 phi_dy = float(np.corrcoef(dy_raw[:-1], dy_raw[1:])[0, 1])
                 if not math.isfinite(phi_dy):
                     phi_dy = 0.0
-            use_rw = (phi_within >= 0.90) and (abs(phi_dy) < 0.25)
-            use_arima = (not use_rw) and (phi_within >= 0.75) and (phi_dy >= 0.25)
+            use_rw = ((phi_corr >= 0.85) or (phi_raw_global >= 0.95)) and (abs(phi_dy) < 0.25)
+            use_arima = (not use_rw) and (phi_corr >= 0.75) and (phi_dy >= 0.25)
             surrogate_model = (
                 "vol_arima_0_1_0" if use_rw else ("vol_arima_1_1_0" if use_arima else "vol_ar1")
             )
-            phi_sim = 1.0 if use_rw else (float(phi_dy) if use_arima else float(phi_within))
+            phi_sim = 1.0 if use_rw else (float(phi_dy) if use_arima else float(phi_corr))
             y0_raw = float(raw_y[0]) if len(raw_y) else 0.0
             mu_raw = float(np.mean(raw_y)) if len(raw_y) else 0.0
             sd_raw = float(np.std(raw_y)) if float(np.std(raw_y)) > 0.0 else 1.0
@@ -363,18 +386,19 @@ def falsification_suite(
                     ar_max.append(abs(d_sim))
         else:
             phi_within = within_regime_ar1(active_target, int(active_idx))
+            phi_corr = _kendall_bias_corrected_phi(phi_within, int(active_idx), len(active_target))
             dy = np.diff(active_target)
             phi_dy = 0.0
             if len(dy) >= 10 and np.std(dy) > 0.0:
                 phi_dy = float(np.corrcoef(dy[:-1], dy[1:])[0, 1])
                 if not math.isfinite(phi_dy):
                     phi_dy = 0.0
-            use_arima = (phi_within >= 0.75) and (phi_dy >= 0.25)
+            use_arima = (phi_corr >= 0.75) and (phi_dy >= 0.25)
             surrogate_model = "arima_1_1_0" if use_arima else "ar1"
             phi_sim = (
                 float(phi_dy)
                 if use_arima
-                else (max(phi_within, 0.98) if (phi_within >= 0.80 and abs(phi_dy) < 0.25) else phi_within)
+                else (max(phi_corr, 0.98) if (phi_corr >= 0.80 and abs(phi_dy) < 0.25) else phi_corr)
             )
             w_eff = int(max(8 if detector == "slope_break" else 6, min(w_primary, len(active_target) // 3)))
             for _ in range(n_ar_perm):
@@ -401,6 +425,7 @@ def falsification_suite(
         )
         out["ar1_surrogate_null"] = {
             "phi_within": float(phi_within),
+            "phi_within_kendall": float(phi_corr),
             "phi_diff1": float(phi_dy),
             "phi_simulated": float(phi_sim),
             "surrogate_model": surrogate_model,

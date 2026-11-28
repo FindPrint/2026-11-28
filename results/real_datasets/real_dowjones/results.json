@@ -1,6 +1,6 @@
 {
-  "version": "v7.5.0-universal",
-  "version_master": "v7.5.0-universal-modular-calibrated",
+  "version": "v7.6.0-universal",
+  "version_master": "v7.6.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "year_frac",
     "target": "index_price",
@@ -494,14 +494,15 @@
     },
     "ar1_surrogate_null": {
       "phi_within": 0.9604936342627013,
+      "phi_within_kendall": 0.983876049339738,
       "phi_diff1": 0.23797523895707326,
-      "phi_simulated": 0.98,
+      "phi_simulated": 0.983876049339738,
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 4.015231133604389,
-      "p_ar1_scan_corrected": 0.46766169154228854,
-      "ar1_null_p95": 5.388830196600468,
-      "ar1_null_p95_abs_d": 5.388830196600468,
+      "p_ar1_scan_corrected": 0.5124378109452736,
+      "ar1_null_p95": 5.44703335158706,
+      "ar1_null_p95_abs_d": 5.44703335158706,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -585,7 +586,7 @@
     "grade": "C",
     "verdict": "weak evidence — do not base decisions on this threshold",
     "reasons": [
-      "AR1 surrogate null failed (level_shift, phi=0.98, p_ar1=0.468 > 0.05) — break may be autocorrelation/random-walk artifact",
+      "AR1 surrogate null failed (level_shift, phi=0.98, p_ar1=0.512 > 0.05) — break may be autocorrelation/random-walk artifact",
       "strong monotonic trend Spearman rho=0.87 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift"
     ],
     "checks": {
@@ -627,13 +628,13 @@
   "manifest": {
     "data_hash_sha256": "fa790280493b1059b1ceac3fdb042c3dcbb97f46ffd57082cefe7ecec897ddd4",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets_real\\real_dowjones.csv",
-    "code_version": "v7.5.0-universal",
+    "code_version": "v7.6.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 9.324252367019653,
+    "elapsed_seconds": 7.587835311889648,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "version": "v7.5.0-universal",
-  "version_master": "v7.5.0-universal-modular-calibrated",
+  "version": "v7.6.0-universal",
+  "version_master": "v7.6.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "R",
     "target": "WindowVar",
@@ -491,15 +491,16 @@
     },
     "ar1_surrogate_null": {
       "phi_within": 0.8211359231576658,
+      "phi_within_kendall": 0.9147415385488279,
       "phi_diff1": 0.02031369942280284,
-      "phi_simulated": 0.8211359231576658,
-      "surrogate_model": "vol_ar1",
+      "phi_simulated": 1.0,
+      "surrogate_model": "vol_arima_0_1_0",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 0.936996196726799,
-      "p_ar1_scan_corrected": 0.014925373134328358,
-      "ar1_null_p95": 0.7708420807772656,
-      "ar1_null_p95_abs_d": 0.7708420807772656,
-      "note": "tests whether observed scan statistic exceeds a matched VOL_AR1 surrogate without break"
+      "p_ar1_scan_corrected": 0.22388059701492538,
+      "ar1_null_p95": 1.089873863835917,
+      "ar1_null_p95_abs_d": 1.089873863835917,
+      "note": "tests whether observed scan statistic exceeds a matched VOL_ARIMA_0_1_0 surrogate without break"
     },
     "split_half": {
       "half1_idx": 37,
@@ -576,12 +577,14 @@
     ]
   },
   "grade": {
-    "grade": "C",
-    "verdict": "weak evidence — do not base decisions on this threshold",
+    "grade": "D",
+    "verdict": "no evidence — do not announce a threshold",
     "reasons": [
       "multi-window stability=0.39 < 0.6",
       "walk-forward F1=0.33 < 0.5",
-      "shuffled-target null produced comparable |d|"
+      "shuffled-target null produced comparable |d|",
+      "VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.224 > 0.05) — break may be autocorrelation/random-walk artifact",
+      "compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D"
     ],
     "checks": {
       "cohen_d_ok": true,
@@ -591,7 +594,7 @@
       "white_null_ok": true,
       "perm_control_ok": true,
       "shuffled_null_ok": false,
-      "ar1_surrogate_ok": true,
+      "ar1_surrogate_ok": false,
       "split_half_consistent": true
     },
     "n_checks_passed": 3
@@ -622,13 +625,13 @@
   "manifest": {
     "data_hash_sha256": "ffcb26bc478b2645a436ba4d348581c977dff78e8b614a85666efe1c9a7e24f4",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\sota_benchmark\\physics_series\\logistic_n120.csv",
-    "code_version": "v7.5.0-universal",
+    "code_version": "v7.6.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 2.9878628253936768,
+    "elapsed_seconds": 3.4274141788482666,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

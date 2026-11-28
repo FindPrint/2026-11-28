@@ -1,4 +1,4 @@
-# Technical Documentation — UNIVERSAL_LOG (v7.5.0)
+# Technical Documentation — UNIVERSAL_LOG (v7.6.0)
 
 ## Table of Contents
 
@@ -149,7 +149,7 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
   - Failing the autocorrelated `AR(1)` / `ARIMA(1,1,0)` / `vol_arima_*` surrogate **and** failing any of stability, walk-forward, white-noise specificity, or split-half consistency → **Grade D**
   - Failing multi-window stability (`< 0.60`) **and** producing opposite significant split halves (non-stationary wandering drift) → **Grade D**
 
-**Key v7.5.0 hardening impact:** Without modifying any frozen routing gate (`DEFAULT_ROUTING_GATES`), the pipeline-matched `vol_arima_0_1_0` surrogate eliminates the single SOTA benchmark false positive (`syn_random_walk` A→C, achieving **0/10 = 0.0% FPR** vs 40%–90% for PELT/Pettitt/CUSUM/Sup-F), rejects both unseen random-walk and Southern Ocean hourly temperature negative controls to **Grade D** on `datasets_holdout_v750/`, and preserves `real_gpu_sgemm_kernel` at **Grade A** (`T0=212.0`).
+**Key v7.5.0 / v7.6.0 hardening impact: First-order Kendall/Marriott–Pope finite-sample bias correction (v7.6.0) slashes aggregate Monte Carlo null FPR from 2.9% to 1.4% (3/210, all 7 null regimes < 5%, vs 37.6%–67.1% SOTA) and achieves 4/4 strict Grade D negative-control rejection on `datasets_holdout_v760/`. Prior v7.5.0 impact:** Without modifying any frozen routing gate (`DEFAULT_ROUTING_GATES`), the pipeline-matched `vol_arima_0_1_0` surrogate eliminates the single SOTA benchmark false positive (`syn_random_walk` A→C, achieving **0/10 = 0.0% FPR** vs 40%–90% for PELT/Pettitt/CUSUM/Sup-F), rejects both unseen random-walk and Southern Ocean hourly temperature negative controls to **Grade D** on `datasets_holdout_v750/`, and preserves `real_gpu_sgemm_kernel` at **Grade A** (`T0=212.0`).
 
 ---
 

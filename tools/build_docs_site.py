@@ -37,8 +37,10 @@ def copy_curated_reports() -> List[Dict[str, str]]:
         ("noaa_ch4", "NOAA Global Methane CH4 (1983–2026)", "Case Study", "Atmospheric chemistry case", "results/real_case_studies/noaa_global_ch4_monthly/voie_3_v7.5.0/report.html"),
         ("usgs_eq_m6", "USGS Major Earthquakes M≥6.0 (2000–2025)", "Case Study", "Seismology external case", "results/real_case_studies/usgs_global_eq_m6_monthly/voie_3_v7.5.0/report.html"),
         ("owid_co2_pc", "OWID World CO2/Capita (1850–2024)", "Case Study", "Industrial macro-energy case", "results/real_case_studies/owid_world_co2_per_capita/voie_3_v7.5.0/report.html"),
-        ("holdout_rw999", "Holdout v7.5.0: Pure Random Walk (s999)", "Grade D", "NEG-CTRL caught by vol_arima_0_1_0", "results/holdout_v750/holdout_v750_pure_random_walk_s999/report.html"),
-        ("holdout_socean", "Holdout v7.5.0: Southern Ocean Temp", "Grade D", "NEG-CTRL caught by vol_arima_0_1_0", "results/holdout_v750/holdout_v750_southern_ocean_temp/report.html"),
+        ("holdout_rw999", "Holdout v7.6.0: Pure Random Walk (n=200, s2026)", "Grade D", "NEG-CTRL rejected strictly to D (v7.6.0)", "results/holdout_v760/holdout_v760_pure_rw_n200_s2026/report.html"),
+        ("holdout_socean", "Holdout v7.6.0: Tasman Sea Temp (hourly)", "Grade D", "NEG-CTRL caught by vol_arima_0_1_0", "results/holdout_v760/holdout_v760_tasman_sea_temp/report.html"),
+        ("pdac_tcga_cea", "PDAC Cross-Audit: TCGA-PAAD KRAS → CEA", "Grade D", "Read-only v7.6.0 audit (no discrete T0)", "results/pdac_v760_audit/tcga_paad_kras_cea_resid_class/voie_3_v7.6.0/report.html"),
+        ("pdac_hp35_q", "PDAC Cross-Audit: HP35 Folding Native Q", "Grade C", "Biophysical control (n=1000, T0=106)", "results/pdac_v760_audit/hp35_biophysics_native_q/voie_3_v7.6.0/report.html"),
     ]
     # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
     cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
@@ -73,6 +75,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     mc = json.loads((ROOT / "results/mc_calibration/mc_summary.json").read_text(encoding="utf-8"))
     h0 = json.loads((ROOT / "results/h0_replication/h0_replication_summary.json").read_text(encoding="utf-8"))
     cs = json.loads((ROOT / "results/real_case_studies/case_studies_summary.json").read_text(encoding="utf-8"))
+    pdac_path = ROOT / "results/pdac_v760_audit/pdac_audit_summary.json"
+    pdac = json.loads(pdac_path.read_text(encoding="utf-8")) if pdac_path.exists() else {"results": []}
 
     ul_sota = sota["summary"][0]
     agg_null = mc["aggregate_null"]
@@ -109,16 +113,32 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"</tr>"
         )
 
+    pdac_rows = []
+    for p in pdac.get("results", []):
+        v3 = p["voie_3"]
+        v11 = p["voie_1_1"]
+        g = str(v3["grade"])
+        pdac_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(p['title'])}</strong><br><small>{_esc(p['kind'])} (n={p['n']})</small></td>"
+            f"<td><code>{_esc(v3['detector'])}</code> @ <code>{_esc(v3['threshold'])}</code></td>"
+            f"<td><code>{_esc(v3['cohen_d'])}</code></td>"
+            f"<td><code>{_esc(v3['p_adjusted'])}</code> / <code>{_esc(v3['surrogate_model'])}</code> ({_esc(v3['p_surrogate'])})</td>"
+            f'<td><span class="badge badge-{g.lower()}">Grade {_esc(g)}</span></td>'
+            f"<td><code>{_esc(v11['L7b_verdict'])}</code> ({_esc(v11['regime'])})</td>"
+            f"</tr>"
+        )
+
     first_href = reports[0]["href"] if reports else ""
     repo = "https://github.com/FindPrint/2026-11-28"
-    colab = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb"
+    colab = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.5.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
+<title>UNIVERSAL_LOG v7.6.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
 <style>
   :root {{
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -173,13 +193,13 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.5.0</h1>
-    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.6.0</h1>
+    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
-      <a class="cta primary" href="{repo}/releases/tag/v7.5.0" target="_blank" rel="noopener">Download Release v7.5.0</a>
+      <a class="cta primary" href="{repo}/releases/tag/v7.6.0" target="_blank" rel="noopener">Download Release v7.6.0</a>
       <a class="cta" href="{colab}" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
+      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
       <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
-      <a class="cta" href="{repo}/blob/main/paper/paper.md" target="_blank" rel="noopener">Preprint Manuscript (JOSS/arXiv)</a>
       <a class="cta" href="{repo}" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
   </header>
@@ -193,7 +213,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     <div class="kpi">
       <div class="kpi-val">{mc_fpr_pct:.1f}% FPR</div>
       <div class="kpi-lbl">Monte Carlo Calibration ({agg_null['ul_v750_fp_AB']}/{agg_null['total_null_runs']} Null Runs)</div>
-      <div class="kpi-sub">7 stochastic null regimes, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%] vs {100*agg_null['sota_null_fpr']['pelt_l2']:.0f}% PELT-L2</div>
+      <div class="kpi-sub">All 7 null regimes &lt;5% FPR, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%] vs {100*agg_null['sota_null_fpr']['pelt_l2']:.0f}% PELT-L2</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">{100*h0_agg['controls_fp_iaaft']/h0_agg['controls_n']:.1f}% FPR</div>
@@ -201,9 +221,9 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       <div class="kpi-sub">0/13 linear/real controls FP; 3/13 (23.1%) folding attractors TP; zero ripser dependency</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 11</div>
+      <div class="kpi-val">0 / 15</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 4 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.5.0), frozen gates</div>
+      <div class="kpi-sub">Across 5 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.6.0, 4/4 strict D on v7.6.0)</div>
     </div>
   </div>
 
@@ -246,7 +266,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <section>
-    <h2>Option D — Multi-Domain External Case Studies (Voie 3 v7.5.0 + Voie 1.1 v6.6.0)</h2>
+    <h2>Multi-Domain External Case Studies (Voie 3 + Voie 1.1)</h2>
     <table>
       <thead>
         <tr>
@@ -261,6 +281,26 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       </thead>
       <tbody>
         {"".join(case_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit (v7.6.0 vs Legacy v6.2)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans cleanly rejected to Grade D.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Series / Control</th>
+          <th>Voie 3 Detector &amp; T0</th>
+          <th>Cohen's d</th>
+          <th>Holm p / Surrogate (p)</th>
+          <th>Voie 3 Grade</th>
+          <th>Voie 1.1 (L7b / Regime)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(pdac_rows)}
       </tbody>
     </table>
   </section>

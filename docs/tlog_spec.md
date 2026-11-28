@@ -1,11 +1,11 @@
-# Spécification canonique de T_log (v7.5.0)
+# Spécification canonique de T_log (v7.6.0)
 
 > **Source de vérité unique** reliant la théorie (`theory/`), le code (`universal_log/`, `tracks/`) et le livre blanc racine ([`LIVRE_BLANC.md`](../LIVRE_BLANC.md)).
 > Toute mention de « T_log » dans un document officiel doit renvoyer à cette spécification.
 
 ## 0. Décision
 
-**Définition canonique = T_log calibré v7.5.0** (`universal_log/estimators.py:compute_tlog`, Voie 3).
+**Définition canonique = T_log calibré v7.6.0** (`universal_log/estimators.py:compute_tlog`, Voie 3).
 C'est la **seule** implémentation calibrée contre un modèle nul permutationnel. Les autres formulations correspondent à d'autres voies du projet et **ne font pas foi pour la falsification instrumentale** :
 
 | Formulation | Fichier | Voie / Statut |

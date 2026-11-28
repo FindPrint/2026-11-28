@@ -1,7 +1,7 @@
-# Monte Carlo FPR & Power Calibration Study — UNIVERSAL_LOG v7.5.0
+# Monte Carlo FPR & Power Calibration Study — UNIVERSAL_LOG v7.6.0
 
-- **Total evaluations:** `430` independent trajectories (`220.34s`, frozen `v7.5.0` core, zero gate edits).
-- **Aggregate Null FPR (Grade A/B across 7 null regimes, `N = 210`):** **`6/210` (`2.9%`, Wilson 95% CI `[1.3%, 6.1%]`)** vs `PELT-RBF 37.6%`, `Pettitt 61.9%`, `CUSUM 61.9%`, `Sup-F 64.3%`, `PELT-L2 67.1%`.
+- **Total evaluations:** `430` independent trajectories (`237.61s`, frozen `v7.6.0` core, zero gate edits).
+- **Aggregate Null FPR (Grade A/B across 7 null regimes, `N = 210`):** **`3/210` (`1.4%`, Wilson 95% CI `[0.5%, 4.1%]`)** vs `PELT-RBF 37.6%`, `Pettitt 61.9%`, `CUSUM 61.9%`, `Sup-F 64.3%`, `PELT-L2 67.1%`.
 
 ## Part 1 — Null False Positive Rate Calibration (7 Null Regimes)
 
@@ -9,9 +9,9 @@
 |---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
 | `null_white` | iid N(0,1) | 30 | 0 | 0 | 0 | 30 | **0.0%** | [0.0%, 11.3%] | 3% | 0% | 3% | 3% | 7% |
 | `null_ar1_050` | phi=0.50 | 30 | 1 | 0 | 8 | 21 | **3.3%** | [0.6%, 16.7%] | 67% | 0% | 40% | 37% | 47% |
-| `null_ar1_085` | phi=0.85 | 30 | 0 | 0 | 9 | 21 | **0.0%** | [0.0%, 11.3%] | 100% | 7% | 90% | 93% | 97% |
-| `null_ar1_095` | phi=0.95 | 30 | 2 | 0 | 7 | 21 | **6.7%** | [1.8%, 21.3%] | 100% | 67% | 100% | 100% | 100% |
-| `null_rw_arima010` | phi=1.00 | 30 | 3 | 0 | 14 | 13 | **10.0%** | [3.5%, 25.6%] | 100% | 90% | 100% | 100% | 100% |
+| `null_ar1_085` | phi=0.85 | 30 | 0 | 0 | 4 | 26 | **0.0%** | [0.0%, 11.3%] | 100% | 7% | 90% | 93% | 97% |
+| `null_ar1_095` | phi=0.95 | 30 | 1 | 0 | 3 | 26 | **3.3%** | [0.6%, 16.7%] | 100% | 67% | 100% | 100% | 100% |
+| `null_rw_arima010` | phi=1.00 | 30 | 1 | 0 | 11 | 18 | **3.3%** | [0.6%, 16.7%] | 100% | 90% | 100% | 100% | 100% |
 | `null_arima110` | phi_dy=0.65 | 30 | 0 | 0 | 5 | 25 | **0.0%** | [0.0%, 11.3%] | 100% | 100% | 100% | 100% | 100% |
 | `null_pure_sine` | T=24 | 30 | 0 | 0 | 0 | 30 | **0.0%** | [0.0%, 11.3%] | 0% | 0% | 0% | 0% | 0% |
 
@@ -28,5 +28,5 @@
 | `power_step_n120` | POWER_N | 120 | n=120 | 20 | 8 | 0 | 6 | 6 | **40.0%** | 70.0% | 0.0000 | `level_shift` |
 | `power_step_n400` | POWER_N | 400 | n=400 | 20 | 19 | 0 | 1 | 0 | **95.0%** | 100.0% | 0.0013 | `level_shift` |
 | `power_seasonal_step` | POWER_CHAN | 240 | deseas SNR=2.5 | 20 | 19 | 0 | 0 | 1 | **95.0%** | 95.0% | 0.0000 | `deseasonalized_shift` |
-| `power_vol_jump` | POWER_CHAN | 240 | vol 3.5x | 20 | 7 | 0 | 5 | 8 | **35.0%** | 60.0% | 0.0583 | `level_shift` |
+| `power_vol_jump` | POWER_CHAN | 240 | vol 3.5x | 20 | 6 | 0 | 5 | 9 | **30.0%** | 55.0% | 0.0583 | `level_shift` |
 | `power_slope_break` | POWER_CHAN | 240 | slope 0.01->0.06 | 20 | 0 | 20 | 0 | 0 | **100.0%** | 100.0% | 0.0104 | `slope_break` |

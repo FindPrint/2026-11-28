@@ -9,24 +9,24 @@ Run:  python UNIVERSAL_LOG_v7.5.0_universal.py --self-test
       python UNIVERSAL_LOG_v7.5.0_universal.py --input data.csv --control X --target Y
 
 Source module SHA-256 (provenance):
-  config         4811349ce272c2e2896da248d0bef3bad0ca049044d70708554c1217fcbd36a2  (106 lines)
+  config         38bff4e2c66a498463cb18e578a5a417463810194e94736ac46fdcfe1e8482ac  (106 lines)
   data           37160b873becd385c53e20d9e9a3df86be5005359bd652021a88d390d101e8a9  (182 lines)
   stats          985189924659c7b231d1bef967583974f0d718b6c28f22ca138a55d9174377e2  (140 lines)
   detection      f8eb0d34a0b4b5a8fb44492beffcd69600414c872a5d9b94fa8a281e2d4ecbf3  (861 lines)
   estimators     431e6e429b932cbc36dee57f33065359f0070f24088f199affad277e1251d430  (984 lines)
   diagnostics    147b7dc2bb340319f3c414e11fb2c98d417808973b352923dbae8629b6575430  (342 lines)
-  falsification  20c59ce91db3ea84250b45604b41bf9e10ab657d79475c00ff0360cbeaddaf12  (945 lines)
+  falsification  0ad27acbaba925f21ae19f2cf9b6d60cd879492c0924dba5026eb960fe449c8a  (970 lines)
   levels         bcc34214ac94e8208ce69f0ae17bb4026c357c40ccafb2de2d062a2aa7a011ee  (526 lines)
-  report_html    835b39a61fed48a4b51d59ea36e147e15e797bc6074a74a82fd1ed7f99b6deac  (727 lines)
+  report_html    f2345895051051dd4bc6160831d304a0a05a79b2298b31c39b6cb841c1606323  (727 lines)
   prediction     11d78de12fcb655698b8ecd5b70329e4bf785ff9e4772787e837374d181923f4  (196 lines)
   pipeline       aa8fe909373cdc24e60017b6a7b192b67a2249f5af16f0b372e3c804e585b640  (883 lines)
   regression     69367cf23b78433745275b1a3bfac43e125f40c78290d027b7be87f1fd617b2a  (181 lines)
-  cli            341c68bb2bec2a3eeadcd53c65a08265b1a9664a0495ba8b64d7546796e5fe4c  (156 lines)
+  cli            a97354f9de9657372f6a3e2412fc84a5e03863bd72942d41d1be5dd56f4fbba6  (156 lines)
 """
 from __future__ import annotations
 
 # ==============================================================================
-# MODULE: config.py  (sha256 4811349ce272c2e2896da248d0bef3bad0ca049044d70708554c1217fcbd36a2)
+# MODULE: config.py  (sha256 38bff4e2c66a498463cb18e578a5a417463810194e94736ac46fdcfe1e8482ac)
 # ==============================================================================
 """Configuration and constants for UNIVERSAL_LOG.
 
@@ -46,8 +46,8 @@ import math
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List
 
-VERSION = "v7.5.0-universal"
-VERSION_MASTER = "v7.5.0-universal-modular-calibrated"
+VERSION = "v7.6.0-universal"
+VERSION_MASTER = "v7.6.0-universal-modular-calibrated"
 RANDOM_SEED = 42
 
 # Mathematical constants retained solely for optional harmonic ablation tests (P4).
@@ -2647,7 +2647,7 @@ def estimator_validation_suite(
     }
 
 # ==============================================================================
-# MODULE: falsification.py  (sha256 20c59ce91db3ea84250b45604b41bf9e10ab657d79475c00ff0360cbeaddaf12)
+# MODULE: falsification.py  (sha256 0ad27acbaba925f21ae19f2cf9b6d60cd879492c0924dba5026eb960fe449c8a)
 # ==============================================================================
 """Falsification suite, walk-forward validation, and conservative evidence grading."""
 
@@ -2686,6 +2686,19 @@ def _simulate_rw(n: int, y0: float, sigma_dy: float, rng: np.random.Generator) -
     """Simulate an integrated ARIMA(0,1,0) additive random walk matched in origin and step scale."""
     sd = float(sigma_dy) if (math.isfinite(sigma_dy) and sigma_dy > 0.0) else 1.0
     return float(y0) + np.cumsum(rng.normal(0.0, sd, size=n))
+
+
+def _kendall_bias_corrected_phi(phi_within: float, cut_idx: int, n: int) -> float:
+    """First-order Kendall (1954) / Marriott-Pope (1954) finite-sample bias correction.
+
+    Demeaning each half around an in-sample split biases positive lag-1 autocorrelation
+    downward by roughly -(1 + 3*phi)/m, where m is the shorter regime half length.
+    """
+    if not math.isfinite(phi_within) or phi_within <= 0.0:
+        return float(phi_within) if math.isfinite(phi_within) else 0.0
+    m = max(10.0, float(min(max(cut_idx, 1), max(n - cut_idx, 1))))
+    phi_corr = (m * float(phi_within) + 1.0) / max(m - 3.0, 1.0)
+    return float(min(0.99, max(float(phi_within), phi_corr)))
 
 
 def _local_linear_at_cut(
@@ -2965,24 +2978,34 @@ def falsification_suite(
         ar_max: List[float] = []
 
         if detector == "volatility_shift":
-            # Pipeline-matched surrogate (v7.5.0): simulate raw ds.target process (RW/ARIMA/AR1)
-            # and apply _volatility_deviation_series() so denominator drift on unit-root random
-            # walks is faithfully reproduced under the null.
+            # Pipeline-matched surrogate (v7.5.0/v7.6.0): simulate raw ds.target process
+            # (RW/ARIMA/AR1) and apply _volatility_deviation_series() so denominator drift
+            # on unit-root random walks is faithfully reproduced under the null.
+            # v7.6.0 applies Kendall/Marriott-Pope finite-sample bias correction and global
+            # unit-root check (volatility breaks have no mean-step inflation of global phi).
             raw_y = np.asarray(ds.target, dtype=float)
             raw_cut = int(max(2, min(len(raw_y) - 2, int(active_idx) + 1)))
             phi_within = within_regime_ar1(raw_y, raw_cut)
+            phi_corr = _kendall_bias_corrected_phi(phi_within, raw_cut, len(raw_y))
+            phi_raw_global = (
+                float(np.corrcoef(raw_y[:-1], raw_y[1:])[0, 1])
+                if len(raw_y) >= 10 and np.std(raw_y) > 0.0
+                else 0.0
+            )
+            if not math.isfinite(phi_raw_global):
+                phi_raw_global = 0.0
             dy_raw = np.diff(raw_y)
             phi_dy = 0.0
             if len(dy_raw) >= 10 and np.std(dy_raw) > 0.0:
                 phi_dy = float(np.corrcoef(dy_raw[:-1], dy_raw[1:])[0, 1])
                 if not math.isfinite(phi_dy):
                     phi_dy = 0.0
-            use_rw = (phi_within >= 0.90) and (abs(phi_dy) < 0.25)
-            use_arima = (not use_rw) and (phi_within >= 0.75) and (phi_dy >= 0.25)
+            use_rw = ((phi_corr >= 0.85) or (phi_raw_global >= 0.95)) and (abs(phi_dy) < 0.25)
+            use_arima = (not use_rw) and (phi_corr >= 0.75) and (phi_dy >= 0.25)
             surrogate_model = (
                 "vol_arima_0_1_0" if use_rw else ("vol_arima_1_1_0" if use_arima else "vol_ar1")
             )
-            phi_sim = 1.0 if use_rw else (float(phi_dy) if use_arima else float(phi_within))
+            phi_sim = 1.0 if use_rw else (float(phi_dy) if use_arima else float(phi_corr))
             y0_raw = float(raw_y[0]) if len(raw_y) else 0.0
             mu_raw = float(np.mean(raw_y)) if len(raw_y) else 0.0
             sd_raw = float(np.std(raw_y)) if float(np.std(raw_y)) > 0.0 else 1.0
@@ -3000,18 +3023,19 @@ def falsification_suite(
                     ar_max.append(abs(d_sim))
         else:
             phi_within = within_regime_ar1(active_target, int(active_idx))
+            phi_corr = _kendall_bias_corrected_phi(phi_within, int(active_idx), len(active_target))
             dy = np.diff(active_target)
             phi_dy = 0.0
             if len(dy) >= 10 and np.std(dy) > 0.0:
                 phi_dy = float(np.corrcoef(dy[:-1], dy[1:])[0, 1])
                 if not math.isfinite(phi_dy):
                     phi_dy = 0.0
-            use_arima = (phi_within >= 0.75) and (phi_dy >= 0.25)
+            use_arima = (phi_corr >= 0.75) and (phi_dy >= 0.25)
             surrogate_model = "arima_1_1_0" if use_arima else "ar1"
             phi_sim = (
                 float(phi_dy)
                 if use_arima
-                else (max(phi_within, 0.98) if (phi_within >= 0.80 and abs(phi_dy) < 0.25) else phi_within)
+                else (max(phi_corr, 0.98) if (phi_corr >= 0.80 and abs(phi_dy) < 0.25) else phi_corr)
             )
             w_eff = int(max(8 if detector == "slope_break" else 6, min(w_primary, len(active_target) // 3)))
             for _ in range(n_ar_perm):
@@ -3038,6 +3062,7 @@ def falsification_suite(
         )
         out["ar1_surrogate_null"] = {
             "phi_within": float(phi_within),
+            "phi_within_kendall": float(phi_corr),
             "phi_diff1": float(phi_dy),
             "phi_simulated": float(phi_sim),
             "surrogate_model": surrogate_model,
@@ -4100,7 +4125,7 @@ def level_universal(
     return levels
 
 # ==============================================================================
-# MODULE: report_html.py  (sha256 835b39a61fed48a4b51d59ea36e147e15e797bc6074a74a82fd1ed7f99b6deac)
+# MODULE: report_html.py  (sha256 f2345895051051dd4bc6160831d304a0a05a79b2298b31c39b6cb841c1606323)
 # ==============================================================================
 """Self-contained interactive HTML report generator for UNIVERSAL_LOG."""
 
@@ -4667,7 +4692,7 @@ def render_html_report(
 <div class="container">
   <section class="hero">
     <div>
-      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.5.0'))}</code></h1>
+      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.6.0'))}</code></h1>
       <p class="subtitle">
         Control: <strong>{_esc(control_name)}</strong> &middot;
         Target: <strong>{_esc(target_name)}</strong> &middot;
@@ -4783,7 +4808,7 @@ def render_html_report(
   </section>
 
   <footer>
-    Generated offline by UNIVERSAL_LOG v{_esc(result.get('version', '7.5.0'))}. Detection and falsification only; independent replication required prior to deployment.
+    Generated offline by UNIVERSAL_LOG v{_esc(result.get('version', '7.6.0'))}. Detection and falsification only; independent replication required prior to deployment.
   </footer>
 </div>
 <script>
@@ -6069,7 +6094,7 @@ def run_regression_tests() -> Dict[str, Any]:
         return {"all_passed": ok_all, "checks": checks}
 
 # ==============================================================================
-# MODULE: cli.py  (sha256 341c68bb2bec2a3eeadcd53c65a08265b1a9664a0495ba8b64d7546796e5fe4c)
+# MODULE: cli.py  (sha256 a97354f9de9657372f6a3e2412fc84a5e03863bd72942d41d1be5dd56f4fbba6)
 # ==============================================================================
 """Command-line interface for UNIVERSAL_LOG."""
 
@@ -6095,7 +6120,7 @@ def describe_limits() -> str:
         f"(13 unique dimension estimators evaluated in default L5 contrast; "
         f"Danco is a permanent NaN stub; PersistentHomology uses ripser if installed else autonomous H0_UnionFind; "
         f"{n_stubs} stub total).",
-        "Surrogate null: AR(1), integrated ARIMA(1,1,0) when phi_within >= 0.75 and phi_diff1 >= 0.25, "
+        "Surrogate null: Kendall/Marriott-Pope bias-corrected AR(1), integrated ARIMA(1,1,0) when phi_within >= 0.75 and phi_diff1 >= 0.25, "
         "and pipeline-matched raw-to-volatility surrogates (vol_arima_0_1_0 / vol_arima_1_1_0 / vol_ar1) on volatility_shift.",
         "Grading: compound falsification failure (AR/ARIMA + unstable/WF/white-noise/split-half, or unstable + opposite split-half) drops to Grade D.",
         "T_log: permutation-calibrated diagnostic, n_perm=25 -> p-value floor 1/26 ~= 0.0385 "

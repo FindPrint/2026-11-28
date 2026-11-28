@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.5.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
+<title>UNIVERSAL_LOG v7.6.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
 <style>
   :root {
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -58,13 +58,13 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.5.0</h1>
-    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.6.0</h1>
+    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
-      <a class="cta primary" href="https://github.com/FindPrint/2026-11-28/releases/tag/v7.5.0" target="_blank" rel="noopener">Download Release v7.5.0</a>
-      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
+      <a class="cta primary" href="https://github.com/FindPrint/2026-11-28/releases/tag/v7.6.0" target="_blank" rel="noopener">Download Release v7.6.0</a>
+      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
+      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
-      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/paper/paper.md" target="_blank" rel="noopener">Preprint Manuscript (JOSS/arXiv)</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
   </header>
@@ -76,9 +76,9 @@
       <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 (6/10 TPR A/B)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">2.9% FPR</div>
-      <div class="kpi-lbl">Monte Carlo Calibration (6/210 Null Runs)</div>
-      <div class="kpi-sub">7 stochastic null regimes, 95% CI [1.3%, 6.1%] vs 67% PELT-L2</div>
+      <div class="kpi-val">1.4% FPR</div>
+      <div class="kpi-lbl">Monte Carlo Calibration (3/210 Null Runs)</div>
+      <div class="kpi-sub">All 7 null regimes &lt;5% FPR, 95% CI [0.5%, 4.1%] vs 67% PELT-L2</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">0.0% FPR</div>
@@ -86,9 +86,9 @@
       <div class="kpi-sub">0/13 linear/real controls FP; 3/13 (23.1%) folding attractors TP; zero ripser dependency</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 11</div>
+      <div class="kpi-val">0 / 15</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 4 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.5.0), frozen gates</div>
+      <div class="kpi-sub">Across 5 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.6.0, 4/4 strict D on v7.6.0)</div>
     </div>
   </div>
 
@@ -118,7 +118,7 @@
     <h2>Interactive Offline HTML5/SVG Report Explorer</h2>
     <div class="explorer">
       <div class="rep-list">
-        <button class="rep-btn active" data-href="reports/nile_flow.html" onclick="selectReport(this)"><span class="rep-top"><strong>Nile River Flow (1871–1970)</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">level_shift @ 1899</span></button><button class="rep-btn" data-href="reports/gpu_sgemm.html" onclick="selectReport(this)"><span class="rep-top"><strong>GPU SGEMM Kernel Latency</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">volatility_shift @ 212</span></button><button class="rep-btn" data-href="reports/arctic_seaice.html" onclick="selectReport(this)"><span class="rep-top"><strong>Arctic Sea Ice Extent</strong><span class="badge badge-b">Grade B</span></span><span class="rep-note">deseasonalized_shift @ 2005</span></button><button class="rep-btn" data-href="reports/mauna_loa_co2.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Mauna Loa CO2 (1958–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Keeling curve rejected (ARIMA p=0.995)</span></button><button class="rep-btn" data-href="reports/nasa_gistemp.html" onclick="selectReport(this)"><span class="rep-top"><strong>NASA GISTEMP Global Temp (1880–2025)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">level_shift @ 2001.0</span></button><button class="rep-btn" data-href="reports/noaa_ch4.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Global Methane CH4 (1983–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2021.708</span></button><button class="rep-btn" data-href="reports/usgs_eq_m6.html" onclick="selectReport(this)"><span class="rep-top"><strong>USGS Major Earthquakes M≥6.0 (2000–2025)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2022.458</span></button><button class="rep-btn" data-href="reports/owid_co2_pc.html" onclick="selectReport(this)"><span class="rep-top"><strong>OWID World CO2/Capita (1850–2024)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">volatility_shift @ 1957.0</span></button><button class="rep-btn" data-href="reports/holdout_rw999.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.5.0: Pure Random Walk (s999)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button><button class="rep-btn" data-href="reports/holdout_socean.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.5.0: Southern Ocean Temp</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button>
+        <button class="rep-btn active" data-href="reports/nile_flow.html" onclick="selectReport(this)"><span class="rep-top"><strong>Nile River Flow (1871–1970)</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">level_shift @ 1899</span></button><button class="rep-btn" data-href="reports/gpu_sgemm.html" onclick="selectReport(this)"><span class="rep-top"><strong>GPU SGEMM Kernel Latency</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">volatility_shift @ 212</span></button><button class="rep-btn" data-href="reports/arctic_seaice.html" onclick="selectReport(this)"><span class="rep-top"><strong>Arctic Sea Ice Extent</strong><span class="badge badge-b">Grade B</span></span><span class="rep-note">deseasonalized_shift @ 2005</span></button><button class="rep-btn" data-href="reports/mauna_loa_co2.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Mauna Loa CO2 (1958–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Keeling curve rejected (ARIMA p=0.995)</span></button><button class="rep-btn" data-href="reports/nasa_gistemp.html" onclick="selectReport(this)"><span class="rep-top"><strong>NASA GISTEMP Global Temp (1880–2025)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">level_shift @ 2001.0</span></button><button class="rep-btn" data-href="reports/noaa_ch4.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Global Methane CH4 (1983–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2021.708</span></button><button class="rep-btn" data-href="reports/usgs_eq_m6.html" onclick="selectReport(this)"><span class="rep-top"><strong>USGS Major Earthquakes M≥6.0 (2000–2025)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2022.458</span></button><button class="rep-btn" data-href="reports/owid_co2_pc.html" onclick="selectReport(this)"><span class="rep-top"><strong>OWID World CO2/Capita (1850–2024)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">volatility_shift @ 1957.0</span></button><button class="rep-btn" data-href="reports/holdout_rw999.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Pure Random Walk (n=200, s2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected strictly to D (v7.6.0)</span></button><button class="rep-btn" data-href="reports/holdout_socean.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Tasman Sea Temp (hourly)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button><button class="rep-btn" data-href="reports/pdac_tcga_cea.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: TCGA-PAAD KRAS → CEA</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Read-only v7.6.0 audit (no discrete T0)</span></button><button class="rep-btn" data-href="reports/pdac_hp35_q.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: HP35 Folding Native Q</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">Biophysical control (n=1000, T0=106)</span></button>
       </div>
       <div class="viewer-box">
         <div class="viewer-bar">
@@ -131,7 +131,7 @@
   </section>
 
   <section>
-    <h2>Option D — Multi-Domain External Case Studies (Voie 3 v7.5.0 + Voie 1.1 v6.6.0)</h2>
+    <h2>Multi-Domain External Case Studies (Voie 3 + Voie 1.1)</h2>
     <table>
       <thead>
         <tr>
@@ -146,6 +146,26 @@
       </thead>
       <tbody>
         <tr><td><strong>NASA GISTEMP v4 Global Temperature Anomaly (1880-2025)</strong><br><small>Climatology (n=146)</small></td><td><code>level_shift</code> @ <code>2001.0</code></td><td><code>3.007</code></td><td><code>ar1</code> (p=0.01)</td><td><span class="badge badge-c">Grade C</span></td><td><code>MODERE_EXPLORATOIRE</code> / <code>null_indistinguishable</code></td><td><code>1.9476</code></td></tr><tr><td><strong>NOAA GML Global Atmospheric Methane CH4 (1983-2026)</strong><br><small>Atmospheric Chemistry (n=518)</small></td><td><code>level_shift</code> @ <code>2021.708</code></td><td><code>4.134</code></td><td><code>arima_1_1_0</code> (p=0.8458)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> / <code>null_indistinguishable</code></td><td><code>0.9769</code></td></tr><tr><td><strong>USGS Global Major Earthquakes M&gt;=6.0 Monthly (2000-2025)</strong><br><small>Seismology (n=312)</small></td><td><code>level_shift</code> @ <code>2022.458</code></td><td><code>-0.509</code></td><td><code>ar1</code> (p=0.9751)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> / <code>null_indistinguishable</code></td><td><code>1.5403</code></td></tr><tr><td><strong>OWID World CO2 Emissions per Capita (1850-2024)</strong><br><small>Industrial Macro-Energy (n=176)</small></td><td><code>volatility_shift</code> @ <code>1957.0</code></td><td><code>-1.109</code></td><td><code>vol_ar1</code> (p=0.005)</td><td><span class="badge badge-c">Grade C</span></td><td><code>FRAGILE</code> / <code>null_indistinguishable</code></td><td><code>1.5858</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit (v7.6.0 vs Legacy v6.2)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans cleanly rejected to Grade D.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Series / Control</th>
+          <th>Voie 3 Detector &amp; T0</th>
+          <th>Cohen's d</th>
+          <th>Holm p / Surrogate (p)</th>
+          <th>Voie 3 Grade</th>
+          <th>Voie 1.1 (L7b / Regime)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>TCGA-PAAD Phase 2 (kras_rank -&gt; cea_resid_class)</strong><br><small>SIGNAL_CANDIDATE (n=179)</small></td><td><code>level_shift</code> @ <code>137.0</code></td><td><code>0.803</code></td><td><code>1.0</code> / <code>ar1</code> (0.8308)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>TCGA-PAAD Unadjusted (kras_rank -&gt; CEACAM5_log2)</strong><br><small>SIGNAL_CANDIDATE (n=179)</small></td><td><code>level_shift</code> @ <code>145.0</code></td><td><code>0.79</code></td><td><code>0.6915</code> / <code>ar1</code> (0.7562)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>TCGA-PAAD CA125 (kras_rank -&gt; MUC16_log2)</strong><br><small>SIGNAL_CANDIDATE (n=179)</small></td><td><code>level_shift</code> @ <code>151.0</code></td><td><code>-0.951</code></td><td><code>1.0</code> / <code>ar1</code> (0.7164)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>TCGA-PAAD Axis (MTAP_log2 -&gt; PRMT5_log2)</strong><br><small>SIGNAL_CANDIDATE (n=179)</small></td><td><code>level_shift</code> @ <code>9.742</code></td><td><code>0.797</code></td><td><code>1.0</code> / <code>ar1</code> (0.7065)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>GEO GSE71729 Moffitt KRAS-ordered G1 (step -&gt; TFF1)</strong><br><small>SIGNAL_CANDIDATE (n=145)</small></td><td><code>level_shift</code> @ <code>14.0</code></td><td><code>1.059</code></td><td><code>1.0</code> / <code>ar1</code> (0.9055)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>GEO GSE71729 Paired Null Control (step -&gt; TFF1)</strong><br><small>PAIRED_NULL_CTRL (n=145)</small></td><td><code>level_shift</code> @ <code>44.0</code></td><td><code>1.147</code></td><td><code>0.8557</code> / <code>ar1</code> (0.2687)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>TCGA-PAAD ESTIMATE ImmuneScore (ImmuneScore_pub -&gt; CD8A)</strong><br><small>SIGNAL_CANDIDATE (n=178)</small></td><td><code>level_shift</code> @ <code>1137.49</code></td><td><code>1.391</code></td><td><code>0.1019</code> / <code>ar1</code> (0.0249)</td><td><span class="badge badge-d">Grade D</span></td><td><code>ROBUSTE</code> (null_indistinguishable)</td></tr><tr><td><strong>TCGA-PAAD ESTIMATE Paired Null Control (ImmuneScore_pub -&gt; CD8A)</strong><br><small>PAIRED_NULL_CTRL (n=178)</small></td><td><code>level_shift</code> @ <code>788.61</code></td><td><code>-0.877</code></td><td><code>1.0</code> / <code>ar1</code> (0.5174)</td><td><span class="badge badge-d">Grade D</span></td><td><code>REJETE_NUL</code> (null_indistinguishable)</td></tr><tr><td><strong>HP35 Protein Folding Trajectory (step -&gt; RMSD, n=1000)</strong><br><small>BIOPHYSICS_CTRL (n=1000)</small></td><td><code>level_shift</code> @ <code>100.0</code></td><td><code>2.481</code></td><td><code>0.002</code> / <code>ar1</code> (0.005)</td><td><span class="badge badge-d">Grade D</span></td><td><code>FRAGILE</code> (nonlinear_criticality)</td></tr><tr><td><strong>HP35 Protein Folding Trajectory (step -&gt; Fraction_Native_Contacts_Q, n=1000)</strong><br><small>BIOPHYSICS_CTRL (n=1000)</small></td><td><code>level_shift</code> @ <code>106.0</code></td><td><code>-1.021</code></td><td><code>0.002</code> / <code>ar1</code> (0.005)</td><td><span class="badge badge-c">Grade C</span></td><td><code>FRAGILE</code> (null_indistinguishable)</td></tr>
       </tbody>
     </table>
   </section>

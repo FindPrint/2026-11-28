@@ -1,8 +1,16 @@
-# Project Summary — UNIVERSAL_LOG (v7.5.0)
+# Project Summary — UNIVERSAL_LOG (v7.6.0)
 
 > **Vue globale & monolithe documentaire vivant :** voir [`LIVRE_BLANC.md`](LIVRE_BLANC.md) à la racine du dépôt (couvre les **3 Voies + Voie 1.1** dans [`tracks/`](tracks/), la théorie `T_log`, le benchmark SOTA 0 % FPR, la réplication aveugle `H0_UnionFind` IAAFT, la vitrine NOAA Mauna Loa CO2 et le journal vivant).
 
 ## Architectural & Scientific Upgrades (v7.4.0 → v7.5.0)
+
+### v7.6.0 — Kendall/Marriott–Pope Bias Correction, 1.4% Monte Carlo Null FPR, 6th Holdout (4/4 Strict D), PDAC Audit & Preprint PDF
+
+- **Kendall / Marriott–Pope Finite-Sample Bias Correction (`falsification.py`):** Corrects the $-(1+3\phi)/m$ downward bias of in-sample within-regime $\hat{\phi}$ and adds a global unit-root guard on `volatility_shift` (`ZERO` changes to `DEFAULT_ROUTING_GATES`).
+- **Monte Carlo Calibration (`430` trajectories, `results/mc_calibration/`):** Aggregate null FPR cut in half from `2.9%` to **`1.4%` (`3/210`, Wilson 95% CI `[0.5%, 4.1%]`)** with **all 7 null regimes strictly `< 5%`** (pure random walk `10.0% → 3.3%`, AR(1) `0.95`: `6.7% → 3.3%`) vs `37.6%–67.1%` for PELT/Pettitt/CUSUM/Sup-F, with zero loss of power on steps (`95%`), seasonal steps (`95%`), and slope breaks (`100%`).
+- **6th SHA-256 Blind Holdout (`datasets_holdout_v760/`, 7/7 frozen core verified):** **`4/4` (100%) negative controls rejected strictly to Grade D** (Norwegian Sea pressure, Tasman Sea temp via `vol_arima_0_1_0`, cortical BOLD net4, finite-sample random walk `n=200`), bringing cumulative out-of-sample negative-control false A/B rate to **`0/15`** across 5 holdout generations.
+- **Read-Only PDAC & HP35 Cross-Audit (`results/pdac_v760_audit/`, 10 series):** `2/2` paired null controls and `5/5` legacy local `KRAS`/`MTAP` threshold scans rejected to Grade D (`p_adj = 0.69–1.00`); `ESTIMATE ImmuneScore → CD8A` highlighted as `ROBUSTE` by Voie 1.1 (`p_adj = 0.102`, Grade D under Holm); `HP35 Native Q` at Grade C.
+- **Publication & Packaging:** Preprint PDF (`paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`), `CITATION.cff`, `.zenodo.json`, `.gitattributes` (Python Linguist classification), PyPI `.whl`/`.tar.gz` verified by `twine check PASSED`, and live GitHub Pages showcase (`https://findprint.github.io/2026-11-28/`).
 
 ### v7.5.0 — 0% SOTA FPR via Pipeline-Matched Volatility Surrogate & Autonomous H0 Persistent Homology
 

@@ -1,6 +1,6 @@
 {
-  "version": "v7.5.0-universal",
-  "version_master": "v7.5.0-universal-modular-calibrated",
+  "version": "v7.6.0-universal",
+  "version_master": "v7.6.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "year_frac",
     "target": "deaths",
@@ -489,14 +489,15 @@
     },
     "ar1_surrogate_null": {
       "phi_within": 0.6305458746883904,
+      "phi_within_kendall": 0.775127755891649,
       "phi_diff1": -0.07702455355577628,
-      "phi_simulated": 0.6305458746883904,
+      "phi_simulated": 0.775127755891649,
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 2.1982454415124986,
-      "p_ar1_scan_corrected": 0.22885572139303484,
-      "ar1_null_p95": 2.658531170666235,
-      "ar1_null_p95_abs_d": 2.658531170666235,
+      "p_ar1_scan_corrected": 0.6119402985074627,
+      "ar1_null_p95": 3.848317158920507,
+      "ar1_null_p95_abs_d": 3.848317158920507,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -577,10 +578,12 @@
     ]
   },
   "grade": {
-    "grade": "C",
-    "verdict": "weak evidence — do not base decisions on this threshold",
+    "grade": "D",
+    "verdict": "no evidence — do not announce a threshold",
     "reasons": [
-      "multi-window stability=0.00 < 0.6"
+      "multi-window stability=0.00 < 0.6",
+      "AR1 surrogate null failed (level_shift, phi=0.78, p_ar1=0.612 > 0.05) — break may be autocorrelation/random-walk artifact",
+      "compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D"
     ],
     "checks": {
       "cohen_d_ok": true,
@@ -590,7 +593,7 @@
       "white_null_ok": true,
       "perm_control_ok": true,
       "shuffled_null_ok": true,
-      "ar1_surrogate_ok": true,
+      "ar1_surrogate_ok": false,
       "split_half_consistent": true
     },
     "n_checks_passed": 4
@@ -621,13 +624,13 @@
   "manifest": {
     "data_hash_sha256": "44241af8683d4c30f4dc7535c3d220a53a2b476cf20334f5dcab67bcea951a9c",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets_real\\real_uk_driver_deaths.csv",
-    "code_version": "v7.5.0-universal",
+    "code_version": "v7.6.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 3.005396604537964,
+    "elapsed_seconds": 2.1520578861236572,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

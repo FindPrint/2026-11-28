@@ -49,7 +49,8 @@ def make_fig1_sota() -> Path:
     summary = data["summary"]
     labels = [
         s["method"]
-        .replace("UNIVERSAL_LOG v7.5.0 (Grade A/B)", "UNIVERSAL_LOG v7.5.0\n(Grade A/B)")
+        .replace("UNIVERSAL_LOG v7.6.0 (Grade A/B)", "UNIVERSAL_LOG v7.6.0\n(Grade A/B)")
+        .replace("UNIVERSAL_LOG v7.5.0 (Grade A/B)", "UNIVERSAL_LOG v7.6.0\n(Grade A/B)")
         .replace("ruptures PELT-L2 (BIC)", "PELT-L2\n(BIC)")
         .replace("ruptures PELT-RBF (3 log n)", "PELT-RBF\n(3 log n)")
         .replace("Pettitt rank test (alpha=0.05)", "Pettitt\n(α=0.05)")
@@ -116,7 +117,7 @@ def make_fig2_mc() -> Path:
     l2_fpr = [100.0 * sc[k]["fpr_pelt_l2"] for k, _ in null_keys]
 
     w = 0.20
-    ax.bar(x - 1.5 * w, ul_fpr, width=w, yerr=[ul_lo, ul_hi], capsize=2.5, color="#2e8b57", edgecolor="#222", linewidth=0.6, label="UNIVERSAL_LOG v7.5.0 (A/B, 95% CI)")
+    ax.bar(x - 1.5 * w, ul_fpr, width=w, yerr=[ul_lo, ul_hi], capsize=2.5, color="#2e8b57", edgecolor="#222", linewidth=0.6, label=f"UNIVERSAL_LOG v{mc['version']} (A/B, 95% CI)")
     ax.bar(x - 0.5 * w, rbf_fpr, width=w, color="#f0ad4e", edgecolor="#222", linewidth=0.6, label="PELT-RBF")
     ax.bar(x + 0.5 * w, supf_fpr, width=w, color="#5bc0de", edgecolor="#222", linewidth=0.6, label="Andrews Sup-F")
     ax.bar(x + 1.5 * w, l2_fpr, width=w, color="#d9534f", edgecolor="#222", linewidth=0.6, label="PELT-L2 (BIC)")
@@ -214,26 +215,26 @@ def make_fig3_h0_and_holdouts() -> Path:
     ax.grid(axis="y", alpha=0.25)
     ax.legend(loc="upper right", fontsize=8.5)
 
-    # Right: Chronology of 4 Out-of-Sample Negative-Control Holdouts (v7.3.1 -> v7.5.0)
+    # Right: Chronology of 5 Out-of-Sample Negative-Control Holdouts (v7.3.1 -> v7.6.0)
     ax2 = axes[1]
-    cohorts = ["v7.3.1\n(2 NEG)", "v7.3.2\n(2 NEG)", "v7.4.0\n(3 NEG)", "v7.5.0\n(4 NEG)"]
-    pct_d = [50.0, 0.0, 100.0, 75.0]       # Strictly Grade D
-    pct_c = [50.0, 100.0, 0.0, 25.0]       # Partial-failure Grade C (still no false A/B)
-    pct_ab = [0.0, 0.0, 0.0, 0.0]          # False Grade A/B = 0% across all 4!
+    cohorts = ["v7.3.1\n(2 NEG)", "v7.3.2\n(2 NEG)", "v7.4.0\n(3 NEG)", "v7.5.0\n(4 NEG)", "v7.6.0\n(4 NEG)"]
+    pct_d = [50.0, 0.0, 100.0, 75.0, 100.0]       # Strictly Grade D
+    pct_c = [50.0, 100.0, 0.0, 25.0, 0.0]         # Partial-failure Grade C (still no false A/B)
+    pct_ab = [0.0, 0.0, 0.0, 0.0, 0.0]            # False Grade A/B = 0% across all 5!
     x2 = np.arange(len(cohorts))
     ax2.bar(x2, pct_d, width=0.52, color="#2e8b57", edgecolor="#222", linewidth=0.7, label="Rejected strictly to Grade D")
     ax2.bar(x2, pct_c, bottom=pct_d, width=0.52, color="#f0ad4e", edgecolor="#222", linewidth=0.7, label="Partial-failure Grade C (no false A/B)")
-    ax2.bar(x2, pct_ab, bottom=np.array(pct_d) + np.array(pct_c), width=0.52, color="#d9534f", label="False Grade A/B (0/11 across all cohorts!)")
+    ax2.bar(x2, pct_ab, bottom=np.array(pct_d) + np.array(pct_c), width=0.52, color="#d9534f", label="False Grade A/B (0/15 across all 5 cohorts!)")
     for i, (d, c) in enumerate(zip(pct_d, pct_c)):
         if d > 0:
-            ax2.text(i, d / 2, f"{d:.0f}% D", ha="center", va="center", color="white", fontweight="bold", fontsize=9)
+            ax2.text(i, d / 2, f"{d:.0f}% D", ha="center", va="center", color="white", fontweight="bold", fontsize=8.6)
         if c > 0:
-            ax2.text(i, d + c / 2, f"{c:.0f}% C", ha="center", va="center", color="#222", fontweight="bold", fontsize=9)
+            ax2.text(i, d + c / 2, f"{c:.0f}% C", ha="center", va="center", color="#222", fontweight="bold", fontsize=8.6)
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(cohorts, fontsize=9)
-    ax2.set_ylim(0, 122)
+    ax2.set_xticklabels(cohorts, fontsize=8.6)
+    ax2.set_ylim(0, 125)
     ax2.set_ylabel("Negative Control Outcome Share (%)")
-    ax2.set_title("(b) Pre-Committed SHA-256 Holdout Chronology (0/11 False A/B)")
+    ax2.set_title("(b) Pre-Committed SHA-256 Holdout Chronology (0/15 False A/B)")
     ax2.grid(axis="y", alpha=0.25)
     ax2.legend(loc="upper center", ncol=1, fontsize=7.8, frameon=True)
 

@@ -1,6 +1,6 @@
 {
-  "version": "v7.5.0-universal",
-  "version_master": "v7.5.0-universal-modular-calibrated",
+  "version": "v7.6.0-universal",
+  "version_master": "v7.6.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "sample_idx",
     "target": "temp",
@@ -489,14 +489,15 @@
     },
     "ar1_surrogate_null": {
       "phi_within": 0.7388495250148167,
+      "phi_within_kendall": 0.8307509128732296,
       "phi_diff1": 0.0376450129436769,
-      "phi_simulated": 0.7388495250148167,
+      "phi_simulated": 0.98,
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 5.098861674170117,
-      "p_ar1_scan_corrected": 0.014925373134328358,
-      "ar1_null_p95": 4.2961258341260145,
-      "ar1_null_p95_abs_d": 4.2961258341260145,
+      "p_ar1_scan_corrected": 0.22388059701492538,
+      "ar1_null_p95": 6.031517857434984,
+      "ar1_null_p95_abs_d": 6.031517857434984,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -577,10 +578,12 @@
     ]
   },
   "grade": {
-    "grade": "C",
-    "verdict": "weak evidence — do not base decisions on this threshold",
+    "grade": "D",
+    "verdict": "no evidence — do not announce a threshold",
     "reasons": [
-      "split-half produced opposite significant effects — non-stationary drift suspected"
+      "AR1 surrogate null failed (level_shift, phi=0.98, p_ar1=0.224 > 0.05) — break may be autocorrelation/random-walk artifact",
+      "split-half produced opposite significant effects — non-stationary drift suspected",
+      "compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D"
     ],
     "checks": {
       "cohen_d_ok": true,
@@ -590,7 +593,7 @@
       "white_null_ok": true,
       "perm_control_ok": true,
       "shuffled_null_ok": true,
-      "ar1_surrogate_ok": true,
+      "ar1_surrogate_ok": false,
       "split_half_consistent": false
     },
     "n_checks_passed": 5
@@ -621,13 +624,13 @@
   "manifest": {
     "data_hash_sha256": "e45115af8c41abeff426d335e9f74ba2c4a3d6b5998b542f5622bc418a814a31",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets_real\\real_animal_beaver.csv",
-    "code_version": "v7.5.0-universal",
+    "code_version": "v7.6.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 3.0541298389434814,
+    "elapsed_seconds": 3.19389009475708,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

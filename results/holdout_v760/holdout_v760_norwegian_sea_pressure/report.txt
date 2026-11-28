@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.6.0-universal — Universal Threshold & Falsification Report
+Control: hour_index | Target: pressure_msl | n = 336 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.00 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.92, p_ar1=0.920 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): hour_index = 299 | effect_d = -4.356 CI95% [-5.369, -3.520] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 1011 | post_stat = 981.7
+Direction L1: down | Regime L3: pre | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (299/37 pts, 9 dimension estimators):
+  TwoNN                   : left=0.3315  right=4.8600  delta=+4.5285
+  LocalPCA                : left=1.6522  right=1.4474  delta=-0.2048
+  LevinaBickel            : left=1.1838  right=1.3263  delta=+0.1426
+  Katz                    : left=1.1433  right=1.2238  delta=+0.0805
+  PCA_Participation       : left=1.0027  right=1.0568  delta=+0.0541
+  Sevcik                  : left=1.1379  right=1.1885  delta=+0.0506
+  Higuchi                 : left=1.0896  right=1.0563  delta=-0.0333
+  Petrosian               : left=1.0166  right=1.0060  delta=-0.0107
+Evaluated channels (m=4): level=299.0 (d=-4.36, p_adj=0.0020) | jump=220.0 (d=-5.84, p_adj=0.1592) | slope=133.0 (t=-38.07, p_adj=0.0020) | vol=224.0 (d=0.93, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [34, 105, 142, 207, 302]
+Walk-forward F1: 0.5 (conservative: 0.5) | Multi-window stability: 0.0
+Rename invariance: True (P3)
+Manifest: sha256=f9a52c844e85f157... seed=42 mode=fast elapsed=5.32s
+Limits: detection + falsification only. Independent replication required before action.

@@ -1,6 +1,6 @@
 {
-  "version": "v7.5.0-universal",
-  "version_master": "v7.5.0-universal-modular-calibrated",
+  "version": "v7.6.0-universal",
+  "version_master": "v7.6.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "year",
     "target": "level_ft",
@@ -392,14 +392,15 @@
     },
     "ar1_surrogate_null": {
       "phi_within": 0.5593804144320622,
+      "phi_within_kendall": 0.7825588513734111,
       "phi_diff1": 0.13472304612147903,
-      "phi_simulated": 0.5593804144320622,
+      "phi_simulated": 0.7825588513734111,
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 3.324991276748061,
-      "p_ar1_scan_corrected": 0.0945273631840796,
-      "ar1_null_p95": 3.6922621666068407,
-      "ar1_null_p95_abs_d": 3.6922621666068407,
+      "p_ar1_scan_corrected": 0.5522388059701493,
+      "ar1_null_p95": 4.901587627294468,
+      "ar1_null_p95_abs_d": 4.901587627294468,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -485,6 +486,7 @@
     "reasons": [
       "multi-window stability=0.55 < 0.6",
       "white-noise null achieved comparable |d| — non-specific detector",
+      "AR1 surrogate null failed (level_shift, phi=0.78, p_ar1=0.552 > 0.05) — break may be autocorrelation/random-walk artifact",
       "split-half produced opposite significant effects — non-stationary drift suspected",
       "compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D"
     ],
@@ -496,7 +498,7 @@
       "white_null_ok": false,
       "perm_control_ok": true,
       "shuffled_null_ok": true,
-      "ar1_surrogate_ok": true,
+      "ar1_surrogate_ok": false,
       "split_half_consistent": false
     },
     "n_checks_passed": 3
@@ -527,13 +529,13 @@
   "manifest": {
     "data_hash_sha256": "067cc4110ecd2af3bfc21a276335fb2f022d7050765d7223b9370428b59e04ea",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets_real\\real_ecology_lakehuron.csv",
-    "code_version": "v7.5.0-universal",
+    "code_version": "v7.6.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 2.658182144165039,
+    "elapsed_seconds": 2.7714385986328125,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

@@ -82,7 +82,7 @@
 <div class="container">
   <section class="hero">
     <div>
-      <h1>UNIVERSAL_LOG <code>vv7.5.0-universal</code></h1>
+      <h1>UNIVERSAL_LOG <code>vv7.6.0-universal</code></h1>
       <p class="subtitle">
         Control: <strong>Coupling</strong> &middot;
         Target: <strong>OrderParameter</strong> &middot;
@@ -146,13 +146,13 @@
 
   <section class="card">
     <h2>2. Falsification &amp; Grading Diagnostics</h2>
-    <ul><li>multi-window stability=0.34 &lt; 0.6</li><li>AR1 surrogate null failed (level_shift, phi=0.82, p_ar1=0.637 &gt; 0.05) — break may be autocorrelation/random-walk artifact</li><li>strong monotonic trend Spearman rho=0.98 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift</li><li>compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D</li></ul>
+    <ul><li>multi-window stability=0.34 &lt; 0.6</li><li>AR1 surrogate null failed (level_shift, phi=0.97, p_ar1=0.915 &gt; 0.05) — break may be autocorrelation/random-walk artifact</li><li>strong monotonic trend Spearman rho=0.98 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift</li><li>compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D</li></ul>
     <div class="checks"><span class='chk chk-ok'>&#10003; cohen_d_ok</span><span class='chk chk-ok'>&#10003; p_perm_ok</span><span class='chk chk-fail'>&#10007; stability_ok</span><span class='chk chk-ok'>&#10003; walkforward_ok</span><span class='chk chk-ok'>&#10003; white_null_ok</span><span class='chk chk-ok'>&#10003; perm_control_ok</span><span class='chk chk-ok'>&#10003; shuffled_null_ok</span><span class='chk chk-fail'>&#10007; ar1_surrogate_ok</span><span class='chk chk-ok'>&#10003; split_half_consistent</span></div>
     <div class="two-col" style="margin-top:12px;">
       <div>
         <h3 style="font-size:0.9rem;margin:0 0 6px;">Null Models vs Observed |d|</h3>
-        <svg viewBox='0 0 440 195' class='bar-svg'><text x='144.0' y='30.0' text-anchor='end' class='svg-tick'>Observed |d|</text><rect x='152.0' y='17.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='17.0' width='135.7' height='18' rx='4' fill='#1d4ed8'/><text x='293.7' y='30.0' class='svg-tick-bold'>3.344</text><text x='144.0' y='64.0' text-anchor='end' class='svg-tick'>AR(1) Null p95 |d|</text><rect x='152.0' y='51.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='51.0' width='207.1' height='18' rx='4' fill='#64748b'/><text x='365.1' y='64.0' class='svg-tick-bold'>5.103</text><text x='144.0' y='98.0' text-anchor='end' class='svg-tick'>White-Noise Null |d|</text><rect x='152.0' y='85.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='85.0' width='61.2' height='18' rx='4' fill='#64748b'/><text x='219.2' y='98.0' class='svg-tick-bold'>1.508</text><text x='144.0' y='132.0' text-anchor='end' class='svg-tick'>Shuffled Null |d|</text><rect x='152.0' y='119.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='119.0' width='63.3' height='18' rx='4' fill='#64748b'/><text x='221.3' y='132.0' class='svg-tick-bold'>1.558</text><text x='144.0' y='166.0' text-anchor='end' class='svg-tick'>Permuted Cut Med |d|</text><rect x='152.0' y='153.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='153.0' width='7.0' height='18' rx='4' fill='#94a3b8'/><text x='165.0' y='166.0' class='svg-tick-bold'>0.173</text><line x1='219.9' y1='14.0' x2='219.9' y2='181.0' stroke='#dc2626' stroke-width='1.3' stroke-dasharray='4,3'/><text x='219.9' y='193.0' text-anchor='middle' fill='#dc2626' font-size='10'>0.5 * |d_obs|</text></svg>
-        <p class="muted">AR(1) within-regime phi=0.820, simulated phi=0.820, p_ar1=0.6368</p>
+        <svg viewBox='0 0 440 195' class='bar-svg'><text x='144.0' y='30.0' text-anchor='end' class='svg-tick'>Observed |d|</text><rect x='152.0' y='17.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='17.0' width='115.1' height='18' rx='4' fill='#1d4ed8'/><text x='273.1' y='30.0' class='svg-tick-bold'>3.344</text><text x='144.0' y='64.0' text-anchor='end' class='svg-tick'>AR(1) Null p95 |d|</text><rect x='152.0' y='51.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='51.0' width='207.1' height='18' rx='4' fill='#64748b'/><text x='365.1' y='64.0' class='svg-tick-bold'>6.021</text><text x='144.0' y='98.0' text-anchor='end' class='svg-tick'>White-Noise Null |d|</text><rect x='152.0' y='85.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='85.0' width='51.9' height='18' rx='4' fill='#64748b'/><text x='209.9' y='98.0' class='svg-tick-bold'>1.508</text><text x='144.0' y='132.0' text-anchor='end' class='svg-tick'>Shuffled Null |d|</text><rect x='152.0' y='119.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='119.0' width='53.6' height='18' rx='4' fill='#64748b'/><text x='211.6' y='132.0' class='svg-tick-bold'>1.558</text><text x='144.0' y='166.0' text-anchor='end' class='svg-tick'>Permuted Cut Med |d|</text><rect x='152.0' y='153.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='153.0' width='6.0' height='18' rx='4' fill='#94a3b8'/><text x='164.0' y='166.0' class='svg-tick-bold'>0.173</text><line x1='209.5' y1='14.0' x2='209.5' y2='181.0' stroke='#dc2626' stroke-width='1.3' stroke-dasharray='4,3'/><text x='209.5' y='193.0' text-anchor='middle' fill='#dc2626' font-size='10'>0.5 * |d_obs|</text></svg>
+        <p class="muted">AR(1) within-regime phi=0.820, simulated phi=0.970, p_ar1=0.9154</p>
       </div>
       <div>
         <h3 style="font-size:0.9rem;margin:0 0 6px;">Multi-Window Threshold Consistency</h3>
@@ -217,7 +217,7 @@
       <strong>Source:</strong> <code>C:\Users\citys\Desktop\11-27-2026\results\sota_benchmark\physics_series\kuramoto_n80.csv</code> &middot;
       <strong>SHA-256:</strong> <code>d6744d63fcbebc6cc01a7f9bd70634450e171d458ce24cb8f6e0a882f644c7dc</code><br/>
       <strong>Seed:</strong> 42 &middot;
-      <strong>Elapsed:</strong> 2.75s &middot;
+      <strong>Elapsed:</strong> 3.03s &middot;
       <strong>Rename Invariance (P3):</strong> True &middot;
       <strong>Python:</strong> 3.11.9 &middot;
       <strong>NumPy:</strong> 2.4.6 &middot;
@@ -226,7 +226,7 @@
   </section>
 
   <footer>
-    Generated offline by UNIVERSAL_LOG vv7.5.0-universal. Detection and falsification only; independent replication required prior to deployment.
+    Generated offline by UNIVERSAL_LOG vv7.6.0-universal. Detection and falsification only; independent replication required prior to deployment.
   </footer>
 </div>
 <script>

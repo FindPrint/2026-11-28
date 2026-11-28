@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "universal_log"
-OUT = ROOT / "monoliths" / "UNIVERSAL_LOG_v7.5.0_universal.py"
+OUT = ROOT / "monoliths" / "UNIVERSAL_LOG_v7.6.0_universal.py"
 
 # Dependency order: every module only references symbols defined earlier.
 ORDER = [

@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.6.0-universal — Universal Threshold & Falsification Report
+Control: day_index | Target: temperature_2m_mean | n = 365 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.15 < 0.6; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): day_index = 251 | effect_d = -2.692 CI95% [-3.157, -2.329] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 11.45 | post_stat = 6.361
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (251/114 pts, 13 dimension estimators):
+  GrassbergerProcaccia    : left=1.7294  right=2.0668  delta=+0.3374
+  LocalPCA                : left=3.0267  right=3.2830  delta=+0.2564
+  CorrelationD2           : left=1.0337  right=1.2570  delta=+0.2232
+  TwoNN                   : left=0.4637  right=0.6773  delta=+0.2136
+  LevinaBickel            : left=1.5188  right=1.7110  delta=+0.1923
+  PCA_Participation       : left=1.1165  right=1.2871  delta=+0.1706
+  InformationD1           : left=1.3406  right=1.5080  delta=+0.1675
+  Higuchi                 : left=1.6406  right=1.7772  delta=+0.1366
+Evaluated channels (m=4): level=251.0 (d=-2.69, p_adj=0.0020) | jump=64.0 (d=-5.69, p_adj=0.0020) | slope=223.0 (t=-24.92, p_adj=0.0020) | vol=122.0 (d=-1.06, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [92, 163, 240, 260, 331]
+Walk-forward F1: 0.75 (conservative: 0.75) | Multi-window stability: 0.14699879006561445
+Rename invariance: True (P3)
+Manifest: sha256=8b4e7e1fd9f45c79... seed=42 mode=fast elapsed=4.06s
+Limits: detection + falsification only. Independent replication required before action.

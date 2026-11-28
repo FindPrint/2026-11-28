@@ -11,7 +11,7 @@ from .prediction import predict_universal
 from .regression import run_regression_tests
 from .report_html import render_html_report
 
-__version__ = "7.5.0"
+__version__ = "7.6.0"
 
 __all__ = [
     "VERSION",

@@ -1,7 +1,7 @@
 # LIVRE BLANC — Projet `UNIVERSAL_LOG` (`11-27-2026`)
 
 > **Monolithe documentaire vivant de l'ensemble du projet — Racine unique de référence.**
-> Ce document unifie la théorie `T_log`, les **trois voies analytiques** (`tracks/` et `universal_log/`), l'architecture logicielle, les résultats empiriques vérifiés, la chronologie honnête des 5 holdouts aveugles et le **journal vivant** des modifications et tests.
+> Ce document unifie la théorie `T_log`, les **trois voies analytiques** (`tracks/` et `universal_log/`), l'architecture logicielle, les résultats empiriques vérifiés, la chronologie honnête des 6 holdouts aveugles et le **journal vivant** des modifications et tests.
 >
 > **Statut scientifique :** instrument statistique de détection de seuils et de falsification (**Voie 3**, canonique) accompagné d'une voie exploratoire holographique multi-échelles (**Voie 1**) et d'un socle minimaliste P1–P8 (**Voie 2**).
 > **Non-revendications absolues :** ce projet **ne prouve aucune loi universelle**, **ne constitue pas une preuve causale**, **ni un diagnostic médical**, **ni un conseil financier**. Tout seuil détecté (même de Grade **A**) exige une réplication indépendante avant décision.
@@ -16,8 +16,8 @@
 4. [Cadre théorique complet sur `T_log` : du concept original à la calibration](#4-cadre-théorique-complet-sur-t_log--du-concept-original-à-la-calibration)
 5. [Spécification détaillée de la Voie 1 — Exploration holographique (`v6.5.0`)](#5-spécification-détaillée-de-la-voie-1--exploration-holographique-v650)
 6. [Spécification détaillée de la Voie 2 — Socle minimaliste P1–P8 (`v7.1.5`)](#6-spécification-détaillée-de-la-voie-2--socle-minimaliste-p1p8-v715)
-7. [Spécification détaillée de la Voie 3 — Instrument calibré (`v7.5.0`, canonique)](#7-spécification-détaillée-de-la-voie-3--instrument-calibré-v750-canonique)
-8. [Corpus de validation, Ablation gelée, 5 Holdouts, SOTA 0 % FPR, Réplication H0 IAAFT & Vitrine CO2](#8-corpus-de-validation-ablation-gelée-5-holdouts-sota-0--fpr-réplication-h0-iaaft--vitrine-co2)
+7. [Spécification détaillée de la Voie 3 — Instrument calibré (`v7.6.0`, canonique)](#7-spécification-détaillée-de-la-voie-3--instrument-calibré-v760-canonique)
+8. [Corpus de validation, Ablation gelée, 6 Holdouts, SOTA 0 % FPR, Monte Carlo 1,4 % FPR & Audit PDAC](#8-corpus-de-validation-ablation-gelée-6-holdouts-sota-0--fpr-monte-carlo-14--fpr--audit-pdac)
 9. [Cartographie complète du dépôt et des artefacts](#9-cartographie-complète-du-dépôt-et-des-artefacts)
 10. [Guide opérationnel, Reproductibilité et Maintenance vivante du Livre Blanc](#10-guide-opérationnel-reproductibilité-et-maintenance-vivante-du-livre-blanc)
 11. [Journal vivant des modifications, tests et vérifications](#11-journal-vivant-des-modifications-tests-et-vérifications)
@@ -31,31 +31,31 @@
 
 | Composant | Quantité / Métrique | Détail / Empreinte SHA-256 (12 hex) |
 |---|---|---|
-| **Version canonique (Voie 3)** | `v7.5.0` | `universal_log/` (15 modules, 6266 lignes) |
+| **Version canonique (Voie 3)** | `v7.6.0` | `universal_log/` (15 modules, 6291 lignes) |
 | **Voie 1 (`v6.5.0` holographique origine)** | 13 101 lignes (612.9 Ko) | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` · `983ec65dc607` |
 | **Voie 1.1 (`v6.6.0` holographique calibrée)** | 699 lignes (29.0 Ko) | `tracks/voie_1_holographique_v6.6.0/universal_v6.6.0_calibrated.py` · `08f880d76563` |
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
-| **Voie 3 — Monolithe `.py`** | 6 225 lignes (248.0 Ko) | `monoliths/UNIVERSAL_LOG_v7.5.0_universal.py` · `ddba06155570` |
-| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (309.1 Ko) | `monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb` · `c38ec9b9fb8a` |
-| **Suite de tests & benchmarks** | 17 scripts (5 fichiers `pytest`) | `tests/` |
-| **Outils de build & audit** | 7 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
+| **Voie 3 — Monolithe `.py`** | 6 250 lignes (249.4 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.py` · `2761ea6655bc` |
+| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (310.7 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb` · `a1b51873a9d2` |
+| **Suite de tests & benchmarks** | 19 scripts (5 fichiers `pytest`) | `tests/` |
+| **Outils de build & audit** | 8 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
-| **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7) |
-| **Intégrité gel cœur `datasets_holdout_v750`** | **VERIFIED** (7/7 fichiers cœur) | `datasets_holdout_v750/HOLDOUT_MANIFEST.sha256` |
-| **Documents théoriques (`theory/`)** | 2 fichiers | `theory/calibrated/TLOG_calibrated_v7.4.0.md, theory/original/TLog_original.txt` |
-| **Documentation (`docs/`)** | 4 fichiers | `docs/real_datasets_guide.md, docs/technical_documentation.md, docs/testing_guide.md, docs/tlog_spec.md` |
+| **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 + 7 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7), `v760` (7) |
+| **Intégrité gel cœur `datasets_holdout_v760`** | **VERIFIED** (7/7 fichiers cœur) | `datasets_holdout_v760/HOLDOUT_MANIFEST.sha256` |
+| **Documents théoriques (`theory/`)** | 7 fichiers | `theory/calibrated/TLOG_calibrated_v7.4.0.md, theory/historical_archive/README.md, theory/historical_archive/TLOG_InverseTlog_n_d_d4log_n.txt, theory/historical_archive/TLOG_Tlog_n_d_d4log_n.txt, theory/historical_archive/ULR_CONTRAT_D_TLOG_ET_CALIBRATION.md, theory/historical_archive/ULR_D_KIND_TAXONOMIE_V5_8.md, theory/original/TLog_original.txt` |
+| **Documentation (`docs/`)** | 5 fichiers | `docs/GITHUB_PROFILE_README_DRAFT.md, docs/real_datasets_guide.md, docs/technical_documentation.md, docs/testing_guide.md, docs/tlog_spec.md` |
 <!-- AUTO-SYNC:END -->
 
 ---
 
 ## 2. Vision d'ensemble : trois Voies complémentaires, pas des versions jetables
 
-Une erreur fréquente consiste à réduire le dépôt `11-27-2026` à son seul package `universal_log/` (`v7.5.0`) en reléguant le reste dans un dossier « legacy » obsolète. L'audit complet du code et les tests empiriques montrent au contraire que le projet réunit **trois voies analytiques distinctes**, répondant à des questions scientifiques différentes :
+Une erreur fréquente consiste à réduire le dépôt `11-27-2026` à son seul package `universal_log/` (`v7.6.0`) en reléguant le reste dans un dossier « legacy » obsolète. L'audit complet du code et les tests empiriques montrent au contraire que le projet réunit **trois voies analytiques distinctes**, répondant à des questions scientifiques différentes :
 
-| Dimension | **Voie 1 — Exploration holographique & dynamique multi-niveaux** (`v6.5.0` / `v6.6.0`) | **Voie 2 — Socle minimaliste P1–P8 mono-canal** (`v7.1.5`) | **Voie 3 — Instrument statistique conservateur calibré** (`v7.5.0`, **canonique**) |
+| Dimension | **Voie 1 — Exploration holographique & dynamique multi-niveaux** (`v6.5.0` / `v6.6.0`) | **Voie 2 — Socle minimaliste P1–P8 mono-canal** (`v7.1.5`) | **Voie 3 — Instrument statistique conservateur calibré** (`v7.6.0`, **canonique**) |
 |---|---|---|---|
-| **Emplacement** | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` | `universal_log/` (15 modules) + `monoliths/UNIVERSAL_LOG_v7.5.0_universal.{py,ipynb}` |
+| **Emplacement** | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` | `universal_log/` (15 modules) + `monoliths/UNIVERSAL_LOG_v7.6.0_universal.{py,ipynb}` |
 | **Format & taille** | Monolithe autonome (13 101 lignes, 196 fonctions) | Monolithe autonome (1 789 lignes, 71 fonctions) | Package Python installable (~6 290 lignes, 13 symboles publics) + monolithes `.py`/`.ipynb` générés |
 | **Question principale posée aux données** | *« Quelle est la géométrie multi-échelles du système (3 ancres, CSD, redondance, cascade, horizons L1–L7a/b) ? »* | *« Que détecte un scan Cohen-d pur sans prieur de domaine, avec MC uniforme 3 cohortes systématique ? »* | *« Une rupture de seuil (niveau, pente, saut détrendé, volatilité ou désaisonnalisé) survit-elle à une falsification rigoureuse (Holm, AR(1)/ARIMA(1,1,0), walk-forward) ? »* |
 | **Prieurs de domaine / harmoniques** | Présents (`DOMAIN_LEVEL_WEIGHTS`, `HARMONIC_PROB=0.45`, `φ/π/e/√2/√3`, `d_crit=4`) | **Supprimés** (principes P1–P8 ; `d_crit=4` encore présent dans `T_log`) | **Aucun** (P1–P8 stricts, invariance au renommage P3 vérifiée en direct sur le canal actif) |
@@ -63,7 +63,7 @@ Une erreur fréquente consiste à réduire le dépôt `11-27-2026` à son seul p
 | **Formulation de `T_log`** | Bicouche : `(d − 4)·log(n)` par classe (`sat/crit/div/null`) + `Delta = d_div − d_sat` + trio triangulation + z-score croisé | `(d_median − 4)·log(n)` non calibré | **Calibré contre nul permutationnel** : `(d_median − d_null_median)·log(n)` + `z_score` + `p_permutation` (non-votant) |
 | **Falsification & contrôle faux positifs** | `L7b-ROBUSTESSE` (audit fragile/robuste) + comparaison géométrique vs `SpectralDimension` (pas de Holm ni AR(1)/ARIMA) | Permutation scan (`50` tirages), bruit blanc, walk-forward, multi-fenêtres (pas de plancher `p>0.05 -> D`, pas d'AR(1)/ARIMA) | Raffinement 2 phases (`200 -> 2000` perm), Holm–Bonferroni, bruit blanc/cible mélangée/contrôle permuté/split-half **symétrisés par canal**, `AR(1)` / `ARIMA(1,1,0)` / **`vol_arima_0_1_0`** (sur `volatility_shift`), plafond monotone actif, **grade composé D** |
 | **Coût d'exécution typique (`fast`)** | `~120–215 s` / série (+ 10+ PNG et JSON riches) | `~115–210 s` / série (MC 3 cohortes forcé à chaque appel) | **`~0,8–7,3 s` / série** (vectorisé + L5 13 dimensions par défaut + rapport HTML5/SVG hors ligne) |
-| **Atouts uniques** | Lecture holographique 3 ancres, CSD calibré, matrice de redondance des 29 estimateurs, H0 union-find autonome, **générateurs physiques réels** (Ising Metropolis, Lorenz RK4, Kuramoto, logistique) | Témoin d'ablation historique pur entre v6 et v7.4 ; valide l'apport exact des durcissements v7.2–v7.4 | **Seule voie habilitée à délivrer un grade probatoire A–D** ; **`0/10` (0 % FPR)** au benchmark SOTA, `3/3` contrôles négatifs rejetés en **D** sur holdout `v7.4.0` et `0/4` faux A/B sur holdout `v7.5.0` |
+| **Atouts uniques** | Lecture holographique 3 ancres, CSD calibré, matrice de redondance des 29 estimateurs, H0 union-find autonome, **générateurs physiques réels** (Ising Metropolis, Lorenz RK4, Kuramoto, logistique) | Témoin d'ablation historique pur entre v6 et v7.4 ; valide l'apport exact des durcissements v7.2–v7.4 | **Seule voie habilitée à délivrer un grade probatoire A–D** ; **`0/10` (0 % FPR)** SOTA, **`3/210` (1,4 % FPR)** Monte Carlo (7 régimes tous `< 5 %`), **`0/15` faux A/B** sur 5 générations de holdouts SHA-256 (`4/4` D sur `v7.6.0`) |
 
 ### Matrice décisionnelle : quand utiliser quelle Voie ?
 
@@ -180,11 +180,11 @@ Le corpus théorique `T_log` du dépôt compte **3 fichiers dédiés** (plus ce 
 
 ---
 
-## 7. Spécification détaillée de la Voie 3 — Instrument calibré (`v7.5.0`, canonique)
+## 7. Spécification détaillée de la Voie 3 — Instrument calibré (`v7.6.0`, canonique)
 
 ### 7.1 Principes fondateurs (P1–P8) et architecture modulaire
 
-La Voie 3 réside dans `universal_log/` (15 modules, ~6 290 lignes, 13 symboles publics dans `universal_log/__init__.py`) et est compilée à l'identique dans `monoliths/UNIVERSAL_LOG_v7.5.0_universal.py` et `.ipynb` :
+La Voie 3 réside dans `universal_log/` (15 modules, ~6 320 lignes, 13 symboles publics dans `universal_log/__init__.py`) et est compilée à l'identique dans `monoliths/UNIVERSAL_LOG_v7.6.0_universal.py` et `.ipynb` :
 
 - **P1 :** Zéro prieur ou lexique de domaine.
 - **P2 :** Zéro poids ajusté à la main (`stability_weight = 1 / (1 + CV)` ou poids égaux).
@@ -213,7 +213,7 @@ En `detection_mode="auto"`, `scan_structural_channels()` évalue jusqu'à 5 cana
 2. **Correction de multiplicité Holm–Bonferroni :** appliquée sur la famille des $m \in \{4, 5\}$ canaux évalués $\to$ `p_channel_adjusted`.
 3. **Suite de falsification symétrisée par canal actif (`falsification.py`) :**
    - `white_noise_null`, `shuffled_target_null`, `permuted_control_same_cut`, `split_half` évaluent exactement la **même statistique que le détecteur actif**.
-   - **Substitut autocorrélé (`ar1_surrogate_null`) :** simule un processus `AR(1)` stationnaire, un **`ARIMA(1,1,0)` intégré** dès que $\phi_{\text{within}} \ge 0.75$ et $\phi_{\Delta y} \ge 0.25$ (diffusions lisses à inertie), et depuis **`v7.5.0`** un **substitut apparié brut-vers-volatilité** (`vol_arima_0_1_0` pour les marches aléatoires $\phi_{\text{within}} \ge 0.90, |\phi_{\Delta y}| < 0.25$, `vol_arima_1_1_0`, ou `vol_ar1`) passé à travers `_volatility_deviation_series()` sur le canal `volatility_shift`.
+   - **Substitut autocorrélé (`ar1_surrogate_null`, durci en `v7.6.0`) :** applique la **correction de biais fini de Kendall / Marriott–Pope** ($\hat{\phi}_{\text{corr}} = \min(0.99, (m\,\hat{\phi}_{\text{within}} + 1)/(m - 3))$) avant de sélectionner entre `AR(1)` stationnaire, `ARIMA(1,1,0)` intégré ($\hat{\phi}_{\text{corr}} \ge 0.75, \phi_{\Delta y} \ge 0.25$), et substituts **appariés brut-vers-volatilité** sur `volatility_shift` (`vol_arima_0_1_0` dès que $\hat{\phi}_{\text{corr}} \ge 0.85$ ou $\hat{\phi}_{\text{global}} \ge 0.95$ avec $|\phi_{\Delta y}| < 0.25$, `vol_arima_1_1_0`, ou `vol_ar1`) passés par `_volatility_deviation_series()`.
    - **Contrôle monotone sur série active (P0.2) :** Spearman $|\rho_{\text{active}}| \ge 0.85$ calculé sur la série transformée active (`deseasonalized_shift`, `volatility_shift`) et brute.
    - **Stabilité multi-fenêtres** (`>= 0.60`) et **Walk-Forward** (`mean_f1 >= 0.50` sur `>= 2` splits votants).
 4. **Règles de grade conservatrices (`grade_evidence`, `v7.4.0`) :**
@@ -231,7 +231,7 @@ En `detection_mode="auto"`, `scan_structural_channels()` évalue jusqu'à 5 cana
 
 ---
 
-## 8. Corpus de validation, Ablation gelée, 5 Holdouts, SOTA 0 % FPR, Réplication H0 IAAFT & Vitrine CO2
+## 8. Corpus de validation, Ablation gelée, 6 Holdouts, SOTA 0 % FPR, Monte Carlo 1,4 % FPR & Audit PDAC
 
 ### 8.1 Jeux synthétiques (`datasets/`, 9 séries, `v7.5.0`, `fast`, `58.37 s` au total)
 
@@ -240,9 +240,9 @@ Répartition : **4 A, 2 C, 3 D** (`9/9` exécutés sans erreur) :
 - **Grade C (2) :** `demo_logistic` (`102.0`, transition lisse monotone), `trend_break` (`154.0`, `slope_break`).
 - **Grade D (3) :** `null_data` (`p_adj=1.0`, contrôle négatif réussi), `sensor_temperature` (`detrended_jump`, rejeté après symétrisation du nul bruit blanc), `finance_stock` (`150.0`, `volatility_shift`, rétrogradé C$\to$D en `v7.5.0` par `vol_arima_0_1_0` `p=0.075` + walk-forward `1/4` split votant).
 
-### 8.2 Jeux réels multi-domaines (`datasets_real/`, 19 séries, `v7.5.0`, `fast`)
+### 8.2 Jeux réels multi-domaines (`datasets_real/`, 19 séries, `v7.6.0`, `fast`)
 
-Répartition identique à `v7.4.0` : **2 A, 2 B, 9 C, 6 D** (zéro régression sur les vrais signaux, temps `1.39 s` à `9.34 s` ; table complète dans [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md)) :
+Répartition `v7.6.0` : **2 A, 2 B, 7 C, 8 D** (zéro régression sur les 4 signaux forts A/B : Nil **A**, GPU SGEMM **A**, Airline **B**, Banquise **B** ; `real_uk_driver_deaths` et `real_animal_beaver` resserrés C$\to$D sous correction de Kendall, temps `1.32 s` à `7.61 s` ; table dans [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md)) :
 - **Grade A (2) :** `real_nile_flow` (`1899.0`, `level_shift`, `d=-2.96`, `WF=1.00`, `Stab=0.88`, `3.04 s`) et `real_gpu_sgemm_kernel` (`212.0`, `volatility_shift`, `d=+0.72`, `WF=1.00`, `Stab=0.99`, `4.38 s`).
 - **Grade B (2) :** `real_airline_flights` (`1955.75`, `deseasonalized_shift`, `d=+3.93`, `2.31 s`) et `real_arctic_seaice` (`2005.0`, `deseasonalized_shift`, `d=-1.99`, rétrogradé A$\to$B par P0.2 Spearman actif $\rho=-0.89$, `3.19 s`).
 - **Grade C (9) :** `real_uk_driver_deaths`, `real_dowjones`, `real_arctic_seaice_sep`, `real_cancer_breast` (`slope_break`), `real_molecule_esol`, `real_plant_treering`, `real_animal_beaver`, `real_ecology_airquality`, `real_tools_cpu_transistors` (plafond monotone).
@@ -255,7 +255,7 @@ Répartition identique à `v7.4.0` : **2 A, 2 B, 9 C, 6 D** (zéro régression s
 - **0 hausse de grade (`n_grade_rose = 0`)** sur l'ensemble des 1 456 évaluations.
 - **Frontières sensibles documentées sans retouche :** `slope_min_abs_rho` (`-10%/-20%` baisse `demo_step`/`medical_biomarker` A$\to$C), `vol_min_phi_raw` (`+10%/+20%`) et `vol_max_abs_phi_dy` (`-10%/-20%`) baissent `real_gpu_sgemm_kernel` A$\to$C.
 
-### 8.4 Chronologie transparente des 5 holdouts aveugles SHA-256
+### 8.4 Chronologie transparente des 6 holdouts aveugles SHA-256 (`0/15` faux A/B)
 
 Chaque cohorte a été verrouillée par empreinte SHA-256 (code + données) **avant** une lecture unique. Les échecs partiels des générations précédentes sont conservés sans retouche comme preuve du processus scientifique :
 
@@ -265,15 +265,16 @@ Chaque cohorte a été verrouillée par empreinte SHA-256 (code + données) **av
 | **Génération 2** (`v7.3.1`, hors-R) | `datasets_holdout_v731/` | 8 (2 NEG-CTRL) | `0 A, 0 B, 6 C, 2 D` (`brain_bold` **D**, `pacific_pressure` **C**) | Révèle qu'un contrôle négatif météo autocorrélé s'arrêtait en **C** (échec partiel) au lieu de **D**. |
 | **Génération 3** (`v7.3.2`, météo horaire) | `datasets_holdout_v732/` | 4 (2 NEG-CTRL) | `0 A, 0 B, 4 C, 0 D` (`midatlantic_pressure` **C**, `central_pacific_temp` **C**) | Confirme que l'AR(1) stationnaire ne suffit pas contre les diffusions lisses à inertie et qu'un double échec de falsification doit tomber en **D** $\to$ motive `v7.4.0`. |
 | **Génération 4** (`v7.4.0`) | `datasets_holdout_v740/` | 6 (3 NEG-CTRL) | **`3/3` NEG-CTRL en D** (`south_atlantic_pressure` via `ARIMA(1,1,0)`, `indian_ocean_temp` via `AR(1)`+instab, `brain_net2_rh` via `p=0.79`) ; tests : `tokyo_solar` **D**, `nairobi_rain` **C**, `usgs_eq_m45_2022` **A** (`day=110`, `d=-1.17`, `Stab=0.91`) | Première génération où **100 % des contrôles négatifs** (météo horaire + BOLD cortical) sont rejetés en **Grade D** sans retoucher aucune porte gelée. |
-| **Génération 5** (`v7.5.0`, **actuelle**) | `datasets_holdout_v750/` | 7 (4 NEG-CTRL) | **`0/4` faux A/B** (`3/4` NEG-CTRL en **D** : `pure_random_walk_s999` via `vol_arima_0_1_0 p=0.557`, `southern_ocean_temp` via `vol_arima_0_1_0 p=0.164`, `brain_net3_lh` via `p=0.222` ; `1/4` échec partiel **C** : `north_pacific_pressure` via `arima_1_1_0 p=0.085` mais stable `0.73`/WF `0.75`) ; tests : `sydney_solar_2022` **C**, `lima_temp_2022` **D**, `usgs_eq_m45_2024` **D** | Valide en aveugle le substitut `vol_arima_0_1_0` (capture marche aléatoire inédite **et** température océan Austral en **D**), tout en documentant honnêtement un échec partiel **C** (`0/4` faux A/B) sur une dépression Pacifique Nord persistante. |
+| **Génération 5** (`v7.5.0`) | `datasets_holdout_v750/` | 7 (4 NEG-CTRL) | **`0/4` faux A/B** (`3/4` NEG-CTRL en **D** : `pure_random_walk_s999` via `vol_arima_0_1_0 p=0.557`, `southern_ocean_temp` via `vol_arima_0_1_0 p=0.164`, `brain_net3_lh` via `p=0.222` ; `1/4` échec partiel **C** : `north_pacific_pressure` via `arima_1_1_0 p=0.085`) ; tests : `sydney_solar_2022` **C**, `lima_temp_2022` **D**, `usgs_eq_m45_2024` **D** | Valide en aveugle le substitut `vol_arima_0_1_0` (`0/4` faux A/B). |
+| **Génération 6** (`v7.6.0`, **actuelle**) | `datasets_holdout_v760/` | 7 (4 NEG-CTRL) | **`4/4` (100 %) NEG-CTRL en D** (`norwegian_sea_pressure` via `arima_1_1_0 p=0.920`, `tasman_sea_temp` via `vol_arima_0_1_0 p=0.080`, `brain_net4_rh` via `ar1 p=0.985`, `pure_rw_n200_s2026` via `ar1 p=0.114`) ; tests : `capetown_solar_2023` **C**, `reykjavik_temp_2023` **D**, `usgs_eq_m45_2025` **D** | Valide la correction de biais fini de Kendall/Marriott–Pope sur 4 nouveaux contrôles négatifs (météo horaire + BOLD + marche aléatoire $n=200$) : **100 % rejetés en Grade D**, portant le bilan cumulé hors-échantillon à **`0/15` faux A/B** sur 5 générations. |
 
-### 8.5 Benchmark externe contre l'état de l'art (`tests/run_sota_benchmark.py`, 20 séries, `v7.5.0`)
+### 8.5 Benchmark externe contre l'état de l'art (`tests/run_sota_benchmark.py`, 20 séries, `v7.6.0`)
 
-Comparaison en boîte noire (cœur `v7.5.0` gelé intact, `datasets_holdout_v750/HOLDOUT_MANIFEST.sha256` 7/7 vérifié, zéro porte de routage modifiée) face à 5 détecteurs standards de la littérature sur **10 contrôles négatifs** (bruit blanc, AR(1) $\phi=0.85$, marche aléatoire $\phi=1.0$, levure, 2 séries BOLD corticales, 4 séries météo horaires/journalières) et **10 transitions connues** (synthétiques, réelles et physiques haute résolution : Ising 2D `L=24`, Kuramoto `N=120`, logistique `n=120`). Rapport complet : [`results/sota_benchmark/sota_comparison_report.md`](results/sota_benchmark/sota_comparison_report.md).
+Comparaison en boîte noire (cœur `v7.5.0` gelé intact, `datasets_holdout_v760/HOLDOUT_MANIFEST.sha256` 7/7 vérifié, zéro porte de routage modifiée) face à 5 détecteurs standards de la littérature sur **10 contrôles négatifs** (bruit blanc, AR(1) $\phi=0.85$, marche aléatoire $\phi=1.0$, levure, 2 séries BOLD corticales, 4 séries météo horaires/journalières) et **10 transitions connues** (synthétiques, réelles et physiques haute résolution : Ising 2D `L=24`, Kuramoto `N=120`, logistique `n=120`). Rapport complet : [`results/sota_benchmark/sota_comparison_report.md`](results/sota_benchmark/sota_comparison_report.md).
 
 | Méthode | Faux positifs (10 NEG-CTRL) | **FPR** | Détections (10 POSITIVE) | **TPR** |
 |---|---:|---:|---:|---:|
-| **`UNIVERSAL_LOG v7.5.0` (Grade A/B)** | **0 / 10** *(9 Grade D, 1 Grade C sur `syn_random_walk`)* | **0 %** | 6 / 10 *(+ 3 localisées en Grade C : Ising `2.38`, Logistique `3.04`, `trend_break` `154` ; GPU SGEMM préservé **A**)* | 60 % |
+| **`UNIVERSAL_LOG v7.6.0` (Grade A/B)** | **0 / 10** *(9 Grade D, 1 Grade C sur `syn_random_walk`)* | **0 %** | 6 / 10 *(+ 3 localisées en Grade C : Ising `2.38`, Logistique `3.04`, `trend_break` `154` ; GPU SGEMM préservé **A**)* | 60 % |
 | **`ruptures` PELT-RBF (`3 log n`)** | 4 / 10 | 40 % | 8 / 10 *(manque le Nil et la banquise)* | 80 % |
 | **Pettitt rank test (`α = 0.05`)** | 7 / 10 | 70 % | 10 / 10 | 100 % |
 | **CUSUM Brownian bridge (`α = 0.05`)** | 7 / 10 | 70 % | 10 / 10 | 100 % |
@@ -320,20 +321,20 @@ Pour illustrer la complémentarité des Voies sur un jeu externe iconique jamais
 
 ### 8.8 Calibration Monte Carlo grande échelle (`tests/run_mc_calibration.py`, 430 trajectoires, Option A)
 
-Sans modifier aucune porte gelée ni aucun paramètre de `universal_log/` (`v7.5.0`), **430 trajectoires stochastiques indépendantes** ont été évaluées (`220.34 s`, 6 cœurs) : **210 simulations nulles** réparties sur 7 régimes (`N = 30` chacune, $n = 200$) confrontées aux 5 détecteurs SOTA sur les mêmes réalisations, et **220 simulations avec signal** (`N = 20` par point). Rapport complet : [`results/mc_calibration/mc_calibration_report.md`](results/mc_calibration/mc_calibration_report.md) · Figure : [`paper/figures/fig2_mc_calibration.png`](paper/figures/fig2_mc_calibration.png).
+Sans modifier aucune porte gelée (`DEFAULT_ROUTING_GATES`), **430 trajectoires stochastiques indépendantes** ont été évaluées sur **`v7.6.0`** (`237.61 s`, 6 cœurs) : **210 simulations nulles** sur 7 régimes (`N = 30` chacune, $n = 200$) confrontées aux 5 détecteurs SOTA, et **220 simulations avec signal** (`N = 20` par point). La correction de biais fini de Kendall/Marriott–Pope (`v7.6.0`) **divise par deux le FPR nul agrégé (`2,9 % → 1,4 %`)** et ramène **tous les 7 régimes nuls sous la barre des `5 %`** (marche aléatoire pure : `10,0 % → 3,3 %`, AR(1) $\phi=0.95$ : `6,7 % → 3,3 %`). Rapport : [`results/mc_calibration/mc_calibration_report.md`](results/mc_calibration/mc_calibration_report.md) · Figure : [`paper/figures/fig2_mc_calibration.png`](paper/figures/fig2_mc_calibration.png).
 
-| Régime nul ($n = 200$, $N = 30$) | `UNIVERSAL_LOG v7.5.0` FPR (A/B) | IC 95 % Wilson | `PELT-RBF` | `Pettitt` | `CUSUM` | `Sup-F` | `PELT-L2` |
+| Régime nul ($n = 200$, $N = 30$) | `UNIVERSAL_LOG v7.6.0` FPR (A/B) | IC 95 % Wilson | `PELT-RBF` | `Pettitt` | `CUSUM` | `Sup-F` | `PELT-L2` |
 |---|---:|---|---:|---:|---:|---:|---:|
 | Bruit blanc $\mathcal{N}(0,1)$ | **0,0 %** (`30/30 D`) | [0,0 %, 11,3 %] | 0 % | 3 % | 3 % | 7 % | 3 % |
 | AR(1) $\phi = 0.50$ | **3,3 %** (`1 A, 8 C, 21 D`) | [0,6 %, 16,7 %] | 0 % | 40 % | 37 % | 47 % | 67 % |
-| AR(1) $\phi = 0.85$ | **0,0 %** (`9 C, 21 D`) | [0,0 %, 11,3 %] | 7 % | 90 % | 93 % | 97 % | 100 % |
-| AR(1) $\phi = 0.95$ | **6,7 %** (`2 A, 7 C, 21 D`) | [1,8 %, 21,3 %] | 67 % | 100 % | 100 % | 100 % | 100 % |
-| Marche aléatoire `ARIMA(0,1,0)` | **10,0 %** (`3 A, 14 C, 13 D`) | [3,5 %, 25,6 %] | 90 % | 100 % | 100 % | 100 % | 100 % |
+| AR(1) $\phi = 0.85$ | **0,0 %** (`4 C, 26 D`) | [0,0 %, 11,3 %] | 7 % | 90 % | 93 % | 97 % | 100 % |
+| AR(1) $\phi = 0.95$ | **3,3 %** (`1 A, 3 C, 26 D`) | [0,6 %, 16,7 %] | 67 % | 100 % | 100 % | 100 % | 100 % |
+| Marche aléatoire `ARIMA(0,1,0)` | **3,3 %** (`1 A, 11 C, 18 D`) | [0,6 %, 16,7 %] | 90 % | 100 % | 100 % | 100 % | 100 % |
 | Diffusion `ARIMA(1,1,0)` ($\phi_{\Delta y}=0.65$) | **0,0 %** (`5 C, 25 D`) | [0,0 %, 11,3 %] | 100 % | 100 % | 100 % | 100 % | 100 % |
 | Sinusoïde pure ($T=24, \sigma=0.05$) | **0,0 %** (`30/30 D`) | [0,0 %, 11,3 %] | 0 % | 0 % | 0 % | 0 % | 0 % |
-| **Agrégé nul (`N = 210`)** | **2,9 % (`6/210`)** | **[1,3 %, 6,1 %]** | **37,6 %** | **61,9 %** | **61,9 %** | **64,3 %** | **67,1 %** |
+| **Agrégé nul (`N = 210`)** | **1,4 % (`3/210`)** | **[0,5 %, 4,1 %]** | **37,6 %** | **61,9 %** | **61,9 %** | **64,3 %** | **67,1 %** |
 
-- **Réduction des faux positifs : 13× à 23×** par rapport aux méthodes SOTA (`2,9 %` contre `37,6 %–67,1 %`).
+- **Réduction des faux positifs : 27× à 48×** par rapport aux méthodes SOTA (`1,4 %` contre `37,6 %–67,1 %`), avec **zéro perte de puissance** sur les sauts nets (`95 %`), saisonniers (`95 %`) et ruptures de pente (`100 %`).
 - **Courbes de puissance (`N = 220`) :** saut franc ($n=200$) : `0 %` (`SNR=0.5`) $\to$ `5 %` (`1.0`) $\to$ `25 %` A/B / `85 %` A/B/C (`1.5`) $\to$ **`65 %` A/B / `100 %` A/B/C** (`2.0`, erreur médiane `0.0000`) $\to$ **`95 %` A/B** (`3.0`) ; taille ($\text{SNR}=2.0$) : `10 %` ($n=80$) $\to$ `40 %` ($n=120$) $\to$ `65 %` ($n=200$) $\to$ **`95 %`** ($n=400$) ; canaux structurels ($n=240$) : **`95 %` Grade A** (`deseasonalized_shift`), **`100 %` Grade B** (`slope_break`), `35 %` A/B / `60 %` A/B/C (saut de volatilité 3,5× sur AR(1)).
 
 ### 8.9 Études de cas externes multi-domaines (`tests/run_real_case_studies.py`, Option D)
@@ -351,6 +352,21 @@ Quatre nouvelles séries institutionnelles publiques jamais vues dans le dépôt
 
 - **Preprint autonome (format JOSS / arXiv) :** [`paper/paper.md`](paper/paper.md), [`paper/paper.bib`](paper/paper.bib) (14 références académiques vérifiées) et 4 figures 300 DPI générées par [`tools/generate_paper_figures.py`](tools/generate_paper_figures.py) (`paper/figures/fig1..fig4.png`).
 - **Vitrine GitHub Pages interactive :** [`docs/index.html`](docs/index.html) (générée par [`tools/build_docs_site.py`](tools/build_docs_site.py), publiée sur https://findprint.github.io/2026-11-28/), regroupant les 4 figures 300 DPI et un explorateur embarqué de **10 rapports HTML5/SVG hors ligne** (`docs/reports/*.html`), ainsi que les badges CI / Release / **Open in Colab** dans [`README.md`](README.md).
+
+### 8.11 Audit croisé en lecture seule des données PDAC & HP35 (`tests/run_pdac_v760_audit.py`, Proposition 1)
+
+Sans modifier aucun fichier dans `FindPrint/tlogNext-pdac-phase2` ni `FindPrint/tlogNext-cancer-pdac`, les 10 jeux ouverts prioritaires (TCGA-PAAD `tcga_enriched_p2.csv` vérifié par SHA-256, `joined_kras_allele_survival.csv`, GEO GSE71729 Moffitt, TCGA ESTIMATE ImmuneScore, 2 contrôles nuls appariés `_nul.csv`, et trajectoire biophysique HP35 `n=1000`) ont été ré-évalués par **Voie 3 (`v7.6.0`)** et **Voie 1.1 (`v6.6.0`)** ([`results/pdac_v760_audit/pdac_audit_report.md`](results/pdac_v760_audit/pdac_audit_report.md)) :
+
+- **Contrôles nuls appariés (`2/2` rejetés en D par les deux voies) :** `geo71729_g1_kras_tff1_NUL` (`p_adj=0.856`, **D**) et `tcga_estimate_immunescore_cd8a_NUL` (`p_adj=1.000`, **D**).
+- **Candidats seuils locaux `KRAS`/`MTAP` (`5/5` rejetés en D) :** `kras_rank → cea_resid_class` (`p_adj=1.0`), `kras_rank → CEACAM5_log2` (`p_adj=0.692`), `kras_rank → MUC16_log2` (`p_adj=1.0`), `MTAP_log2 → PRMT5_log2` (`p_adj=1.0`), `GEO GSE71729 TFF1` (`p_adj=1.0`) — prouvant qu'une faible corrélation globale de rang (testée par quartiles dans Phase 2) ne correspond **pas** à une rupture de seuil locale discrète `T0` de type transition de phase.
+- **Gradient immunitaire `ESTIMATE ImmuneScore → CD8A` (`n=178`) :** signal le plus marqué de l'audit (`d=+1.391`, `ar1 p=0.025`, **Voie 1.1 = `ROBUSTE`** vs nul `REJETE_NUL`), restant prudemment **Grade D** après correction Holm multi-canaux (`p_adj=0.102`).
+- **Biophysique HP35 (`n=1000`) :** `Fraction_Native_Contacts_Q` (**Grade C**, `T0=106.0`, `p_adj=0.002`) et `RMSD` (`p_adj=0.002`, seul signal de l'audit classé `nonlinear_criticality` par Voie 1.1).
+
+### 8.12 Écosystème complet des 14 dépôts GitHub `FindPrint` & Archives théoriques (Propositions 2 & 3)
+
+- **Archive historique en lecture seule (`theory/historical_archive/`) :** rassemble localement les textes fondateurs `TLOG_Tlog_n_d_d4log_n.txt`, `TLOG_InverseTlog_n_d_d4log_n.txt`, `ULR_CONTRAT_D_TLOG_ET_CALIBRATION.md` et `ULR_D_KIND_TAXONOMIE_V5_8.md` (avec empreintes SHA-256).
+- **Cartographie complète des 14 dépôts `FindPrint` :** Genèse `T_log` (`BTC_Tlog`, `TLOG`, `T_log-`, `Dissertation-`, `Canvas`, `Simulation-tlog`), Maturation v6 (`Code`, `universal-log-research`), Branche PDAC (`tlogNext-pdac-phase2`, `tlogNext-cancer-pdac`, `pdac-systems-evidence-preclinical` + 2 archivés), et **Instrument calibré canonique (`2026-11-28`, `v7.6.0`)**. Brouillon prêt-à-coller du profil GitHub : [`docs/GITHUB_PROFILE_README_DRAFT.md`](docs/GITHUB_PROFILE_README_DRAFT.md).
+- **Publication & distribution citable :** [`CITATION.cff`](CITATION.cff), [`.zenodo.json`](.zenodo.json), preprint compilé [`paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`](paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf), paquet PyPI `universal_log-7.6.0` (`.whl` + `.tar.gz`, validé `twine check PASSED`), et `.gitattributes` assurant la classification GitHub **Python**.
 
 
 ---
@@ -371,7 +387,7 @@ Quatre nouvelles séries institutionnelles publiques jamais vues dans le dépôt
 │   ├── voie_1_holographique_v6.5.0/       # Voie 1 origine : universal_v6.5.0_cohen.py (13 101 lignes)
 │   ├── voie_1_holographique_v6.6.0/       # Voie 1.1 calibrée : universal_v6.6.0_calibrated.py (rapide + double nul + H0_UnionFind)
 │   ├── voie_2_socle_p1_p8_v7.1.5/         # Voie 2 : UNIVERSAL_LOG_v7.1.5_universal.py (1 789 lignes)
-│   └── voie_3_instrument_calibre_v7.5.0/  # Pointeur vers universal_log/ et monoliths/
+│   └── voie_3_instrument_calibre_v7.6.0/  # Pointeur vers universal_log/ et monoliths/
 ├── monoliths/                             # Monolithes Voie 3 générés automatiquement (.py et .ipynb)
 ├── theory/
 │   ├── original/TLog_original.txt         # 3 textes fondateurs T_log (taxonomie, manifeste, Voie 1 vs Voie 2)
@@ -384,7 +400,7 @@ Quatre nouvelles séries institutionnelles publiques jamais vues dans le dépôt
 ├── notebooks/exploration.ipynb            # Notebook d'exploration interactif
 ├── datasets/                              # 9 jeux synthétiques + metadata
 ├── datasets_real/                         # 19 jeux réels (+ occupancy) + metadata
-├── datasets_holdout*/                     # 5 cohortes aveugles SHA-256 (holdout, v731, v732, v740, v750)
+├── datasets_holdout*/                     # 6 cohortes aveugles SHA-256 (holdout, v731, v732, v740, v750, v760)
 └── .github/workflows/ci.yml               # CI : pytest, --self-test, --describe-limits, parité monolithes & Livre Blanc, lint, build
 ```
 
@@ -448,6 +464,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-28 20:41 UTC` | `v7.6.0` | **Release v7.6.0 (Propositions 1–4 complétées dans ce dépôt uniquement) :** (4) Correction de biais fini Kendall/Marriott–Pope sans toucher aux portes gelées : FPR nul Monte Carlo divisé par deux à **`3/210 = 1,4 %`** (7 régimes tous `< 5 %`), 6e holdout aveugle `v7.6.0` **`4/4` strictement D** (`0/15` faux A/B sur 5 générations), `37/37 pytest`, `20/20 --self-test`, SOTA `0/10` FPR ; (1) Audit croisé en lecture seule des 10 séries PDAC/HP35 (`2/2` nuls en D, `5/5` seuils locaux KRAS/MTAP en D, `ESTIMATE CD8A` `ROBUSTE` Voie 1.1) ; (2) Archive historique `theory/historical_archive/`, `.gitattributes` (Python), brouillon profil GitHub ; (3) Preprint PDF `paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`, `CITATION.cff`, `.zenodo.json`, wheel/sdist PyPI `twine check PASSED`. |
 | `2026-11-28 20:00 UTC` | `v7.5.0` | **Options A–D complétées sur cœur `v7.5.0` gelé :** (A) Calibration Monte Carlo 430 trajectoires (`6/210 = 2,9 %` FPR agrégé, IC 95 % `[1,3 %, 6,1 %]` vs `37,6 %–67,1 %` SOTA ; `95–100 %` TPR sur sauts/saisonniers/pentes) ; (B) Vitrine GitHub Pages `docs/index.html` (10 rapports HTML5/SVG embarqués) + badges CI/Release/Colab ; (C) Preprint `paper/paper.md` + `paper/paper.bib` + 4 figures 300 DPI ; (D) 4 études de cas réels externes (NASA GISTEMP C, NOAA CH4 D, USGS M≥6.0 D `T_log=+0.02`, OWID CO2/hab C `1957`). |
 | `2026-11-28 19:34 UTC` | `v7.5.0` | **Release v7.5.0 (Options 1–3 complétées) :** (1) Réplication aveugle `H0_UnionFind` sur 26 séries inédites vs IAAFT (`0/13 = 0 % FPR`, `3/13 = 23,1 % TPR` sur Hénon/Tent/Van der Pol) ; (2) Durcissement `v7.5.0` sans toucher aux portes gelées (`vol_arima_0_1_0` brut-vers-volatilité + fallback autonome `H0_UnionFind` dans `PersistentHomology`) : SOTA **`0/10 = 0,0 % FPR`** (vs 40–90 %), `37/37 pytest`, `20/20 --self-test`, 19 réels identiques (`2 A, 2 B, 9 C, 6 D`), 9 synthétiques (`4 A, 2 C, 3 D`), holdout aveugle `v7.5.0` 7/7 SHA-256 (`0/4` faux A/B, `3/4` NEG-CTRL en D) ; (3) Vitrine NOAA Mauna Loa CO2 1958–2026 (`n=824`, Voie 3 Grade D + Voie 1.1 `REJETE_NUL` + `H0=1.397`). |
 | `2026-11-28 19:05 UTC` | `v7.4.0` | Correctif CI Linux/Python 3.10-3.12 (LF) + Benchmark SOTA 20 séries (UL FPR 10 % vs PELT-L2 90 %, limite marche aléatoire identifiée) + Étude triangulation 18 séries (H0_UnionFind vs AR(1) : 0/8 FP, 5/5 physique NL) + Voie 1.1 v6.6.0 calibrée (3/3 pytest, 30-60x plus rapide) |

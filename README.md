@@ -1,10 +1,10 @@
-# UNIVERSAL_LOG (v7.5.0)
+# UNIVERSAL_LOG (v7.6.0)
 
 [![CI/CD Pipeline](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml/badge.svg)](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/tag/v7.5.0)
+[![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/tag/v7.6.0)
 [![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb)
 [![Live Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-0b6e4f.svg)](https://findprint.github.io/2026-11-28/)
 
 **Domain-agnostic structural threshold detection and falsification for time series and multidimensional systems.**
@@ -36,7 +36,7 @@
 - `numpy`, `pandas`, `scipy` (core)
 - `matplotlib`, `seaborn` (visualization)
 - `pytest`, `pytest-cov` (testing)
-- `ripser` (optional, for Vietoris-Rips `PersistentHomology`; autonomous `H0_UnionFind` fallback built-in since v7.5.0)
+- `ripser` (optional, for Vietoris-Rips `PersistentHomology`; autonomous `H0_UnionFind` fallback built-in since v7.6.0)
 
 ### Editable / Local Install
 
@@ -58,7 +58,7 @@ pip install -e ".[dev,full]"
 ```text
 11-27-2026/
 ├── LIVRE_BLANC.md                   # Master living whitepaper ("monolithe pour tous", auto-synced)
-├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.5.0)
+├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.6.0)
 │   ├── __init__.py                  # Public API exports (13 symbols)
 │   ├── __main__.py                  # Entry point for `python -m universal_log`
 │   ├── cli.py                       # CLI argument parser & --describe-limits
@@ -79,15 +79,15 @@ pip install -e ".[dev,full]"
 │   ├── voie_1_holographique_v6.5.0/ # Voie 1: holographic 2-layer T_log, 3-anchor triangulation, CSD, L1-L7a/b
 │   ├── voie_1_holographique_v6.6.0/ # Voie 1.1: calibrated double-null holographic track (30-60x faster, H0_UnionFind)
 │   ├── voie_2_socle_p1_p8_v7.1.5/   # Voie 2: minimalist P1-P8 single-channel baseline + 3-cohort MC
-│   └── voie_3_instrument_calibre_v7.5.0/ # Pointer to universal_log/ & monoliths/
-├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.5.0)
+│   └── voie_3_instrument_calibre_v7.6.0/ # Pointer to universal_log/ & monoliths/
+├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.6.0)
 ├── theory/                          # Theoretical T_log corpus (original concept + calibrated v7.4/v7.5)
 ├── docs/                            # Technical, testing, real-data, and canonical T_log spec
 ├── tools/                           # Monolith builders, SHA-256 manifest, whitepaper sync, track comparator
-├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.5.0)
+├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.6.0)
 ├── datasets/                        # 9 synthetic benchmark CSVs + metadata
 ├── datasets_real/                   # 19 real non-synthetic empirical CSVs (+ occupancy) + metadata
-├── datasets_holdout*/               # 5 chronological SHA-256 blind holdout cohorts (R, v731, v732, v740, v750)
+├── datasets_holdout*/               # 6 chronological SHA-256 blind holdout cohorts (R, v731, v732, v740, v750, v760)
 ├── tests/                           # Unit tests (37), SOTA benchmark, H0 IAAFT replication, holdout/showcase, ablation, viz
 ├── notebooks/exploration.ipynb      # Interactive Jupyter exploration notebook
 ├── .github/workflows/ci.yml         # Automated CI/CD pipeline
@@ -230,7 +230,7 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 ## Documentation
 
 - [**Interactive GitHub Pages Showcase**](https://findprint.github.io/2026-11-28/) (`docs/index.html`) — 300 DPI figures + 10 embedded interactive HTML5/SVG reports
-- [**Preprint Manuscript (`paper/paper.md`)**](paper/paper.md) & [`paper/paper.bib`](paper/paper.bib) — JOSS/arXiv technical paper + 300 DPI figures
+- [**Preprint PDF (`paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`)**](paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf) · [`paper/paper.md`](paper/paper.md) & [`paper/paper.bib`](paper/paper.bib) — JOSS/arXiv paper + 300 DPI figures + [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json)
 - [**Livre Blanc Complet (`LIVRE_BLANC.md`)**](LIVRE_BLANC.md) — Monolithe documentaire vivant (les 3 Voies, théorie `T_log`, résultats mesurés, journal)
 - [Guide des 3 Voies (`tracks/README.md`)](tracks/README.md)
 - [Spécification canonique `T_log` (`docs/tlog_spec.md`)](docs/tlog_spec.md)

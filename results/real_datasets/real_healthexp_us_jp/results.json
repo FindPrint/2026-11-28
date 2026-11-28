@@ -1,6 +1,6 @@
 {
-  "version": "v7.5.0-universal",
-  "version_master": "v7.5.0-universal-modular-calibrated",
+  "version": "v7.6.0-universal",
+  "version_master": "v7.6.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "year",
     "target": "usa_life_exp",
@@ -477,14 +477,15 @@
     },
     "ar1_surrogate_null": {
       "phi_within": 0.7439811791016138,
+      "phi_within_kendall": 0.890887703524561,
       "phi_diff1": 0.09843104176596865,
-      "phi_simulated": 0.7439811791016138,
+      "phi_simulated": 0.98,
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 4.187051175332513,
-      "p_ar1_scan_corrected": 0.11442786069651742,
-      "ar1_null_p95": 4.69379097808713,
-      "ar1_null_p95_abs_d": 4.69379097808713,
+      "p_ar1_scan_corrected": 0.373134328358209,
+      "ar1_null_p95": 5.677493789242654,
+      "ar1_null_p95_abs_d": 5.677493789242654,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -561,7 +562,7 @@
     "verdict": "no evidence — do not announce a threshold",
     "reasons": [
       "multi-window stability=0.55 < 0.6",
-      "AR1 surrogate null failed (level_shift, phi=0.74, p_ar1=0.114 > 0.05) — break may be autocorrelation/random-walk artifact",
+      "AR1 surrogate null failed (level_shift, phi=0.98, p_ar1=0.373 > 0.05) — break may be autocorrelation/random-walk artifact",
       "strong monotonic trend Spearman rho=0.98 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift",
       "compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D"
     ],
@@ -604,13 +605,13 @@
   "manifest": {
     "data_hash_sha256": "e006f5ae692df377b2e45b6535ad66aa581266c1f37faf496c65e9e5cd72fba9",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets_real\\real_healthexp_us_jp.csv",
-    "code_version": "v7.5.0-universal",
+    "code_version": "v7.6.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 2.798511505126953,
+    "elapsed_seconds": 2.656031847000122,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

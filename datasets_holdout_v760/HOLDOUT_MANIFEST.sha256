@@ -1,0 +1,93 @@
+{
+  "version": "7.6.0",
+  "created_utc": "2026-11-28T20:24:28.952511+00:00",
+  "frozen_code_sha256": {
+    "universal_log/config.py": "38bff4e2c66a498463cb18e578a5a417463810194e94736ac46fdcfe1e8482ac",
+    "universal_log/detection.py": "f8eb0d34a0b4b5a8fb44492beffcd69600414c872a5d9b94fa8a281e2d4ecbf3",
+    "universal_log/falsification.py": "0ad27acbaba925f21ae19f2cf9b6d60cd879492c0924dba5026eb960fe449c8a",
+    "universal_log/pipeline.py": "aa8fe909373cdc24e60017b6a7b192b67a2249f5af16f0b372e3c804e585b640",
+    "universal_log/data.py": "37160b873becd385c53e20d9e9a3df86be5005359bd652021a88d390d101e8a9",
+    "universal_log/levels.py": "bcc34214ac94e8208ce69f0ae17bb4026c357c40ccafb2de2d062a2aa7a011ee",
+    "universal_log/stats.py": "985189924659c7b231d1bef967583974f0d718b6c28f22ca138a55d9174377e2"
+  },
+  "protocol": "Columns, URLs, and negative-control flags fixed before download. analyze() NOT called during prepare. Any code/data hash mismatch aborts evaluation.",
+  "datasets": [
+    {
+      "file": "holdout_v760_norwegian_sea_pressure.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=66&longitude=2&start_date=2024-03-01&end_date=2024-03-14&hourly=pressure_msl&timezone=UTC",
+      "control": "hour_index",
+      "target": "pressure_msl",
+      "expected_negative_control": true,
+      "description": "Negative control: two weeks hourly sea-level pressure Norwegian Sea 66N 2E (Mar 2024)",
+      "n_rows": 336,
+      "sha256": "f9a52c844e85f157733c9e96d3a95dc8bb3a92ccca3aea276c6f63e0d5dac035"
+    },
+    {
+      "file": "holdout_v760_tasman_sea_temp.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-38&longitude=160&start_date=2024-07-01&end_date=2024-07-14&hourly=temperature_2m&timezone=UTC",
+      "control": "hour_index",
+      "target": "temperature_2m",
+      "expected_negative_control": true,
+      "description": "Negative control: two weeks hourly 2m temperature Tasman Sea 38S 160E (Jul 2024)",
+      "n_rows": 336,
+      "sha256": "6ae7b95f20cddc175bd041aa4c130df2278c0c2310179d7719e082e2c5e2abc4"
+    },
+    {
+      "file": "holdout_v760_brain_net4_rh.csv",
+      "kind": "seaborn_brain_4_1_rh",
+      "url": "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/brain_networks.csv",
+      "control": "tr_index",
+      "target": "bold_net4_node1_rh",
+      "expected_negative_control": true,
+      "description": "Negative control: resting-state human cortical fMRI BOLD network 4 node 1 right hemisphere",
+      "n_rows": 920,
+      "sha256": "656bb62a470411d6f7a28962c4cbac5376a5f8cf823d132ff0646ea3e13070fd"
+    },
+    {
+      "file": "holdout_v760_pure_rw_n200_s2026.csv",
+      "kind": "synthetic_rw_n200_s2026",
+      "url": "deterministic://numpy.default_rng(2026).normal(0,1,200).cumsum()",
+      "control": "step",
+      "target": "walk_value",
+      "expected_negative_control": true,
+      "description": "Negative control: unseen finite-sample pure Gaussian random walk (n=200, seed=2026)",
+      "n_rows": 200,
+      "sha256": "aeab2a367544d8f97cd7be4f10ee50b9d3e097730c3e351c8cd49793c70dda84"
+    },
+    {
+      "file": "holdout_v760_capetown_solar_2023.csv",
+      "kind": "openmeteo_daily",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-33.92&longitude=18.42&start_date=2023-01-01&end_date=2023-12-31&daily=shortwave_radiation_sum&timezone=UTC",
+      "control": "day_index",
+      "target": "shortwave_radiation_sum",
+      "expected_negative_control": false,
+      "description": "Unlabeled test: ERA5 daily shortwave solar radiation in Cape Town (2023)",
+      "n_rows": 365,
+      "sha256": "47df93e6f046a1115999211e844406eab7df381615d1d9944a2840b374714238"
+    },
+    {
+      "file": "holdout_v760_reykjavik_temp_2023.csv",
+      "kind": "openmeteo_daily",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=64.15&longitude=-21.94&start_date=2023-01-01&end_date=2023-12-31&daily=temperature_2m_mean&timezone=UTC",
+      "control": "day_index",
+      "target": "temperature_2m_mean",
+      "expected_negative_control": false,
+      "description": "Unlabeled test: ERA5 daily mean 2m temperature in Reykjavik (2023)",
+      "n_rows": 365,
+      "sha256": "8b4e7e1fd9f45c79358b77c2ca52345ec5912b9a28143fce81f629d73f688424"
+    },
+    {
+      "file": "holdout_v760_usgs_eq_m45_2025.csv",
+      "kind": "usgs_eq_daily_2025",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2025-01-01&endtime=2025-12-31&minmagnitude=4.5",
+      "control": "day_index",
+      "target": "n_events",
+      "expected_negative_control": false,
+      "description": "Unlabeled test: USGS global daily earthquake counts M>=4.5 (2025)",
+      "n_rows": 365,
+      "sha256": "c8814443814bf5b7822cc913dbdb24594e289523383517ee4b4c733a8ba3f92c"
+    }
+  ]
+}

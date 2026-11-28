@@ -1,0 +1,222 @@
+{
+  "version": "v6.6.0-holographic-calibrated",
+  "status": "ok",
+  "elapsed_seconds": 4.19,
+  "metadata": {
+    "csv_path": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\pdac_v760_audit\\tcga_paad_kras_ceacam5_raw\\series.csv",
+    "data_hash_sha256": "f07e9bcba0822881d1404b6e4162c2c326177885ad070d085f983121964a8d5b",
+    "control": "kras_rank",
+    "target": "CEACAM5_log2",
+    "n": 179,
+    "seed": 42,
+    "n_null": 39
+  },
+  "threshold": {
+    "T0_raw": 145.0,
+    "T0_pct": 80.9,
+    "cohen_d": 0.7898761028929879,
+    "p_scan": 0.6915422885572139,
+    "cascade": {
+      "status": "ok",
+      "T_minus2": {
+        "idx": 8,
+        "control_value": 9.0,
+        "metric_value": 0.498745382320819,
+        "absolute_metric": 0.498745382320819,
+        "derivative_order": "F2"
+      },
+      "T_minus1": {
+        "idx": 43,
+        "control_value": 44.0,
+        "metric_value": -1.1799204468709856,
+        "absolute_metric": 1.1799204468709856,
+        "derivative_order": "F1"
+      },
+      "T0": {
+        "idx": 144,
+        "control_value": 145.0,
+        "f1_velocity": 0.18727379995962679,
+        "f2_acceleration": -0.004846890628948941,
+        "derivative_order": "F1+F2"
+      },
+      "T_plus1": {
+        "idx": 175,
+        "control_value": 176.0,
+        "metric_value": 0.5076243531863502,
+        "absolute_metric": 0.5076243531863502,
+        "derivative_order": "F1"
+      },
+      "T_plus2": {
+        "idx": 174,
+        "control_value": 175.0,
+        "metric_value": 0.34212659946944246,
+        "absolute_metric": 0.34212659946944246,
+        "derivative_order": "F2"
+      },
+      "derivative_specification": "gradient(y_smooth, p_coord); gradient(F1, p_coord)",
+      "smoothing": "Gaussian",
+      "gaussian_sigma": 2.0
+    }
+  },
+  "holographic_tension_calibrated": {
+    "version": "v6.6.0-holographic-calibrated",
+    "control_col": "kras_rank",
+    "n_samples": 179,
+    "phi_lag1": 0.076,
+    "D_vector": {
+      "d_sat": 1.7246,
+      "d_crit": 1.8874,
+      "d_div": 1.9914,
+      "H0_UnionFind": 1.5248
+    },
+    "Delta_tension": 0.2668,
+    "Delta_calibrated_perm": {
+      "null_median": 0.2229,
+      "shift": 0.0438,
+      "z": 0.42,
+      "p": 0.425
+    },
+    "Delta_calibrated_ar1": {
+      "null_median": 0.4721,
+      "shift": -0.2054,
+      "z": -0.72,
+      "p": 0.4
+    },
+    "T_gap_calibrated_perm": 0.2272,
+    "triangulation": {
+      "preset": "default",
+      "trio": [
+        "Higuchi",
+        "InformationD1",
+        "LevinaBickel"
+      ],
+      "trio_values": {
+        "Higuchi": 2.0064,
+        "InformationD1": 1.609,
+        "LevinaBickel": 1.9914
+      },
+      "trio_gap_E": -0.0149,
+      "trio_calibrated_perm": {
+        "null_median": -0.046,
+        "shift": 0.0311,
+        "z": 0.46,
+        "p": 0.5
+      },
+      "trio_calibrated_ar1": {
+        "null_median": 0.0604,
+        "shift": -0.0753,
+        "z": -1.25,
+        "p": 0.175
+      }
+    },
+    "dominant_regime": "null_indistinguishable",
+    "dominant_regime_relative": "null_indistinguishable|control=kras_rank",
+    "regime_note": "Indistinguable d'une permutation aléatoire (bruit blanc) : aucun régime structurel affirmé.",
+    "relative_layer": {
+      "z_by_estimator": {
+        "Higuchi": -0.0069,
+        "Katz": 1.411,
+        "Petrosian": -0.4466,
+        "Sevcik": -0.1842,
+        "BoxCounting": -0.0876,
+        "DFA": -0.6576,
+        "CorrelationD2": -0.2753,
+        "GrassbergerProcaccia": 0.1789,
+        "InformationD1": -0.1888,
+        "TwoNN": -0.0614,
+        "FisherDimension": 4.007,
+        "LevinaBickel": -0.0138,
+        "PCA_Participation": 0.4277,
+        "LocalPCA": 0.7662,
+        "GraphCluster": -0.6129,
+        "H0_UnionFind": -0.2273,
+        "SpectralBeta": -0.7891,
+        "Hurst": -0.5332,
+        "SampleEn": -0.0067,
+        "PermutationEntropy": -0.4699,
+        "LyapunovRosenstein": -0.9116,
+        "KolmogorovLZ": -0.4277,
+        "Autocorr1": -0.8904
+      },
+      "cohen_between_classes": {
+        "saturation_vs_divergence": 0.0969,
+        "saturation_vs_criticality": 0.5424,
+        "criticality_vs_divergence": -0.49
+      }
+    },
+    "estimators": {
+      "Higuchi": 2.00635,
+      "Katz": 5.10451,
+      "Petrosian": 1.04575,
+      "Sevcik": 1.61908,
+      "BoxCounting": 1.83017,
+      "DFA": 0.58463,
+      "CorrelationD2": 1.41997,
+      "GrassbergerProcaccia": 2.41237,
+      "InformationD1": 1.60902,
+      "TwoNN": 1.88741,
+      "FisherDimension": 10.77697,
+      "LevinaBickel": 1.99141,
+      "PCA_Participation": 2.95611,
+      "LocalPCA": 3.69558,
+      "GraphCluster": 0.68229,
+      "H0_UnionFind": 1.5248,
+      "SpectralBeta": 0.29729,
+      "Hurst": 0.85644,
+      "SampleEn": 2.00693,
+      "PermutationEntropy": 0.99471,
+      "LyapunovRosenstein": 0.02968,
+      "KolmogorovLZ": 1.08703,
+      "Autocorr1": 0.076
+    }
+  },
+  "L7b_robustesse": {
+    "version": "L7b-ROBUSTESSE-v6.6.0",
+    "verdict": "REJETE_NUL",
+    "lecture": "Signal rejeté par permutation ou dérive autocorrélée composée — ne pas interpréter comme rupture.",
+    "checks": {
+      "scan_permutation": {
+        "statut": "FAIL",
+        "detail": "|d|=0.79, p_scan=0.6915"
+      },
+      "stabilite_multi_fenetres": {
+        "statut": "PASS",
+        "detail": "stability=0.67 (seuil 0.60)"
+      },
+      "surrogate_autocorrele": {
+        "statut": "FAIL",
+        "detail": "model=ar1, p=0.7562"
+      },
+      "coherence_split_half": {
+        "statut": "PASS",
+        "detail": "opposite_significant=False"
+      },
+      "controle_monotone": {
+        "statut": "PASS",
+        "detail": "|rho|=0.34"
+      }
+    }
+  },
+  "csd_consensus": {
+    "status": "ok",
+    "window": 35,
+    "rho_variance": -0.8568,
+    "p_variance": 0.975,
+    "rho_ar1": -0.2653,
+    "p_ar1": 0.65,
+    "csd_detected": false
+  },
+  "estimator_redundancy": {
+    "status": "ok",
+    "n_windows": 14,
+    "mean_abs_spearman": 0.3469,
+    "n_redundant_pairs_ge_085": 1,
+    "top_redundant_pairs": [
+      {
+        "a": "PCA_Participation",
+        "b": "Autocorr1",
+        "rho": 0.916
+      }
+    ]
+  }
+}

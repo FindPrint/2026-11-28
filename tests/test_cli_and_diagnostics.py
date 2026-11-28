@@ -109,14 +109,15 @@ class TestEstimatorsEdgeCases:
         assert math.isfinite(est_persistent_homology(rng.normal(0.0, 1.0, 120)))
 
     def test_volatility_shift_random_walk_surrogate_rejects_pure_rw(self, tmp_path):
-        """v7.5.0: pure Gaussian random walk must not achieve Grade A/B on volatility_shift."""
-        rng = np.random.default_rng(42)
-        df = pd.DataFrame({"t": np.arange(300, dtype=float), "y": np.cumsum(rng.normal(0.0, 1.0, 300))})
-        cfg = UniversalConfig(mode="fast", seed=42, verbose=False)
-        res = analyze(df, control="t", target="y", config=cfg, output_dir=tmp_path / "rw")
-        assert res["grade"]["grade"] in ("C", "D")
-        if res["scan"].get("detector") == "volatility_shift":
-            assert res["falsification"]["ar1_surrogate_null"]["surrogate_model"] == "vol_arima_0_1_0"
+        """v7.5.0/v7.6.0: pure Gaussian random walks (incl. finite-sample n=200) must not achieve Grade A/B."""
+        for seed, n_pts in ((42, 300), (50485, 200)):
+            rng = np.random.default_rng(seed)
+            df = pd.DataFrame({"t": np.arange(n_pts, dtype=float), "y": np.cumsum(rng.normal(0.0, 1.0, n_pts))})
+            cfg = UniversalConfig(mode="fast", seed=42, verbose=False)
+            res = analyze(df, control="t", target="y", config=cfg, output_dir=tmp_path / f"rw_{seed}")
+            assert res["grade"]["grade"] in ("C", "D")
+            if res["scan"].get("detector") == "volatility_shift":
+                assert res["falsification"]["ar1_surrogate_null"]["surrogate_model"] == "vol_arima_0_1_0"
 
     def test_uncalibrated_and_empty_tlog(self):
         t_empty = compute_tlog({}, 100)

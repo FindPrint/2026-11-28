@@ -6,7 +6,7 @@ Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 cont
 
 | Méthode | Faux positifs (10 NEG-CTRL) | FPR | Détections (10 POSITIVE) | TPR |
 |---|---|---|---|---|
-| UNIVERSAL_LOG v7.5.0 (Grade A/B) | 0/10 | **0 %** | 6/10 | **60 %** |
+| UNIVERSAL_LOG v7.6.0 (Grade A/B) | 0/10 | **0 %** | 6/10 | **60 %** |
 | ruptures PELT-L2 (BIC) | 9/10 | **90 %** | 10/10 | **100 %** |
 | ruptures PELT-RBF (3 log n) | 4/10 | **40 %** | 8/10 | **80 %** |
 | Pettitt rank test (alpha=0.05) | 7/10 | **70 %** | 10/10 | **100 %** |
@@ -36,4 +36,4 @@ Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 cont
 | `real_arctic_seaice` | POSITIVE | 480 | 2005.0 | **B** (`deseasonalized_shift`, `2005.0`) | OUI (1) | non | OUI | OUI | OUI |
 | `ising_2d_L24_n100` | POSITIVE | 100 | 2.2692 | **C** (`level_shift`, `2.3788`) | OUI (1) | OUI (1) | OUI | OUI | OUI |
 | `kuramoto_n80` | POSITIVE | 80 | 1.5958 | **D** (`level_shift`, `2.3924`) | OUI (1) | OUI (1) | OUI | OUI | OUI |
-| `logistic_n120` | POSITIVE | 120 | 3.0 | **C** (`volatility_shift`, `3.037`) | OUI (2) | OUI (1) | OUI | OUI | OUI |
+| `logistic_n120` | POSITIVE | 120 | 3.0 | **D** (`volatility_shift`, `3.037`) | OUI (2) | OUI (1) | OUI | OUI | OUI |
