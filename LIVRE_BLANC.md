@@ -37,7 +37,7 @@
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
 | **Voie 3 — Monolithe `.py`** | 6 250 lignes (249.4 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.py` · `2761ea6655bc` |
 | **Voie 3 — Monolithe `.ipynb`** | notebook JSON (310.7 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb` · `a1b51873a9d2` |
-| **Suite de tests & benchmarks** | 20 scripts (5 fichiers `pytest`) | `tests/` |
+| **Suite de tests & benchmarks** | 21 scripts (5 fichiers `pytest`) | `tests/` |
 | **Outils de build & audit** | 8 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
@@ -473,6 +473,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-28 22:22 UTC` | `v7.6.0` | Preprint v7.6.0 (DOI 10.5281/zenodo.24637051 + PyPI universal-log-ts), profil GitHub FindPrint/FindPrint publie, et banc d'essai PyPI en direct sur 7 series externes (Finance FRED FEDFUNDS/VIX, Industrie INDPRO/UNRATE, Climat NOAA AMO/ONI, Bio/Sante OWID Life Expectancy : 0/7 faux Grade A/B, 2 Grade C, 5 Grade D). |
 | `2026-11-28 21:53 UTC` | `v7.6.0` | Publication publique PyPI & DOI Zenodo (v7.6.0.post1) : universal-log-ts==7.6.0 publie sur PyPI via OIDC Trusted Publishing (pip install universal-log-ts verifie en venv isole, 20/20 --self-test), archive Zenodo publiee avec Version DOI 10.5281/zenodo.24637052 et Concept DOI 10.5281/zenodo.24637051, badges ajoutes a README.md, CITATION.cff et docs/index.html. |
 | `2026-11-28 21:11 UTC` | `v7.6.0` | **Réplication immunitaire PDAC 4 cohortes en lecture seule (33 séries, TCGA/GSE71729/GSE62452/ICGC) :** co-expression monotone CD8A répliquée sur 4/4 cohortes (`ρ=+0.42..+0.80`), mais `0/24` seuil discret A/B en Voie 3 (`1 C` TCGA `ESTIMATE→CD8B`, `23 D`, `predict_universal()=refused`) — confirme un gradient immun continu et non une bascule `T0` ; ajout du workflow OIDC `.github/workflows/publish-pypi.yml`. |
 | `2026-11-28 20:41 UTC` | `v7.6.0` | **Release v7.6.0 (Propositions 1–4 complétées dans ce dépôt uniquement) :** (4) Correction de biais fini Kendall/Marriott–Pope sans toucher aux portes gelées : FPR nul Monte Carlo divisé par deux à **`3/210 = 1,4 %`** (7 régimes tous `< 5 %`), 6e holdout aveugle `v7.6.0` **`4/4` strictement D** (`0/15` faux A/B sur 5 générations), `37/37 pytest`, `20/20 --self-test`, SOTA `0/10` FPR ; (1) Audit croisé en lecture seule des 10 séries PDAC/HP35 (`2/2` nuls en D, `5/5` seuils locaux KRAS/MTAP en D, `ESTIMATE CD8A` `ROBUSTE` Voie 1.1) ; (2) Archive historique `theory/historical_archive/`, `.gitattributes` (Python), brouillon profil GitHub ; (3) Preprint PDF `paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`, `CITATION.cff`, `.zenodo.json`, wheel/sdist PyPI `twine check PASSED`. |

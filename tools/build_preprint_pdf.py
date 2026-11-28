@@ -98,13 +98,18 @@ def render_inline(text: str, bib: Dict[str, Dict[str, str]], cited: List[str]) -
     def _math(m: re.Match) -> str:
         inner = m.group(1)
         reps = [
-            (r"\mathcal{N}", "N"), (r"\phi_{\text{within}}", "φ<sub>within</sub>"),
+            (r"\mathcal{N}", "N"),
+            (r"\hat{\phi}_{\text{corr}}", "φ̂<sub>corr</sub>"),
+            (r"\hat{\phi}_{\text{within}}", "φ̂<sub>within</sub>"),
+            (r"\hat{\phi}_{\text{global}}", "φ̂<sub>global</sub>"),
+            (r"\phi_{\text{within}}", "φ<sub>within</sub>"),
             (r"\phi_{\Delta y}", "φ<sub>Δy</sub>"), (r"\phi", "φ"),
             (r"\rho_{\text{active}}", "ρ<sub>active</sub>"), (r"\rho", "ρ"),
             (r"\sigma_y", "σ<sub>y</sub>"), (r"\sigma", "σ"),
             (r"\Delta", "Δ"), (r"\tilde{v}_i", "ṽ<sub>i</sub>"),
             (r"\ge", "≥"), (r"\le", "≤"), (r"\pm", "±"), (r"\in", "∈"),
-            (r"\approx", "≈"), (r"\text{F1}", "F1"),
+            (r"\approx", "≈"), (r"\text{F1}", "F1"), (r"\text{ or }", " or "),
+            (r"\min", "min"), (r"\max", "max"), (r"\,", " "),
             (r"T_{\log}", "T<sub>log</sub>"), (r"T_0", "T<sub>0</sub>"),
             (r"p_{\text{screen}}", "p<sub>screen</sub>"), (r"p_{\text{adj}}", "p<sub>adj</sub>"),
             (r"y_{i-1}", "y<sub>i-1</sub>"), (r"y_i", "y<sub>i</sub>"),
@@ -262,7 +267,7 @@ def main() -> None:
   <div class="title-block">
     <div class="kicker">Technical Software Preprint · UNIVERSAL_LOG v{html.escape(ver)} · MIT Open-Source Release</div>
     <h1>{html.escape(meta['title'])}</h1>
-    <div class="meta"><strong>Zackary Drasse-Ménard (FindPrint / ZivotPrint)</strong> · {html.escape(meta['date'])} · Repository: https://github.com/FindPrint/2026-11-28 · Showcase: https://findprint.github.io/2026-11-28/</div>
+    <div class="meta"><strong>Zackary Drasse-Ménard (FindPrint / ZivotPrint)</strong> · {html.escape(meta['date'])} · <strong>DOI:</strong> https://doi.org/10.5281/zenodo.24637051 (v7.6.0.post1: 10.5281/zenodo.24637052)<br><strong>PyPI:</strong> <code>pip install universal-log-ts</code> · <strong>Repo:</strong> https://github.com/FindPrint/2026-11-28 · <strong>Showcase:</strong> https://findprint.github.io/2026-11-28/</div>
   </div>
   {body_html}
   <h2>References</h2>
