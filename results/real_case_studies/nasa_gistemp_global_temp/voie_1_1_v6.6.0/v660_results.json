@@ -1,0 +1,247 @@
+{
+  "version": "v6.6.0-holographic-calibrated",
+  "status": "ok",
+  "elapsed_seconds": 3.67,
+  "metadata": {
+    "csv_path": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\real_case_studies\\nasa_gistemp_global_temp.csv",
+    "data_hash_sha256": "e0a53c403b6b9a2758b000ddee0193f83f8cdb55c0bd70bb4e0398eef4f59b23",
+    "control": "Year",
+    "target": "temp_anomaly_c",
+    "n": 146,
+    "seed": 42,
+    "n_null": 39
+  },
+  "threshold": {
+    "T0_raw": 2001.0,
+    "T0_pct": 83.45,
+    "cohen_d": 3.0067360754783583,
+    "p_scan": 0.0004997501249375312,
+    "cascade": {
+      "status": "ok",
+      "T_minus2": {
+        "idx": 30,
+        "control_value": 1910.0,
+        "metric_value": 0.01758362986945096,
+        "absolute_metric": 0.01758362986945096,
+        "derivative_order": "F2"
+      },
+      "T_minus1": {
+        "idx": 58,
+        "control_value": 1938.0,
+        "metric_value": 0.04502396998869758,
+        "absolute_metric": 0.04502396998869758,
+        "derivative_order": "F1"
+      },
+      "T0": {
+        "idx": 121,
+        "control_value": 2001.0,
+        "f1_velocity": 0.029729695593005756,
+        "f2_acceleration": 0.002511146536605252,
+        "derivative_order": "F1+F2"
+      },
+      "T_plus1": {
+        "idx": 134,
+        "control_value": 2014.0,
+        "metric_value": 0.05354746241365982,
+        "absolute_metric": 0.05354746241365982,
+        "derivative_order": "F1"
+      },
+      "T_plus2": {
+        "idx": 141,
+        "control_value": 2021.0,
+        "metric_value": 0.014460721466610094,
+        "absolute_metric": 0.014460721466610094,
+        "derivative_order": "F2"
+      },
+      "derivative_specification": "gradient(y_smooth, p_coord); gradient(F1, p_coord)",
+      "smoothing": "Gaussian",
+      "gaussian_sigma": 2.0
+    }
+  },
+  "holographic_tension_calibrated": {
+    "version": "v6.6.0-holographic-calibrated",
+    "control_col": "Year",
+    "n_samples": 146,
+    "phi_lag1": 0.9598,
+    "D_vector": {
+      "d_sat": 1.399,
+      "d_crit": 1.2848,
+      "d_div": 1.4056,
+      "H0_UnionFind": 1.9476
+    },
+    "Delta_tension": 0.0066,
+    "Delta_calibrated_perm": {
+      "null_median": 0.2514,
+      "shift": -0.2448,
+      "z": -1.31,
+      "p": 0.125
+    },
+    "Delta_calibrated_ar1": {
+      "null_median": 0.4337,
+      "shift": -0.4271,
+      "z": -1.94,
+      "p": 0.15
+    },
+    "T_gap_calibrated_perm": -1.22,
+    "triangulation": {
+      "preset": "default",
+      "trio": [
+        "Higuchi",
+        "InformationD1",
+        "LevinaBickel"
+      ],
+      "trio_values": {
+        "Higuchi": 1.7769,
+        "InformationD1": 1.2848,
+        "LevinaBickel": 1.4056
+      },
+      "trio_gap_E": -0.3713,
+      "trio_calibrated_perm": {
+        "null_median": -0.0806,
+        "shift": -0.2907,
+        "z": -1.86,
+        "p": 0.075
+      },
+      "trio_calibrated_ar1": {
+        "null_median": 0.43,
+        "shift": -0.8013,
+        "z": -7.45,
+        "p": 0.025
+      }
+    },
+    "dominant_regime": "null_indistinguishable",
+    "dominant_regime_relative": "null_indistinguishable|control=Year",
+    "regime_note": "Indistinguable d'une permutation aléatoire (bruit blanc) : aucun régime structurel affirmé.",
+    "relative_layer": {
+      "z_by_estimator": {
+        "Higuchi": 0.0198,
+        "Katz": 0.0329,
+        "Petrosian": -0.3173,
+        "Sevcik": -0.1708,
+        "BoxCounting": -0.137,
+        "DFA": -0.262,
+        "CorrelationD2": -0.3242,
+        "GrassbergerProcaccia": 0.194,
+        "InformationD1": -0.2064,
+        "TwoNN": -0.5845,
+        "FisherDimension": 4.468,
+        "LevinaBickel": -0.1509,
+        "PCA_Participation": -0.3058,
+        "LocalPCA": 0.7782,
+        "GraphCluster": -0.4661,
+        "H0_UnionFind": 0.0982,
+        "SpectralBeta": -0.0415,
+        "Hurst": -0.3139,
+        "SampleEn": -0.2583,
+        "PermutationEntropy": -0.3515,
+        "LyapunovRosenstein": -0.7747,
+        "KolmogorovLZ": -0.5705,
+        "Autocorr1": -0.3557
+      },
+      "cohen_between_classes": {
+        "saturation_vs_divergence": 0.3799,
+        "saturation_vs_criticality": 0.5987,
+        "criticality_vs_divergence": -0.4673
+      }
+    },
+    "estimators": {
+      "Higuchi": 1.77695,
+      "Katz": 1.80559,
+      "Petrosian": 1.04336,
+      "Sevcik": 1.36226,
+      "BoxCounting": 1.43581,
+      "DFA": 1.16373,
+      "CorrelationD2": 1.02839,
+      "GrassbergerProcaccia": 2.15597,
+      "InformationD1": 1.28475,
+      "TwoNN": 0.46193,
+      "FisherDimension": 11.45642,
+      "LevinaBickel": 1.40563,
+      "PCA_Participation": 1.06842,
+      "LocalPCA": 3.42739,
+      "GraphCluster": 0.71975,
+      "H0_UnionFind": 1.94762,
+      "SpectralBeta": 1.64356,
+      "Hurst": 1.05089,
+      "SampleEn": 1.17193,
+      "PermutationEntropy": 0.96906,
+      "LyapunovRosenstein": 0.04815,
+      "KolmogorovLZ": 0.49245,
+      "Autocorr1": 0.95981
+    }
+  },
+  "L7b_robustesse": {
+    "version": "L7b-ROBUSTESSE-v6.6.0",
+    "verdict": "MODERE_EXPLORATOIRE",
+    "lecture": "Signal présent avec réserve secondaire (monotonie, autocorrélation ou split-half).",
+    "checks": {
+      "scan_permutation": {
+        "statut": "PASS",
+        "detail": "|d|=3.01, p_scan=0.0005"
+      },
+      "stabilite_multi_fenetres": {
+        "statut": "PASS",
+        "detail": "stability=0.66 (seuil 0.60)"
+      },
+      "surrogate_autocorrele": {
+        "statut": "PASS",
+        "detail": "model=ar1, p=0.0100"
+      },
+      "coherence_split_half": {
+        "statut": "PASS",
+        "detail": "opposite_significant=False"
+      },
+      "controle_monotone": {
+        "statut": "WARN",
+        "detail": "|rho|=0.89"
+      }
+    }
+  },
+  "csd_consensus": {
+    "status": "ok",
+    "window": 29,
+    "rho_variance": 0.6403,
+    "p_variance": 0.15,
+    "rho_ar1": 0.4794,
+    "p_ar1": 0.175,
+    "csd_detected": false
+  },
+  "estimator_redundancy": {
+    "status": "ok",
+    "n_windows": 14,
+    "mean_abs_spearman": 0.348,
+    "n_redundant_pairs_ge_085": 6,
+    "top_redundant_pairs": [
+      {
+        "a": "PCA_Participation",
+        "b": "Autocorr1",
+        "rho": -0.991
+      },
+      {
+        "a": "Sevcik",
+        "b": "PCA_Participation",
+        "rho": 0.952
+      },
+      {
+        "a": "Sevcik",
+        "b": "Autocorr1",
+        "rho": -0.947
+      },
+      {
+        "a": "Petrosian",
+        "b": "PermutationEntropy",
+        "rho": 0.913
+      },
+      {
+        "a": "Katz",
+        "b": "Sevcik",
+        "rho": 0.903
+      },
+      {
+        "a": "Katz",
+        "b": "PCA_Participation",
+        "rho": 0.881
+      }
+    ]
+  }
+}

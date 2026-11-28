@@ -1,5 +1,12 @@
 # UNIVERSAL_LOG (v7.5.0)
 
+[![CI/CD Pipeline](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml/badge.svg)](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/tag/v7.5.0)
+[![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb)
+[![Live Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-0b6e4f.svg)](https://findprint.github.io/2026-11-28/)
+
 **Domain-agnostic structural threshold detection and falsification for time series and multidimensional systems.**
 
 ---
@@ -222,6 +229,8 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 
 ## Documentation
 
+- [**Interactive GitHub Pages Showcase**](https://findprint.github.io/2026-11-28/) (`docs/index.html`) — 300 DPI figures + 10 embedded interactive HTML5/SVG reports
+- [**Preprint Manuscript (`paper/paper.md`)**](paper/paper.md) & [`paper/paper.bib`](paper/paper.bib) — JOSS/arXiv technical paper + 300 DPI figures
 - [**Livre Blanc Complet (`LIVRE_BLANC.md`)**](LIVRE_BLANC.md) — Monolithe documentaire vivant (les 3 Voies, théorie `T_log`, résultats mesurés, journal)
 - [Guide des 3 Voies (`tracks/README.md`)](tracks/README.md)
 - [Spécification canonique `T_log` (`docs/tlog_spec.md`)](docs/tlog_spec.md)

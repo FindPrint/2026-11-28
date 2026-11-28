@@ -37,8 +37,8 @@
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
 | **Voie 3 — Monolithe `.py`** | 6 225 lignes (248.0 Ko) | `monoliths/UNIVERSAL_LOG_v7.5.0_universal.py` · `ddba06155570` |
 | **Voie 3 — Monolithe `.ipynb`** | notebook JSON (309.1 Ko) | `monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb` · `c38ec9b9fb8a` |
-| **Suite de tests & benchmarks** | 15 scripts (5 fichiers `pytest`) | `tests/` |
-| **Outils de build & audit** | 5 scripts | `build_monolith.py, build_notebook.py, compare_tracks.py, make_manifest.py, sync_whitepaper.py` |
+| **Suite de tests & benchmarks** | 17 scripts (5 fichiers `pytest`) | `tests/` |
+| **Outils de build & audit** | 7 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
 | **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7) |
@@ -318,6 +318,41 @@ Pour illustrer la complémentarité des Voies sur un jeu externe iconique jamais
 | **Voie 3 (`v7.5.0`)** | **Grade D** *(rejet propre de rupture discrète)* | `level_shift` (`T0 = 2016.125`, `d = +3.40`, `p_adj = 0.0020`), mais **`ARIMA(1,1,0) p = 0.995`**, `stability = 0.00`, Spearman $\rho = +1.00$ $\to$ échec composé **D** ; `T_log = -4.72` (`z = -31.84`) ; `PersistentHomology (H0_UnionFind) = 1.397` | **Comportement exemplaire :** la courbe de Keeling est une accélération séculaire continue + cycle saisonnier, **pas** une rupture discrète de régime à une date unique. Un détecteur naïf aurait déclaré une fausse rupture ; la Voie 3 rejette l'artefact en **D** tout en mesurant la très forte organisation globale via `T_log = -4.72`. |
 | **Voie 1.1 (`v6.6.0`, `8.77 s`)** | **`L7b = REJETE_NUL`** | `regime = linear_autocorrelated`, `Delta = 0.0809` (`p_perm = 0.05`, `p_ar1 = 0.10`), **`H0_UnionFind = 1.3974`**, `csd_detected = true` | Confirme l'absence de bascule discrète (`REJETE_NUL`), identifie une dynamique fortement autocorrélée avec persistance accrue (`csd_detected = true`) et donne exactement le même `H0_UnionFind = 1.3974` que la Voie 3. |
 
+### 8.8 Calibration Monte Carlo grande échelle (`tests/run_mc_calibration.py`, 430 trajectoires, Option A)
+
+Sans modifier aucune porte gelée ni aucun paramètre de `universal_log/` (`v7.5.0`), **430 trajectoires stochastiques indépendantes** ont été évaluées (`220.34 s`, 6 cœurs) : **210 simulations nulles** réparties sur 7 régimes (`N = 30` chacune, $n = 200$) confrontées aux 5 détecteurs SOTA sur les mêmes réalisations, et **220 simulations avec signal** (`N = 20` par point). Rapport complet : [`results/mc_calibration/mc_calibration_report.md`](results/mc_calibration/mc_calibration_report.md) · Figure : [`paper/figures/fig2_mc_calibration.png`](paper/figures/fig2_mc_calibration.png).
+
+| Régime nul ($n = 200$, $N = 30$) | `UNIVERSAL_LOG v7.5.0` FPR (A/B) | IC 95 % Wilson | `PELT-RBF` | `Pettitt` | `CUSUM` | `Sup-F` | `PELT-L2` |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Bruit blanc $\mathcal{N}(0,1)$ | **0,0 %** (`30/30 D`) | [0,0 %, 11,3 %] | 0 % | 3 % | 3 % | 7 % | 3 % |
+| AR(1) $\phi = 0.50$ | **3,3 %** (`1 A, 8 C, 21 D`) | [0,6 %, 16,7 %] | 0 % | 40 % | 37 % | 47 % | 67 % |
+| AR(1) $\phi = 0.85$ | **0,0 %** (`9 C, 21 D`) | [0,0 %, 11,3 %] | 7 % | 90 % | 93 % | 97 % | 100 % |
+| AR(1) $\phi = 0.95$ | **6,7 %** (`2 A, 7 C, 21 D`) | [1,8 %, 21,3 %] | 67 % | 100 % | 100 % | 100 % | 100 % |
+| Marche aléatoire `ARIMA(0,1,0)` | **10,0 %** (`3 A, 14 C, 13 D`) | [3,5 %, 25,6 %] | 90 % | 100 % | 100 % | 100 % | 100 % |
+| Diffusion `ARIMA(1,1,0)` ($\phi_{\Delta y}=0.65$) | **0,0 %** (`5 C, 25 D`) | [0,0 %, 11,3 %] | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Sinusoïde pure ($T=24, \sigma=0.05$) | **0,0 %** (`30/30 D`) | [0,0 %, 11,3 %] | 0 % | 0 % | 0 % | 0 % | 0 % |
+| **Agrégé nul (`N = 210`)** | **2,9 % (`6/210`)** | **[1,3 %, 6,1 %]** | **37,6 %** | **61,9 %** | **61,9 %** | **64,3 %** | **67,1 %** |
+
+- **Réduction des faux positifs : 13× à 23×** par rapport aux méthodes SOTA (`2,9 %` contre `37,6 %–67,1 %`).
+- **Courbes de puissance (`N = 220`) :** saut franc ($n=200$) : `0 %` (`SNR=0.5`) $\to$ `5 %` (`1.0`) $\to$ `25 %` A/B / `85 %` A/B/C (`1.5`) $\to$ **`65 %` A/B / `100 %` A/B/C** (`2.0`, erreur médiane `0.0000`) $\to$ **`95 %` A/B** (`3.0`) ; taille ($\text{SNR}=2.0$) : `10 %` ($n=80$) $\to$ `40 %` ($n=120$) $\to$ `65 %` ($n=200$) $\to$ **`95 %`** ($n=400$) ; canaux structurels ($n=240$) : **`95 %` Grade A** (`deseasonalized_shift`), **`100 %` Grade B** (`slope_break`), `35 %` A/B / `60 %` A/B/C (saut de volatilité 3,5× sur AR(1)).
+
+### 8.9 Études de cas externes multi-domaines (`tests/run_real_case_studies.py`, Option D)
+
+Quatre nouvelles séries institutionnelles publiques jamais vues dans le dépôt (en plus de NOAA Mauna Loa CO2 au §8.7) ont été évaluées conjointement par **Voie 3 (`v7.5.0`)** et **Voie 1.1 (`v6.6.0`)** ([`results/real_case_studies/case_studies_report.md`](results/real_case_studies/case_studies_report.md) · [`paper/figures/fig4_real_case_studies.png`](paper/figures/fig4_real_case_studies.png)) :
+
+| Série institutionnelle inédite | Domaine | $n$ | Voie 3 Détecteur & $T_0$ | Substitut ($p$) | **Grade Voie 3** | $T_{\log}$ ($z$) | Voie 1.1 `L7b` | `H0_UnionFind` |
+|---|---|---:|---|---|---|---:|---|---:|
+| **NASA GISTEMP v4 Température globale (1880–2025)** | Climatologie | 146 | `level_shift` (`2001.0`) | `ar1` (`0.010`) | **C** *(plafond monotone $\rho=0.89$)* | `-2.38` (`-4.95`) | `MODERE_EXPLOR.` | `1.948` |
+| **NOAA GML Méthane atmosphérique CH4 (1983–2026)** | Chimie atm. | 518 | `level_shift` (`2021.7`) | `arima_1_1_0` (`0.846`) | **D** *(dérive continue rejetée)* | `-4.70` (`-16.81`) | `REJETE_NUL` | `0.977` |
+| **USGS Séismes majeurs $M \ge 6.0$ mensuels (2000–2025)** | Sismologie | 312 | `level_shift` (`2022.5`) | `ar1` (`0.975`) | **D** *(processus quasi-Poisson)* | **`+0.02`** (`+0.20`) | `REJETE_NUL` | `1.540` |
+| **OWID CO2 mondial / habitant (1850–2025)** | Macro-énergie | 176 | `volatility_shift` (`1957.0`) | `vol_ar1` (`0.005`) | **C** *(stabilisation post-1945)* | `-3.50` (`-9.22`) | `FRAGILE` | `1.586` |
+
+### 8.10 Diffusion scientifique & Vitrine interactive (Options B & C)
+
+- **Preprint autonome (format JOSS / arXiv) :** [`paper/paper.md`](paper/paper.md), [`paper/paper.bib`](paper/paper.bib) (14 références académiques vérifiées) et 4 figures 300 DPI générées par [`tools/generate_paper_figures.py`](tools/generate_paper_figures.py) (`paper/figures/fig1..fig4.png`).
+- **Vitrine GitHub Pages interactive :** [`docs/index.html`](docs/index.html) (générée par [`tools/build_docs_site.py`](tools/build_docs_site.py), publiée sur https://findprint.github.io/2026-11-28/), regroupant les 4 figures 300 DPI et un explorateur embarqué de **10 rapports HTML5/SVG hors ligne** (`docs/reports/*.html`), ainsi que les badges CI / Release / **Open in Colab** dans [`README.md`](README.md).
+
+
 ---
 
 ## 9. Cartographie complète du dépôt et des artefacts
@@ -341,7 +376,8 @@ Pour illustrer la complémentarité des Voies sur un jeu externe iconique jamais
 ├── theory/
 │   ├── original/TLog_original.txt         # 3 textes fondateurs T_log (taxonomie, manifeste, Voie 1 vs Voie 2)
 │   └── calibrated/TLOG_calibrated_v7.4.0.md # Spécification longue T_log calibré v7.4.0
-├── docs/                                  # tlog_spec.md, technical_documentation.md, testing_guide.md, real_datasets_guide.md
+├── docs/                                  # GitHub Pages showcase (index.html, reports/, assets/) + tlog_spec.md, technical/testing guides
+├── paper/                                 # Preprint JOSS/arXiv (paper.md, paper.bib, figures/ 300 DPI)
 ├── tools/                                 # build_monolith.py, build_notebook.py, make_manifest.py, sync_whitepaper.py, compare_tracks.py
 ├── tests/                                 # 5 suites pytest (37 tests) + 10 runners benchmarks / SOTA / H0 IAAFT / holdout v7.5.0 / showcase CO2 / ablation / viz
 ├── results/                               # Archive reproductible complète (rapports HTML/JSON, SOTA 0 % FPR, H0 IAAFT, Mauna Loa CO2, v6.6.0, 5 holdouts)
@@ -412,6 +448,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-28 20:00 UTC` | `v7.5.0` | **Options A–D complétées sur cœur `v7.5.0` gelé :** (A) Calibration Monte Carlo 430 trajectoires (`6/210 = 2,9 %` FPR agrégé, IC 95 % `[1,3 %, 6,1 %]` vs `37,6 %–67,1 %` SOTA ; `95–100 %` TPR sur sauts/saisonniers/pentes) ; (B) Vitrine GitHub Pages `docs/index.html` (10 rapports HTML5/SVG embarqués) + badges CI/Release/Colab ; (C) Preprint `paper/paper.md` + `paper/paper.bib` + 4 figures 300 DPI ; (D) 4 études de cas réels externes (NASA GISTEMP C, NOAA CH4 D, USGS M≥6.0 D `T_log=+0.02`, OWID CO2/hab C `1957`). |
 | `2026-11-28 19:34 UTC` | `v7.5.0` | **Release v7.5.0 (Options 1–3 complétées) :** (1) Réplication aveugle `H0_UnionFind` sur 26 séries inédites vs IAAFT (`0/13 = 0 % FPR`, `3/13 = 23,1 % TPR` sur Hénon/Tent/Van der Pol) ; (2) Durcissement `v7.5.0` sans toucher aux portes gelées (`vol_arima_0_1_0` brut-vers-volatilité + fallback autonome `H0_UnionFind` dans `PersistentHomology`) : SOTA **`0/10 = 0,0 % FPR`** (vs 40–90 %), `37/37 pytest`, `20/20 --self-test`, 19 réels identiques (`2 A, 2 B, 9 C, 6 D`), 9 synthétiques (`4 A, 2 C, 3 D`), holdout aveugle `v7.5.0` 7/7 SHA-256 (`0/4` faux A/B, `3/4` NEG-CTRL en D) ; (3) Vitrine NOAA Mauna Loa CO2 1958–2026 (`n=824`, Voie 3 Grade D + Voie 1.1 `REJETE_NUL` + `H0=1.397`). |
 | `2026-11-28 19:05 UTC` | `v7.4.0` | Correctif CI Linux/Python 3.10-3.12 (LF) + Benchmark SOTA 20 séries (UL FPR 10 % vs PELT-L2 90 %, limite marche aléatoire identifiée) + Étude triangulation 18 séries (H0_UnionFind vs AR(1) : 0/8 FP, 5/5 physique NL) + Voie 1.1 v6.6.0 calibrée (3/3 pytest, 30-60x plus rapide) |
 | `2026-11-28 16:59 UTC` | `v7.4.0` | **Réorganisation en 3 Voies + Benchmark empirique croisé + Création du Livre Blanc racine :** remplacement de `legacy/` par `tracks/` (`voie_1_holographique_v6.5.0`, `voie_2_socle_p1_p8_v7.1.5`, `voie_3_instrument_calibre_v7.4.0`), benchmark mesuré sur 7 séries × 3 Voies + générateurs physiques (Ising/Kuramoto/Logistique), sync `TLOG_calibrated_v7.4.0.md` & `docs/tlog_spec.md`, ajout de `tools/sync_whitepaper.py` et `tools/compare_tracks.py`, intégration CI `--check`. |

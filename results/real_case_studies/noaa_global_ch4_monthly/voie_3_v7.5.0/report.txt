@@ -1,0 +1,24 @@
+UNIVERSAL_LOG v7.5.0-universal — Universal Threshold & Falsification Report
+Control: decimal_year | Target: ch4_ppb | n = 518 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.55 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.57, p_ar1=0.846 > 0.05) — break may be autocorrelation/random-walk artifact; strong monotonic trend Spearman rho=0.99 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): decimal_year = 2022 | effect_d = 4.134 CI95% [3.573, 4.850] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 1869 | post_stat = 1923
+Direction L1: up | Regime L3: pre | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (458/60 pts, 13 dimension estimators):
+  DFA                     : left=1.2419  right=1.9305  delta=+0.6886
+  GrassbergerProcaccia    : left=1.0524  right=1.6130  delta=+0.5606
+  InformationD1           : left=1.0320  right=1.3995  delta=+0.3676
+  LevinaBickel            : left=1.5101  right=1.7583  delta=+0.2482
+  CorrelationD2           : left=0.8620  right=1.0898  delta=+0.2277
+  Katz                    : left=1.3206  right=1.4736  delta=+0.1530
+  LocalPCA                : left=1.7884  right=1.9006  delta=+0.1123
+  PCA_Participation       : left=1.0035  right=1.0995  delta=+0.0960
+T_log (exploratory diagnostic only): t=-4.696963000253787 | d_median=1.2153292748518707 | d_null=1.9668463318307632 | p=0.038461538461538464
+L7 interactions (exploratory): 10 complementary pairs, 3 segments
+Evaluated channels (m=4): level=2021.708 (d=4.13, p_adj=0.0020) | jump=2021.708 (d=2.56, p_adj=0.9453) | slope=2012.125 (t=45.85, p_adj=0.0020) | vol=2008.958 (d=-0.09, p_adj=1.0000) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [1992, 1999, 2007, 2009, 2018]
+Walk-forward F1: 1.0 (conservative: 1.0) | Multi-window stability: 0.5502492420612493
+Rename invariance: True (P3)
+Manifest: sha256=f2ebc760f9faf322... seed=42 mode=fast elapsed=5.55s
+Limits: detection + falsification only. Independent replication required before action.

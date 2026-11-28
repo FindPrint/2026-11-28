@@ -1,0 +1,168 @@
+{
+  "version": "7.5.0",
+  "cases": [
+    {
+      "id": "nasa_gistemp_global_temp",
+      "title": "NASA GISTEMP v4 Global Temperature Anomaly (1880-2025)",
+      "domain": "Climatology",
+      "source_url": "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv",
+      "n": 146,
+      "span": [
+        1880.0,
+        2025.0
+      ],
+      "voie_3_v7.5.0": {
+        "elapsed_s": 3.88,
+        "detector": "level_shift",
+        "threshold": 2001.0,
+        "cohen_d": 3.007,
+        "p_adjusted": 0.002,
+        "surrogate_model": "ar1",
+        "p_surrogate": 0.01,
+        "wf_f1": 0.75,
+        "stability": 0.661,
+        "grade": "C",
+        "reasons": [
+          "strong monotonic trend Spearman rho=0.89 (detector=level_shift) \u2014 break threshold may reflect smooth trend rather than discrete shift"
+        ],
+        "t_log": -2.383,
+        "z_tlog": -4.95,
+        "h0_union_find": 1.9476
+      },
+      "voie_1_1_v6.6.0": {
+        "elapsed_s": 3.68,
+        "T0_raw": 2001.0,
+        "L7b_verdict": "MODERE_EXPLORATOIRE",
+        "regime": "null_indistinguishable",
+        "Delta_tension": 0.0066,
+        "Delta_p_ar1": 0.15,
+        "H0_UnionFind": 1.9476,
+        "csd_detected": false
+      }
+    },
+    {
+      "id": "noaa_global_ch4_monthly",
+      "title": "NOAA GML Global Atmospheric Methane CH4 (1983-2026)",
+      "domain": "Atmospheric Chemistry",
+      "source_url": "https://gml.noaa.gov/webdata/ccgg/trends/ch4/ch4_mm_gl.csv",
+      "n": 518,
+      "span": [
+        1983.54,
+        2026.62
+      ],
+      "voie_3_v7.5.0": {
+        "elapsed_s": 5.57,
+        "detector": "level_shift",
+        "threshold": 2021.708,
+        "cohen_d": 4.134,
+        "p_adjusted": 0.002,
+        "surrogate_model": "arima_1_1_0",
+        "p_surrogate": 0.8458,
+        "wf_f1": 1.0,
+        "stability": 0.55,
+        "grade": "D",
+        "reasons": [
+          "multi-window stability=0.55 < 0.6",
+          "ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.57, p_ar1=0.846 > 0.05) \u2014 break may be autocorrelation/random-walk artifact",
+          "strong monotonic trend Spearman rho=0.99 (detector=level_shift) \u2014 break threshold may reflect smooth trend rather than discrete shift",
+          "compound falsification failure (autocorrelated/wandering non-stationary drift) \u2014 downgraded to Grade D"
+        ],
+        "t_log": -4.697,
+        "z_tlog": -16.81,
+        "h0_union_find": 0.9769
+      },
+      "voie_1_1_v6.6.0": {
+        "elapsed_s": 5.48,
+        "T0_raw": 2021.708,
+        "L7b_verdict": "REJETE_NUL",
+        "regime": "null_indistinguishable",
+        "Delta_tension": -0.2414,
+        "Delta_p_ar1": 0.05,
+        "H0_UnionFind": 0.9769,
+        "csd_detected": false
+      }
+    },
+    {
+      "id": "usgs_global_eq_m6_monthly",
+      "title": "USGS Global Major Earthquakes M>=6.0 Monthly (2000-2025)",
+      "domain": "Seismology",
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2000-01-01&endtime=2025-12-31&minmagnitude=6.0",
+      "n": 312,
+      "span": [
+        2000.0,
+        2025.96
+      ],
+      "voie_3_v7.5.0": {
+        "elapsed_s": 2.78,
+        "detector": "level_shift",
+        "threshold": 2022.458,
+        "cohen_d": -0.509,
+        "p_adjusted": 1.0,
+        "surrogate_model": "ar1",
+        "p_surrogate": 0.9751,
+        "wf_f1": 0.0,
+        "stability": 0.059,
+        "grade": "D",
+        "reasons": [
+          "p[target_permutation_scan; holm_m=4]=1.0 > 0.05",
+          "multi-window stability=0.06 < 0.6",
+          "walk-forward: only 1 voted split(s), need >= 2 (abstentions=3)",
+          "white-noise null achieved comparable |d| \u2014 non-specific detector",
+          "shuffled-target null produced comparable |d|"
+        ],
+        "t_log": 0.022,
+        "z_tlog": 0.2,
+        "h0_union_find": 1.5403
+      },
+      "voie_1_1_v6.6.0": {
+        "elapsed_s": 4.05,
+        "T0_raw": 2022.4583,
+        "L7b_verdict": "REJETE_NUL",
+        "regime": "null_indistinguishable",
+        "Delta_tension": -0.0273,
+        "Delta_p_ar1": 0.2,
+        "H0_UnionFind": 1.5403,
+        "csd_detected": false
+      }
+    },
+    {
+      "id": "owid_world_co2_per_capita",
+      "title": "OWID World CO2 Emissions per Capita (1850-2024)",
+      "domain": "Industrial Macro-Energy",
+      "source_url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "n": 176,
+      "span": [
+        1850.0,
+        2025.0
+      ],
+      "voie_3_v7.5.0": {
+        "elapsed_s": 3.5,
+        "detector": "volatility_shift",
+        "threshold": 1957.0,
+        "cohen_d": -1.109,
+        "p_adjusted": 0.0025,
+        "surrogate_model": "vol_ar1",
+        "p_surrogate": 0.005,
+        "wf_f1": 0.5,
+        "stability": 0.313,
+        "grade": "C",
+        "reasons": [
+          "multi-window stability=0.31 < 0.6"
+        ],
+        "t_log": -3.499,
+        "z_tlog": -9.22,
+        "h0_union_find": 1.5858
+      },
+      "voie_1_1_v6.6.0": {
+        "elapsed_s": 3.97,
+        "T0_raw": 2005.0,
+        "L7b_verdict": "FRAGILE",
+        "regime": "null_indistinguishable",
+        "Delta_tension": 0.2488,
+        "Delta_p_ar1": 0.175,
+        "H0_UnionFind": 1.5858,
+        "csd_detected": false
+      }
+    }
+  ]
+}

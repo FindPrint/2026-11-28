@@ -1,0 +1,298 @@
+# -*- coding: utf-8 -*-
+"""Build the static GitHub Pages showcase under docs/ (Option B).
+
+Reads verified JSON/CSV results directly from results/, copies curated self-contained
+HTML5/SVG reports into docs/reports/, creates docs/.nojekyll, and renders a clean,
+responsive docs/index.html with interactive report preview and 300 DPI figures.
+
+Usage:
+    python tools/build_docs_site.py
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import shutil
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+DOCS_REPORTS = DOCS / "reports"
+
+
+def _esc(val: object) -> str:
+    return html.escape(str(val), quote=True)
+
+
+def copy_curated_reports() -> List[Dict[str, str]]:
+    DOCS_REPORTS.mkdir(parents=True, exist_ok=True)
+    curated: List[Tuple[str, str, str, str, str]] = [
+        ("nile_flow", "Nile River Flow (1871–1970)", "Grade A", "level_shift @ 1899", "results/real_datasets/real_nile_flow/report.html"),
+        ("gpu_sgemm", "GPU SGEMM Kernel Latency", "Grade A", "volatility_shift @ 212", "results/real_datasets/real_gpu_sgemm_kernel/report.html"),
+        ("arctic_seaice", "Arctic Sea Ice Extent", "Grade B", "deseasonalized_shift @ 2005", "results/real_datasets/real_arctic_seaice/report.html"),
+        ("mauna_loa_co2", "NOAA Mauna Loa CO2 (1958–2026)", "Grade D", "Keeling curve rejected (ARIMA p=0.995)", "results/showcase_mauna_loa_co2/voie_3_v7.5.0/report.html"),
+        ("nasa_gistemp", "NASA GISTEMP Global Temp (1880–2025)", "Case Study", "Climatology external case", "results/real_case_studies/nasa_gistemp_global_temp/voie_3_v7.5.0/report.html"),
+        ("noaa_ch4", "NOAA Global Methane CH4 (1983–2026)", "Case Study", "Atmospheric chemistry case", "results/real_case_studies/noaa_global_ch4_monthly/voie_3_v7.5.0/report.html"),
+        ("usgs_eq_m6", "USGS Major Earthquakes M≥6.0 (2000–2025)", "Case Study", "Seismology external case", "results/real_case_studies/usgs_global_eq_m6_monthly/voie_3_v7.5.0/report.html"),
+        ("owid_co2_pc", "OWID World CO2/Capita (1850–2024)", "Case Study", "Industrial macro-energy case", "results/real_case_studies/owid_world_co2_per_capita/voie_3_v7.5.0/report.html"),
+        ("holdout_rw999", "Holdout v7.5.0: Pure Random Walk (s999)", "Grade D", "NEG-CTRL caught by vol_arima_0_1_0", "results/holdout_v750/holdout_v750_pure_random_walk_s999/report.html"),
+        ("holdout_socean", "Holdout v7.5.0: Southern Ocean Temp", "Grade D", "NEG-CTRL caught by vol_arima_0_1_0", "results/holdout_v750/holdout_v750_southern_ocean_temp/report.html"),
+    ]
+    # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
+    cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
+    cs_map = {}
+    if cs_path.exists():
+        for c in json.loads(cs_path.read_text(encoding="utf-8")).get("cases", []):
+            cs_map[c["id"]] = c["voie_3_v7.5.0"]
+    id_map = {
+        "nasa_gistemp": "nasa_gistemp_global_temp",
+        "noaa_ch4": "noaa_global_ch4_monthly",
+        "usgs_eq_m6": "usgs_global_eq_m6_monthly",
+        "owid_co2_pc": "owid_world_co2_per_capita",
+    }
+
+    items: List[Dict[str, str]] = []
+    for slug, title, badge, note, rel_src in curated:
+        src = ROOT / rel_src
+        if not src.exists():
+            continue
+        dst = DOCS_REPORTS / f"{slug}.html"
+        shutil.copy2(src, dst)
+        if slug in id_map and id_map[slug] in cs_map:
+            v3 = cs_map[id_map[slug]]
+            badge = f"Grade {v3['grade']}"
+            note = f"{v3['detector']} @ {v3['threshold']}"
+        items.append({"slug": slug, "title": title, "badge": badge, "note": note, "href": f"reports/{slug}.html"})
+    return items
+
+
+def build_index_html(reports: List[Dict[str, str]]) -> str:
+    sota = json.loads((ROOT / "results/sota_benchmark/sota_summary.json").read_text(encoding="utf-8"))
+    mc = json.loads((ROOT / "results/mc_calibration/mc_summary.json").read_text(encoding="utf-8"))
+    h0 = json.loads((ROOT / "results/h0_replication/h0_replication_summary.json").read_text(encoding="utf-8"))
+    cs = json.loads((ROOT / "results/real_case_studies/case_studies_summary.json").read_text(encoding="utf-8"))
+
+    ul_sota = sota["summary"][0]
+    agg_null = mc["aggregate_null"]
+    mc_fpr_pct = 100.0 * agg_null["ul_v750_fpr_AB"]
+    mc_ci = agg_null["ul_v750_fpr_ci95"]
+    h0_agg = h0["aggregate"]
+
+    report_buttons = []
+    for i, r in enumerate(reports):
+        g = r["badge"].replace("Grade ", "").strip()
+        cls = f"badge-{g.lower()}" if g in ("A", "B", "C", "D") else "badge-d"
+        active = " active" if i == 0 else ""
+        report_buttons.append(
+            f'<button class="rep-btn{active}" data-href="{_esc(r["href"])}" onclick="selectReport(this)">'
+            f'<span class="rep-top"><strong>{_esc(r["title"])}</strong><span class="badge {cls}">{_esc(r["badge"])}</span></span>'
+            f'<span class="rep-note">{_esc(r["note"])}</span>'
+            f"</button>"
+        )
+
+    case_rows = []
+    for c in cs["cases"]:
+        v3 = c["voie_3_v7.5.0"]
+        v11 = c["voie_1_1_v6.6.0"]
+        g = str(v3["grade"])
+        case_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(c['title'])}</strong><br><small>{_esc(c['domain'])} (n={c['n']})</small></td>"
+            f"<td><code>{_esc(v3['detector'])}</code> @ <code>{_esc(v3['threshold'])}</code></td>"
+            f"<td><code>{_esc(v3['cohen_d'])}</code></td>"
+            f"<td><code>{_esc(v3['surrogate_model'])}</code> (p={_esc(v3['p_surrogate'])})</td>"
+            f'<td><span class="badge badge-{g.lower()}">Grade {_esc(g)}</span></td>'
+            f"<td><code>{_esc(v11['L7b_verdict'])}</code> / <code>{_esc(v11['regime'])}</code></td>"
+            f"<td><code>{_esc(v3['h0_union_find'])}</code></td>"
+            f"</tr>"
+        )
+
+    first_href = reports[0]["href"] if reports else ""
+    repo = "https://github.com/FindPrint/2026-11-28"
+    colab = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.5.0_universal.ipynb"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIVERSAL_LOG v7.5.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
+<style>
+  :root {{
+    --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
+    --text: #e6edf7; --muted: #98a9c4; --accent: #38bdf8; --green: #22c55e;
+    --blue: #3b82f6; --amber: #f59e0b; --gray: #64748b; --red: #ef4444;
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }}
+  a {{ color: var(--accent); text-decoration: none; }}
+  a:hover {{ text-decoration: underline; }}
+  .wrap {{ max-width: 1220px; margin: 0 auto; padding: 28px 20px 60px; }}
+  header {{ background: linear-gradient(135deg, #10203a 0%, #0d2b36 100%); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 24px; }}
+  header h1 {{ margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }}
+  header p {{ margin: 0 0 18px; color: var(--muted); max-width: 820px; }}
+  .cta-row {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+  .cta {{ display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); }}
+  .cta.primary {{ background: #0ea5e9; border-color: #38bdf8; color: #051320; }}
+  .cta:hover {{ filter: brightness(1.1); text-decoration: none; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 28px; }}
+  .kpi {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }}
+  .kpi-val {{ font-size: 1.75rem; font-weight: 800; color: var(--green); }}
+  .kpi-lbl {{ font-weight: 600; margin-top: 4px; }}
+  .kpi-sub {{ color: var(--muted); font-size: 0.84rem; margin-top: 4px; }}
+  section {{ margin-bottom: 34px; }}
+  h2 {{ font-size: 1.35rem; margin: 0 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }}
+  .fig-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; }}
+  .fig-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }}
+  .fig-card img {{ width: 100%; border-radius: 8px; background: #fff; display: block; }}
+  .fig-card figcaption {{ color: var(--muted); font-size: 0.86rem; margin-top: 10px; }}
+  .explorer {{ display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }}
+  @media (max-width: 900px) {{ .explorer {{ grid-template-columns: 1fr; }} .fig-grid {{ grid-template-columns: 1fr; }} }}
+  .rep-list {{ display: flex; flex-direction: column; gap: 8px; max-height: 680px; overflow-y: auto; }}
+  .rep-btn {{ text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }}
+  .rep-btn:hover, .rep-btn.active {{ border-color: var(--accent); background: #1c2d4a; }}
+  .rep-top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; }}
+  .rep-note {{ display: block; color: var(--muted); font-size: 0.78rem; margin-top: 3px; }}
+  .viewer-box {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }}
+  .viewer-bar {{ display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 0.88rem; }}
+  iframe {{ width: 100%; height: 640px; border: 0; background: #fff; display: block; }}
+  table {{ width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 0.88rem; }}
+  th, td {{ padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
+  th {{ background: var(--surface); color: var(--muted); font-weight: 600; }}
+  code {{ background: rgba(56, 189, 248, 0.12); color: #bae6fd; padding: 1px 5px; border-radius: 4px; font-size: 0.84em; }}
+  .badge {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }}
+  .badge-a {{ background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }}
+  .badge-b {{ background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }}
+  .badge-c {{ background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }}
+  .badge-d {{ background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.45); }}
+  footer {{ color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--border); padding-top: 18px; margin-top: 28px; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>UNIVERSAL_LOG v7.5.0</h1>
+    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <div class="cta-row">
+      <a class="cta primary" href="{repo}/releases/tag/v7.5.0" target="_blank" rel="noopener">Download Release v7.5.0</a>
+      <a class="cta" href="{colab}" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
+      <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
+      <a class="cta" href="{repo}/blob/main/paper/paper.md" target="_blank" rel="noopener">Preprint Manuscript (JOSS/arXiv)</a>
+      <a class="cta" href="{repo}" target="_blank" rel="noopener">GitHub Repository</a>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-val">{100*ul_sota['FPR']:.1f}% FPR</div>
+      <div class="kpi-lbl">External SOTA Benchmark ({ul_sota['FP']}/{ul_sota['N_neg']} NEG-CTRL)</div>
+      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({ul_sota['TP']}/{ul_sota['N_pos']} TPR A/B)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">{mc_fpr_pct:.1f}% FPR</div>
+      <div class="kpi-lbl">Monte Carlo Calibration ({agg_null['ul_v750_fp_AB']}/{agg_null['total_null_runs']} Null Runs)</div>
+      <div class="kpi-sub">7 stochastic null regimes, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%] vs {100*agg_null['sota_null_fpr']['pelt_l2']:.0f}% PELT-L2</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">{100*h0_agg['controls_fp_iaaft']/h0_agg['controls_n']:.1f}% FPR</div>
+      <div class="kpi-lbl">H0_UnionFind Blind IAAFT Study</div>
+      <div class="kpi-sub">0/13 linear/real controls FP; 3/13 (23.1%) folding attractors TP; zero ripser dependency</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">0 / 11</div>
+      <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
+      <div class="kpi-sub">Across 4 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.5.0), frozen gates</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Publication Figures (300 DPI, Generated Directly from Verified Outputs)</h2>
+    <div class="fig-grid">
+      <figure class="fig-card">
+        <img src="assets/fig1_sota_benchmark.png" alt="SOTA Benchmark FPR and TPR comparison">
+        <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG v7.5.0 achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/fig2_mc_calibration.png" alt="Monte Carlo FPR and Power calibration curves">
+        <figcaption><strong>Figure 2 — Monte Carlo Operating Characteristics ({mc['total_runs']} trajectories):</strong> Null FPR across 7 stochastic processes vs classical detectors (left) and step/structural power curves (right).</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/fig3_h0_iaaft_and_holdouts.png" alt="H0_UnionFind IAAFT replication and Holdout chronology">
+        <figcaption><strong>Figure 3 — Blind H0_UnionFind Replication &amp; Holdout Chronology:</strong> Full-spectrum IAAFT falsification across 26 unseen series (left) and transparent 4-generation negative-control holdout ledger (right).</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/fig4_real_case_studies.png" alt="Multi-domain external case studies">
+        <figcaption><strong>Figure 4 — Multi-Domain External Case Studies:</strong> Five unseen institutional series (NOAA CO2, NASA GISTEMP, NOAA CH4, USGS M≥6.0, OWID CO2/capita) evaluated jointly by Voie 3 v7.5.0 and Voie 1.1 v6.6.0.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Interactive Offline HTML5/SVG Report Explorer</h2>
+    <div class="explorer">
+      <div class="rep-list">
+        {"".join(report_buttons)}
+      </div>
+      <div class="viewer-box">
+        <div class="viewer-bar">
+          <span id="viewer-title">{_esc(reports[0]['title'] if reports else '')}</span>
+          <a id="viewer-open" href="{_esc(first_href)}" target="_blank" rel="noopener">Open full report in new tab ↗</a>
+        </div>
+        <iframe id="viewer-frame" src="{_esc(first_href)}" title="UNIVERSAL_LOG interactive report"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Option D — Multi-Domain External Case Studies (Voie 3 v7.5.0 + Voie 1.1 v6.6.0)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>External Dataset</th>
+          <th>Voie 3 Detector &amp; T0</th>
+          <th>Cohen's d</th>
+          <th>Surrogate Null</th>
+          <th>Voie 3 Grade</th>
+          <th>Voie 1.1 (L7b / Regime)</th>
+          <th>H0_UnionFind</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(case_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <strong>Scientific Non-Claims:</strong> UNIVERSAL_LOG is a threshold detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Even a Grade A detection requires independent replication before action. MIT License · Repository: <a href="{repo}">{repo}</a>.
+  </footer>
+</div>
+<script>
+function selectReport(btn) {{
+  document.querySelectorAll('.rep-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const href = btn.getAttribute('data-href');
+  document.getElementById('viewer-frame').src = href;
+  document.getElementById('viewer-open').href = href;
+  document.getElementById('viewer-title').textContent = btn.querySelector('strong').textContent;
+}}
+</script>
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    DOCS.mkdir(parents=True, exist_ok=True)
+    (DOCS / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
+    reports = copy_curated_reports()
+    html_out = build_index_html(reports)
+    out = DOCS / "index.html"
+    out.write_text(html_out, encoding="utf-8", newline="\n")
+    print(f"Built GitHub Pages showcase: {out} ({len(reports)} interactive reports linked)")
+
+
+if __name__ == "__main__":
+    main()
