@@ -60,20 +60,21 @@ def read_package_version() -> str:
     return m.group(1) if m else "unknown"
 
 
-def verify_holdout_v740() -> Tuple[str, int, int]:
-    manifest_path = ROOT / "datasets_holdout_v740" / "HOLDOUT_MANIFEST.sha256"
-    if not manifest_path.exists():
-        return ("ABSENT", 0, 0)
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    code_hashes: Dict[str, str] = data.get("frozen_code_sha256", {})
-    ok = 0
-    for rel, expected in code_hashes.items():
-        p = ROOT / rel
-        if p.exists() and sha256_file(p) == expected:
-            ok += 1
-    total = len(code_hashes)
-    status = "VERIFIED" if (total > 0 and ok == total) else "DRIFT"
-    return (status, ok, total)
+def verify_latest_holdout() -> Tuple[str, str, int, int]:
+    for folder in ("datasets_holdout_v750", "datasets_holdout_v740"):
+        manifest_path = ROOT / folder / "HOLDOUT_MANIFEST.sha256"
+        if manifest_path.exists():
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            code_hashes: Dict[str, str] = data.get("frozen_code_sha256", {})
+            ok = 0
+            for rel, expected in code_hashes.items():
+                p = ROOT / rel
+                if p.exists() and (sha256_file(p) == expected or sha256_text_lf(p) == expected):
+                    ok += 1
+            total = len(code_hashes)
+            status = "VERIFIED" if (total > 0 and ok == total) else "DRIFT"
+            return (folder, status, ok, total)
+    return ("none", "ABSENT", 0, 0)
 
 
 def count_csvs(rel_dir: str) -> int:
@@ -111,7 +112,7 @@ def build_auto_sync_block() -> str:
     mp_lc, mp_kb, mp_h = _file_stats(mono_py)
     mn_lc, mn_kb, mn_h = _file_stats(mono_nb)
 
-    h_status, h_ok, h_tot = verify_holdout_v740()
+    h_folder, h_status, h_ok, h_tot = verify_latest_holdout()
     theory_files = sorted(
         p.relative_to(ROOT).as_posix()
         for p in (ROOT / "theory").rglob("*")
@@ -139,8 +140,8 @@ def build_auto_sync_block() -> str:
         f"| **Outils de build & audit** | {len(tool_files)} scripts | `{', '.join(p.name for p in tool_files)}` |",
         f"| **Jeux synthétiques (`datasets/`)** | {count_csvs('datasets')} CSV | Benchmark synthétique contrôlé |",
         f"| **Jeux réels (`datasets_real/`)** | {count_csvs('datasets_real')} CSV | Corpus empirique multi-domaines (+ occupancy) |",
-        f"| **Holdouts archivés & actif** | {count_csvs('datasets_holdout')} + {count_csvs('datasets_holdout_v731')} + {count_csvs('datasets_holdout_v732')} + {count_csvs('datasets_holdout_v740')} CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6) |",
-        f"| **Intégrité gel cœur `holdout_v740`** | **{h_status}** ({h_ok}/{h_tot} fichiers cœur) | `datasets_holdout_v740/HOLDOUT_MANIFEST.sha256` |",
+        f"| **Holdouts archivés & actif** | {count_csvs('datasets_holdout')} + {count_csvs('datasets_holdout_v731')} + {count_csvs('datasets_holdout_v732')} + {count_csvs('datasets_holdout_v740')} + {count_csvs('datasets_holdout_v750')} CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` ({count_csvs('datasets_holdout_v750')}) |",
+        f"| **Intégrité gel cœur `{h_folder}`** | **{h_status}** ({h_ok}/{h_tot} fichiers cœur) | `{h_folder}/HOLDOUT_MANIFEST.sha256` |",
         f"| **Documents théoriques (`theory/`)** | {len(theory_files)} fichiers | `{', '.join(theory_files)}` |",
         f"| **Documentation (`docs/`)** | {len(doc_files)} fichiers | `{', '.join(doc_files)}` |",
         AUTO_END,

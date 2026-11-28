@@ -1,8 +1,8 @@
-# T_log — Diagnostic de complexité calibré (v7.4.0)
+# T_log — Diagnostic de complexité calibré (v7.4.0 / v7.5.0)
 
 > **Statut :** diagnostic exploratoire. **Jamais une preuve** de seuil, de régime ou de théorie (principe P8).
 > Ce document décrit **exactement** ce que calcule la **Voie 3 — Instrument calibré** (`universal_log/estimators.py:compute_tlog`, `universal_log/levels.py:level_universal`).
-> Pour la vue unifiée des trois voies du projet (`v6.5.0` holographique, `v7.1.5` socle P1–P8, `v7.4.0` instrument calibré) et le contexte complet, voir le livre blanc racine [`LIVRE_BLANC.md`](../../LIVRE_BLANC.md) et la spécification canonique [`docs/tlog_spec.md`](../../docs/tlog_spec.md).
+> Pour la vue unifiée des trois voies du projet (`v6.5.0`/`v6.6.0` holographique, `v7.1.5` socle P1–P8, `v7.5.0` instrument calibré) et le contexte complet, voir le livre blanc racine [`LIVRE_BLANC.md`](../../LIVRE_BLANC.md) et la spécification canonique [`docs/tlog_spec.md`](../../docs/tlog_spec.md).
 
 ---
 
@@ -39,11 +39,11 @@ Sur les 29 entrées de `ESTIMATORS` (`universal_log/estimators.py:708-738`), seu
 **Remarques d'exactitude (corrigées en v7.4.0) :**
 - `MFA` et `MFDFASpectrum` sont bien présents dans `ESTIMATORS` (`estimators.py:733-734`), mais avec **`is_dim=False`** (indices multifractals descriptifs, hors `d_median`).
 - `Danco` est un stub explicite qui retourne toujours `NaN` (`is_dim=False`).
-- `PersistentHomology` (`is_dim=False`) requiert la dépendance optionnelle `ripser` (renvoie `NaN` sans `ripser`).
+- `PersistentHomology` (`is_dim=False`) utilise `ripser` s'il est installé, ou bascule automatiquement depuis `v7.5.0` sur le calcul autonome $H_0$ par union-find (`est_h0_union_find`, zéro dépendance, jamais `NaN` sur série valide).
 
 ---
 
-## 3. Où T_log et L5 apparaissent dans le pipeline `v7.4.0`
+## 3. Où T_log et L5 apparaissent dans le pipeline `v7.4.0 / v7.5.0`
 
 - **Chemin par défaut (`analyze()`) :** un **contraste de rugosité en simple passe** autour du seuil $T_0$ (`universal_log/levels.py:411-445`) évalue les 13 estimateurs de dimension à gauche et à droite de $T_0$ (`value_left`, `value_right`, `delta`). Strictement descriptif — **ne vote jamais** dans `grade_evidence()`.
 - **Mode exploratoire opt-in (`--complexity-diagnostics` / `run_complexity_diagnostics=True`) :** calcule les 29 estimateurs sur chaque flux, `T_log` calibré complet (`levels.py:478`, `compute_tlog`), les interactions par fenêtres glissantes `L7`, et déverrouille l'examen dans `predict_universal()`.
@@ -68,7 +68,7 @@ Le projet conserve volontairement **trois implémentations distinctes** selon la
 | Théorie originale (`theory/original/TLog_original.txt`) | `T_log_concept = (d − 4)·log(n)` | 3 ancres (`sat / crit / div`) + `null` (vecteur de tension) | **Cadre conceptuel** |
 | **Voie 1** (`tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py`) | `(d − 4)·log(n)` par estimateur & par classe (`DIMENSION_FOR_TLOG`) | Lecture holographique bicouche (`D_vector`, `Delta = d_div − d_sat`, trio triangulation + couche relative z-score / Cohen-d) | **Voie exploratoire heuristique** (non falsifiée contre nul de permutation) |
 | **Voie 2** (`tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py`) | `(d_median − 4)·log(n)` | Médiane unique des estimateurs de dimension | **Socle historique P1–P8** (constante `4` non calibrée) |
-| **Voie 3** (`universal_log/estimators.py`, v7.4.0) | `(d_median − d_null_median)·log(n)` | Médiane des 13 `is_dim=True` calibrée par permutations temporelles | **CANONIQUE (falsifiable, reproductible)** |
+| **Voie 3** (`universal_log/estimators.py`, v7.5.0) | `(d_median − d_null_median)·log(n)` | Médiane des 13 `is_dim=True` calibrée par permutations temporelles | **CANONIQUE (falsifiable, reproductible)** |
 
 ---
 

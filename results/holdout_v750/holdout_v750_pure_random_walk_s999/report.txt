@@ -1,0 +1,21 @@
+UNIVERSAL_LOG v7.5.0-universal — Universal Threshold & Falsification Report
+Control: step | Target: walk_value | n = 300 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: walk-forward F1=0.00 < 0.5; white-noise null achieved comparable |d| — non-specific detector; VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.557 > 0.05) — break may be autocorrelation/random-walk artifact; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (volatility_shift): step = 106 | effect_d = -0.640 CI95% [-0.900, -0.364] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (volatility_deviation_mean): pre_stat = 0.1264 | post_stat = 0.07853
+Direction L1: down | Regime L3: transition | Signal L4: moderate | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (106/194 pts, 13 dimension estimators):
+  TwoNN                   : left=2.2734  right=1.7492  delta=-0.5242
+  LocalPCA                : left=2.8413  right=3.1300  delta=+0.2888
+  LevinaBickel            : left=2.0511  right=1.8463  delta=-0.2048
+  DFA                     : left=1.3988  right=1.1998  delta=-0.1990
+  Katz                    : left=1.9045  right=2.1022  delta=+0.1977
+  BoxCounting             : left=1.3536  right=1.4775  delta=+0.1239
+  Sevcik                  : left=1.3257  right=1.3783  delta=+0.0525
+  CorrelationD2           : left=1.0802  right=1.1294  delta=+0.0492
+Evaluated channels (m=4): level=102.0 (d=5.31, p_adj=0.0020) | jump=210.0 (d=-4.34, p_adj=0.5473) | slope=133.0 (t=-26.88, p_adj=0.0020) | vol=106.0 (d=-0.64, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Walk-forward F1: 0.0 (conservative: 0.0) | Multi-window stability: 1.0
+Rename invariance: True (P3)
+Manifest: sha256=f138610e9e476043... seed=42 mode=fast elapsed=5.81s
+Limits: detection + falsification only. Independent replication required before action.

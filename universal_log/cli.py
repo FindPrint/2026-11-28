@@ -27,9 +27,10 @@ def describe_limits() -> str:
         "",
         f"Estimators registered: {len(ESTIMATORS)} total "
         f"(13 unique dimension estimators evaluated in default L5 contrast; "
-        f"Danco is a permanent NaN stub; PersistentHomology needs optional ripser; "
+        f"Danco is a permanent NaN stub; PersistentHomology uses ripser if installed else autonomous H0_UnionFind; "
         f"{n_stubs} stub total).",
-        "Surrogate null: AR(1), or integrated ARIMA(1,1,0) when phi_within >= 0.75 and phi_diff1 >= 0.25.",
+        "Surrogate null: AR(1), integrated ARIMA(1,1,0) when phi_within >= 0.75 and phi_diff1 >= 0.25, "
+        "and pipeline-matched raw-to-volatility surrogates (vol_arima_0_1_0 / vol_arima_1_1_0 / vol_ar1) on volatility_shift.",
         "Grading: compound falsification failure (AR/ARIMA + unstable/WF/white-noise/split-half, or unstable + opposite split-half) drops to Grade D.",
         "T_log: permutation-calibrated diagnostic, n_perm=25 -> p-value floor 1/26 ~= 0.0385 "
         "(resolution limit, not proof).",

@@ -102,8 +102,21 @@ class TestEstimatorsEdgeCases:
         ):
             assert math.isnan(fn(short))
             assert math.isnan(fn(const))
-        # PersistentHomology either returns NaN without ripser or finite/NaN on short/const
+        # PersistentHomology uses ripser if installed else autonomous H0_UnionFind; short/const -> NaN
         assert math.isnan(est_persistent_homology(short))
+        assert math.isnan(est_persistent_homology(const))
+        rng = np.random.default_rng(7)
+        assert math.isfinite(est_persistent_homology(rng.normal(0.0, 1.0, 120)))
+
+    def test_volatility_shift_random_walk_surrogate_rejects_pure_rw(self, tmp_path):
+        """v7.5.0: pure Gaussian random walk must not achieve Grade A/B on volatility_shift."""
+        rng = np.random.default_rng(42)
+        df = pd.DataFrame({"t": np.arange(300, dtype=float), "y": np.cumsum(rng.normal(0.0, 1.0, 300))})
+        cfg = UniversalConfig(mode="fast", seed=42, verbose=False)
+        res = analyze(df, control="t", target="y", config=cfg, output_dir=tmp_path / "rw")
+        assert res["grade"]["grade"] in ("C", "D")
+        if res["scan"].get("detector") == "volatility_shift":
+            assert res["falsification"]["ar1_surrogate_null"]["surrogate_model"] == "vol_arima_0_1_0"
 
     def test_uncalibrated_and_empty_tlog(self):
         t_empty = compute_tlog({}, 100)

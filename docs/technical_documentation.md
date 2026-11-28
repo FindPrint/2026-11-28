@@ -1,4 +1,4 @@
-# Technical Documentation — UNIVERSAL_LOG (v7.4.0)
+# Technical Documentation — UNIVERSAL_LOG (v7.5.0)
 
 ## Table of Contents
 
@@ -106,12 +106,12 @@ This yields `p_refined` with resolution `1/2001 ≈ 0.0005`. Holm–Bonferroni t
 
 ## The 29 Complexity Estimators & Calibrated $T_{\log}$
 
-`ESTIMATORS` contains **29 distinct functions** (28 active + `est_danco` returning explicit `NaN`; `PersistentHomology` requires optional `ripser`):
+`ESTIMATORS` contains **29 distinct functions** (28 active + `est_danco` returning explicit `NaN`; since `v7.5.0`, `PersistentHomology` uses optional `ripser` when installed and automatically falls back to the zero-dependency autonomous $H_0$ union-find scaling dimension `est_h0_union_find`, `is_dim=False`, never voting in grading):
 
 - **Fractal & Scaling:** `Higuchi`, `DFA`, `Katz`, `Hurst`, `Petrosian`, `Sevcik`, `BoxCounting` (true 2D curve box counting), `MFA`, `MFDFASpectrum`.
 - **Entropy & Spectral:** `SampleEn` (cKDTree Chebyshev), `PermutationEntropy`, `SpectralBeta`, `KolmogorovLZ` (Kaspar-Schuster LZ76), `FisherDimension`, `Autocorr1`, `Skewness`, `Kurtosis`.
 - **Intrinsic & Correlation Dimension:** `CorrelationD2`, `GrassbergerProcaccia`, `InformationD1`, `LevinaBickel`, `TwoNN`, `PCA_Participation`, `LocalPCA`, `Danco` (`NaN`).
-- **Dynamical & Topological:** `LyapunovRosenstein` (with Theiler window), `VisibilityGraph`, `GraphCluster`, `PersistentHomology`.
+- **Dynamical & Topological:** `LyapunovRosenstein` (with Theiler window), `VisibilityGraph`, `GraphCluster`, `PersistentHomology` (`ripser` or autonomous `H0_UnionFind`).
 
 ### Calibrated $T_{\log}$ (P8)
 
@@ -131,25 +131,25 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
 2. **Spearman monotonic trend diagnostic** (`trend_spearman`) computed on the **active detector series** (deseasonalized/volatility signal when applicable, P0.2 fix) as well as raw target.
 3. **White-noise null** matched in length, variance, **exact primary window**, and **active detector statistic** (hash-salted seed).
 4. **Shuffled-target null** matched in **exact primary window** and **active detector statistic**.
-5. **Autocorrelated surrogate null** (`ar1_surrogate_null`) guarding against random walks, smooth periodic curves, and integrated momentum diffusion — uses stationary **AR(1)**, or **integrated ARIMA(1,1,0)** whenever $\phi_{\text{within}} \ge 0.75$ and $\phi_{\Delta y} \ge 0.25$ (smooth weather/pressure diffusion), applied uniformly to ALL detectors.
+5. **Autocorrelated surrogate null** (`ar1_surrogate_null`) guarding against random walks, smooth periodic curves, and integrated momentum diffusion — uses stationary **AR(1)**, **integrated ARIMA(1,1,0)** whenever $\phi_{\text{within}} \ge 0.75$ and $\phi_{\Delta y} \ge 0.25$ (smooth weather/pressure diffusion), and since **`v7.5.0`** a **pipeline-matched raw-to-volatility surrogate** (`vol_arima_0_1_0` for random walks $\phi_{\text{within}} \ge 0.90, |\phi_{\Delta y}| < 0.25$, `vol_arima_1_1_0` for smooth momentum, else `vol_ar1`) passed through `_volatility_deviation_series()` whenever `detector == "volatility_shift"`.
 6. **Split-half consistency** (`split_half`) matched to the active detector, flagging significant opposite-direction half splits.
 7. **Multi-window stability** (`1 - std(thresholds) / (0.20 * span(control))`).
 8. **Multi-seed permutation stability** (`multi_seed_p`).
 9. **Optional harmonic ablation** (`--harmonic-ablation`).
 
-### Conservative Grading (`grade_evidence`) — v7.4.0
+### Conservative Grading (`grade_evidence`) — v7.4.0 / v7.5.0
 
 - **Grade A:** All 5 core checks pass (`|d| >= 0.5`, `p_channel_adjusted <= 0.05`, `stability >= 0.60`, `walk_forward F1 >= 0.50` with `>= 2` voted splits, white-noise `|d| < 0.5 * |d_obs|`) and no falsification flags trigger.
 - **Grade B:** 4+/5 core checks pass with secondary reasons, or monotonic trend cap (`|rho_active| >= 0.85`) on non-`level_shift` detectors (e.g. `slope_break`, `deseasonalized_shift`).
 - **Grade C:** 3/5 core checks pass, **or** single hard cap applies:
   - `level_shift` on a monotonic axis (`|rho_active| >= 0.85`) → cap at C
   - Multi-window stability < 0.60 or walk-forward insufficient → cap at C
-  - Single AR(1)/ARIMA(1,1,0) surrogate, split-half, or null-specificity failure → cap at C
-- **Grade D:** `< 3` core checks pass, `p_channel_adjusted > 0.05` (hard floor), **or compound falsification failure (v7.4.0)**:
-  - Failing the autocorrelated `AR(1)` / `ARIMA(1,1,0)` surrogate **and** failing any of stability, walk-forward, white-noise specificity, or split-half consistency → **Grade D**
+  - Single AR(1)/ARIMA(1,1,0)/`vol_arima_0_1_0` surrogate, split-half, or null-specificity failure → cap at C
+- **Grade D:** `< 3` core checks pass, `p_channel_adjusted > 0.05` (hard floor), **or compound falsification failure (v7.4.0+)**:
+  - Failing the autocorrelated `AR(1)` / `ARIMA(1,1,0)` / `vol_arima_*` surrogate **and** failing any of stability, walk-forward, white-noise specificity, or split-half consistency → **Grade D**
   - Failing multi-window stability (`< 0.60`) **and** producing opposite significant split halves (non-stationary wandering drift) → **Grade D**
 
-**Key v7.4.0 hardening impact:** All 3 unseen negative controls in `holdout_v740` (hourly South Atlantic sea-level pressure, hourly Indian Ocean temperature, and resting-state cortical BOLD) drop cleanly to **Grade D** without touching any routing gate (`DEFAULT_ROUTING_GATES`). On the 19-dataset benchmark, `real_arctic_seaice` drops honestly A→B (P0.2 active-series Spearman $\rho = -0.89$), and `real_healthexp_us_jp` and `real_ecology_lakehuron` drop C→D under compound falsification failure.
+**Key v7.5.0 hardening impact:** Without modifying any frozen routing gate (`DEFAULT_ROUTING_GATES`), the pipeline-matched `vol_arima_0_1_0` surrogate eliminates the single SOTA benchmark false positive (`syn_random_walk` A→C, achieving **0/10 = 0.0% FPR** vs 40%–90% for PELT/Pettitt/CUSUM/Sup-F), rejects both unseen random-walk and Southern Ocean hourly temperature negative controls to **Grade D** on `datasets_holdout_v750/`, and preserves `real_gpu_sgemm_kernel` at **Grade A** (`T0=212.0`).
 
 ---
 

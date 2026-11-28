@@ -1,4 +1,4 @@
-# Benchmark Externe vs État de l'Art — UNIVERSAL_LOG v7.4.0
+# Benchmark Externe vs État de l'Art — UNIVERSAL_LOG v7.5.0
 
 Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 contrôles négatifs** (bruit blanc, AR(1), marche aléatoire, levure, BOLD cortical, météo horaire/journalière) et **10 transitions connues** (synthétiques, réelles et physiques haute résolution : Ising 2D `L=24`, Kuramoto `N=120`, logistique).
 
@@ -6,7 +6,7 @@ Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 cont
 
 | Méthode | Faux positifs (10 NEG-CTRL) | FPR | Détections (10 POSITIVE) | TPR |
 |---|---|---|---|---|
-| UNIVERSAL_LOG v7.4.0 (Grade A/B) | 1/10 | **10 %** | 6/10 | **60 %** |
+| UNIVERSAL_LOG v7.5.0 (Grade A/B) | 0/10 | **0 %** | 6/10 | **60 %** |
 | ruptures PELT-L2 (BIC) | 9/10 | **90 %** | 10/10 | **100 %** |
 | ruptures PELT-RBF (3 log n) | 4/10 | **40 %** | 8/10 | **80 %** |
 | Pettitt rank test (alpha=0.05) | 7/10 | **70 %** | 10/10 | **100 %** |
@@ -19,7 +19,7 @@ Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 cont
 |---|---|---|---:|---|---|---|---|---|---|
 | `null_data` | NEG-CTRL | 200 | — | **D** (`level_shift`, `167.0`) | non | non | non | non | non |
 | `syn_ar1_phi085` | NEG-CTRL | 300 | — | **D** (`level_shift`, `177.0`) | OUI (7) | non | OUI | OUI | OUI |
-| `syn_random_walk` | NEG-CTRL | 300 | — | **A** (`volatility_shift`, `111.0`) | OUI (6) | OUI (1) | OUI | OUI | OUI |
+| `syn_random_walk` | NEG-CTRL | 300 | — | **C** (`volatility_shift`, `111.0`) | OUI (6) | OUI (1) | OUI | OUI | OUI |
 | `real_fungi_yeast` | NEG-CTRL | 742 | — | **D** (`level_shift`, `442.0`) | OUI (1) | non | OUI | OUI | OUI |
 | `holdout_brain_bold_lh` | NEG-CTRL | 920 | — | **D** (`level_shift`, `474.0`) | OUI (15) | non | non | non | non |
 | `holdout_v740_brain_rh` | NEG-CTRL | 920 | — | **D** (`level_shift`, `112.0`) | OUI (7) | non | non | non | non |

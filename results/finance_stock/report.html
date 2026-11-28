@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>UNIVERSAL_LOG Report — close vs day (Grade C)</title>
+<title>UNIVERSAL_LOG Report — close vs day (Grade D)</title>
 <style>
   :root {
     --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0;
     --text: #0f172a; --muted: #64748b; --accent: #1d4ed8;
-    --grade-fg: #b45309; --grade-bg: #fef3c7; --grade-bd: #fcd34d;
+    --grade-fg: #b91c1c; --grade-bg: #fee2e2; --grade-bd: #fca5a5;
   }
   * { box-sizing: border-box; }
   body {
@@ -82,7 +82,7 @@
 <div class="container">
   <section class="hero">
     <div>
-      <h1>UNIVERSAL_LOG <code>vv7.4.0-universal</code></h1>
+      <h1>UNIVERSAL_LOG <code>vv7.5.0-universal</code></h1>
       <p class="subtitle">
         Control: <strong>day</strong> &middot;
         Target: <strong>close</strong> &middot;
@@ -92,10 +92,10 @@
       </p>
     </div>
     <div class="grade-box">
-      <div class="grade-letter">C</div>
+      <div class="grade-letter">D</div>
       <div class="grade-meta">
-        <strong>Evidence Grade C</strong><br/>
-        weak evidence — do not base decisions on this threshold<br/>
+        <strong>Evidence Grade D</strong><br/>
+        no evidence — do not announce a threshold<br/>
         Checks passed: 4/5
       </div>
     </div>
@@ -174,13 +174,13 @@
 
   <section class="card">
     <h2>2. Falsification &amp; Grading Diagnostics</h2>
-    <ul><li>walk-forward: only 1 voted split(s), need &gt;= 2 (abstentions=3)</li></ul>
-    <div class="checks"><span class='chk chk-ok'>&#10003; cohen_d_ok</span><span class='chk chk-ok'>&#10003; p_perm_ok</span><span class='chk chk-ok'>&#10003; stability_ok</span><span class='chk chk-fail'>&#10007; walkforward_ok</span><span class='chk chk-ok'>&#10003; white_null_ok</span><span class='chk chk-ok'>&#10003; perm_control_ok</span><span class='chk chk-ok'>&#10003; shuffled_null_ok</span><span class='chk chk-ok'>&#10003; ar1_surrogate_ok</span><span class='chk chk-ok'>&#10003; split_half_consistent</span></div>
+    <ul><li>walk-forward: only 1 voted split(s), need &gt;= 2 (abstentions=3)</li><li>VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.075 &gt; 0.05) — break may be autocorrelation/random-walk artifact</li><li>compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D</li></ul>
+    <div class="checks"><span class='chk chk-ok'>&#10003; cohen_d_ok</span><span class='chk chk-ok'>&#10003; p_perm_ok</span><span class='chk chk-ok'>&#10003; stability_ok</span><span class='chk chk-fail'>&#10007; walkforward_ok</span><span class='chk chk-ok'>&#10003; white_null_ok</span><span class='chk chk-ok'>&#10003; perm_control_ok</span><span class='chk chk-ok'>&#10003; shuffled_null_ok</span><span class='chk chk-fail'>&#10007; ar1_surrogate_ok</span><span class='chk chk-ok'>&#10003; split_half_consistent</span></div>
     <div class="two-col" style="margin-top:12px;">
       <div>
         <h3 style="font-size:0.9rem;margin:0 0 6px;">Null Models vs Observed |d|</h3>
-        <svg viewBox='0 0 440 195' class='bar-svg'><text x='144.0' y='30.0' text-anchor='end' class='svg-tick'>Observed |d|</text><rect x='152.0' y='17.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='17.0' width='207.1' height='18' rx='4' fill='#1d4ed8'/><text x='365.1' y='30.0' class='svg-tick-bold'>0.817</text><text x='144.0' y='64.0' text-anchor='end' class='svg-tick'>AR(1) Null p95 |d|</text><rect x='152.0' y='51.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='51.0' width='109.2' height='18' rx='4' fill='#64748b'/><text x='267.2' y='64.0' class='svg-tick-bold'>0.431</text><text x='144.0' y='98.0' text-anchor='end' class='svg-tick'>White-Noise Null |d|</text><rect x='152.0' y='85.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='85.0' width='59.7' height='18' rx='4' fill='#64748b'/><text x='217.7' y='98.0' class='svg-tick-bold'>0.235</text><text x='144.0' y='132.0' text-anchor='end' class='svg-tick'>Shuffled Null |d|</text><rect x='152.0' y='119.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='119.0' width='29.0' height='18' rx='4' fill='#64748b'/><text x='187.0' y='132.0' class='svg-tick-bold'>0.114</text><text x='144.0' y='166.0' text-anchor='end' class='svg-tick'>Permuted Cut Med |d|</text><rect x='152.0' y='153.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='153.0' width='20.8' height='18' rx='4' fill='#94a3b8'/><text x='178.8' y='166.0' class='svg-tick-bold'>0.082</text><line x1='255.6' y1='14.0' x2='255.6' y2='181.0' stroke='#dc2626' stroke-width='1.3' stroke-dasharray='4,3'/><text x='255.6' y='193.0' text-anchor='middle' fill='#dc2626' font-size='10'>0.5 * |d_obs|</text></svg>
-        <p class="muted">AR(1) within-regime phi=0.067, simulated phi=0.067, p_ar1=0.0050</p>
+        <svg viewBox='0 0 440 195' class='bar-svg'><text x='144.0' y='30.0' text-anchor='end' class='svg-tick'>Observed |d|</text><rect x='152.0' y='17.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='17.0' width='191.7' height='18' rx='4' fill='#1d4ed8'/><text x='349.7' y='30.0' class='svg-tick-bold'>0.817</text><text x='144.0' y='64.0' text-anchor='end' class='svg-tick'>AR(1) Null p95 |d|</text><rect x='152.0' y='51.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='51.0' width='207.1' height='18' rx='4' fill='#64748b'/><text x='365.1' y='64.0' class='svg-tick-bold'>0.883</text><text x='144.0' y='98.0' text-anchor='end' class='svg-tick'>White-Noise Null |d|</text><rect x='152.0' y='85.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='85.0' width='55.2' height='18' rx='4' fill='#64748b'/><text x='213.2' y='98.0' class='svg-tick-bold'>0.235</text><text x='144.0' y='132.0' text-anchor='end' class='svg-tick'>Shuffled Null |d|</text><rect x='152.0' y='119.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='119.0' width='26.8' height='18' rx='4' fill='#64748b'/><text x='184.8' y='132.0' class='svg-tick-bold'>0.114</text><text x='144.0' y='166.0' text-anchor='end' class='svg-tick'>Permuted Cut Med |d|</text><rect x='152.0' y='153.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='153.0' width='19.2' height='18' rx='4' fill='#94a3b8'/><text x='177.2' y='166.0' class='svg-tick-bold'>0.082</text><line x1='247.8' y1='14.0' x2='247.8' y2='181.0' stroke='#dc2626' stroke-width='1.3' stroke-dasharray='4,3'/><text x='247.8' y='193.0' text-anchor='middle' fill='#dc2626' font-size='10'>0.5 * |d_obs|</text></svg>
+        <p class="muted">AR(1) within-regime phi=0.945, simulated phi=1.000, p_ar1=0.0746</p>
       </div>
       <div>
         <h3 style="font-size:0.9rem;margin:0 0 6px;">Multi-Window Threshold Consistency</h3>
@@ -245,7 +245,7 @@
       <strong>Source:</strong> <code>C:\Users\citys\Desktop\11-27-2026\datasets\finance_stock.csv</code> &middot;
       <strong>SHA-256:</strong> <code>aa8db765f78f12844026b2f76fb98a6370f5140f9716e196ccfeb5a29cd27e53</code><br/>
       <strong>Seed:</strong> 42 &middot;
-      <strong>Elapsed:</strong> 3.64s &middot;
+      <strong>Elapsed:</strong> 4.93s &middot;
       <strong>Rename Invariance (P3):</strong> True &middot;
       <strong>Python:</strong> 3.11.9 &middot;
       <strong>NumPy:</strong> 2.4.6 &middot;
@@ -254,7 +254,7 @@
   </section>
 
   <footer>
-    Generated offline by UNIVERSAL_LOG vv7.4.0-universal. Detection and falsification only; independent replication required prior to deployment.
+    Generated offline by UNIVERSAL_LOG vv7.5.0-universal. Detection and falsification only; independent replication required prior to deployment.
   </footer>
 </div>
 <script>

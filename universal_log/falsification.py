@@ -45,6 +45,12 @@ def _simulate_arima110(n: int, phi_dy: float, rng: np.random.Generator) -> np.nd
     return np.cumsum(dy[burn:])
 
 
+def _simulate_rw(n: int, y0: float, sigma_dy: float, rng: np.random.Generator) -> np.ndarray:
+    """Simulate an integrated ARIMA(0,1,0) additive random walk matched in origin and step scale."""
+    sd = float(sigma_dy) if (math.isfinite(sigma_dy) and sigma_dy > 0.0) else 1.0
+    return float(y0) + np.cumsum(rng.normal(0.0, sd, size=n))
+
+
 def _local_linear_at_cut(
     y: np.ndarray,
     idx: int,
@@ -309,22 +315,8 @@ def falsification_suite(
         "window_used": w_primary,
     }
 
-    # 5. Autocorrelated surrogate null (AR(1), or integrated ARIMA(1,1,0) for smooth momentum)
+    # 5. Autocorrelated surrogate null (AR(1), integrated ARIMA(1,1,0), or raw-to-volatility matched null)
     if active_idx is not None:
-        phi_within = within_regime_ar1(active_target, int(active_idx))
-        dy = np.diff(active_target)
-        phi_dy = 0.0
-        if len(dy) >= 10 and np.std(dy) > 0.0:
-            phi_dy = float(np.corrcoef(dy[:-1], dy[1:])[0, 1])
-            if not math.isfinite(phi_dy):
-                phi_dy = 0.0
-        use_arima = (phi_within >= 0.75) and (phi_dy >= 0.25)
-        surrogate_model = "arima_1_1_0" if use_arima else "ar1"
-        phi_sim = (
-            float(phi_dy)
-            if use_arima
-            else (max(phi_within, 0.98) if (phi_within >= 0.80 and abs(phi_dy) < 0.25) else phi_within)
-        )
         stat_name = "abs_t_stat" if detector == "slope_break" else ("abs_effect_d" if detector == "detrended_jump" else "abs_cohen_d")
         obs_stat = (
             abs(float(best_scan.get("t_stat", 0.0)))
@@ -334,24 +326,74 @@ def falsification_suite(
         n_ar_perm = min(200, max(50, n_scan_perm))
         rng_ar = np.random.default_rng(np.random.SeedSequence([int(cfg.seed), 303, hash_salt]))
         ar_max: List[float] = []
-        w_eff = int(max(8 if detector == "slope_break" else 6, min(w_primary, len(active_target) // 3)))
-        for _ in range(n_ar_perm):
-            sim = (
-                _simulate_arima110(len(active_target), phi_dy, rng_ar)
-                if use_arima
-                else _simulate_ar1(len(active_target), phi_sim, 1.0, rng_ar)
+
+        if detector == "volatility_shift":
+            # Pipeline-matched surrogate (v7.5.0): simulate raw ds.target process (RW/ARIMA/AR1)
+            # and apply _volatility_deviation_series() so denominator drift on unit-root random
+            # walks is faithfully reproduced under the null.
+            raw_y = np.asarray(ds.target, dtype=float)
+            raw_cut = int(max(2, min(len(raw_y) - 2, int(active_idx) + 1)))
+            phi_within = within_regime_ar1(raw_y, raw_cut)
+            dy_raw = np.diff(raw_y)
+            phi_dy = 0.0
+            if len(dy_raw) >= 10 and np.std(dy_raw) > 0.0:
+                phi_dy = float(np.corrcoef(dy_raw[:-1], dy_raw[1:])[0, 1])
+                if not math.isfinite(phi_dy):
+                    phi_dy = 0.0
+            use_rw = (phi_within >= 0.90) and (abs(phi_dy) < 0.25)
+            use_arima = (not use_rw) and (phi_within >= 0.75) and (phi_dy >= 0.25)
+            surrogate_model = (
+                "vol_arima_0_1_0" if use_rw else ("vol_arima_1_1_0" if use_arima else "vol_ar1")
             )
-            if detector == "slope_break":
-                _, _, ts_sim = _local_linear_stats_vec(sim, w_eff)
-                v_sim = float(np.max(np.abs(ts_sim))) if len(ts_sim) else float("nan")
-            elif detector == "detrended_jump":
-                _, dj_sim, _ = _local_linear_stats_vec(sim, w_eff)
-                v_sim = float(np.max(np.abs(dj_sim))) if len(dj_sim) else float("nan")
-            else:
-                d_sim, _ = _scan_max_d(active_control, sim, window=w_primary, min_group=cfg.min_group)
-                v_sim = abs(d_sim) if math.isfinite(d_sim) else float("nan")
-            if math.isfinite(v_sim):
-                ar_max.append(v_sim)
+            phi_sim = 1.0 if use_rw else (float(phi_dy) if use_arima else float(phi_within))
+            y0_raw = float(raw_y[0]) if len(raw_y) else 0.0
+            mu_raw = float(np.mean(raw_y)) if len(raw_y) else 0.0
+            sd_raw = float(np.std(raw_y)) if float(np.std(raw_y)) > 0.0 else 1.0
+            sd_dy = float(np.std(dy_raw)) if (len(dy_raw) and float(np.std(dy_raw)) > 0.0) else 1.0
+            for _ in range(n_ar_perm):
+                if use_rw:
+                    sim_raw = _simulate_rw(len(raw_y), y0_raw, sd_dy, rng_ar)
+                elif use_arima:
+                    sim_raw = _simulate_arima110(len(raw_y), phi_dy, rng_ar)
+                else:
+                    sim_raw = mu_raw + _simulate_ar1(len(raw_y), phi_sim, sd_raw, rng_ar)
+                sim_vol = _volatility_deviation_series(sim_raw)
+                d_sim, _ = _scan_max_d(active_control, sim_vol, window=w_primary, min_group=cfg.min_group)
+                if math.isfinite(d_sim):
+                    ar_max.append(abs(d_sim))
+        else:
+            phi_within = within_regime_ar1(active_target, int(active_idx))
+            dy = np.diff(active_target)
+            phi_dy = 0.0
+            if len(dy) >= 10 and np.std(dy) > 0.0:
+                phi_dy = float(np.corrcoef(dy[:-1], dy[1:])[0, 1])
+                if not math.isfinite(phi_dy):
+                    phi_dy = 0.0
+            use_arima = (phi_within >= 0.75) and (phi_dy >= 0.25)
+            surrogate_model = "arima_1_1_0" if use_arima else "ar1"
+            phi_sim = (
+                float(phi_dy)
+                if use_arima
+                else (max(phi_within, 0.98) if (phi_within >= 0.80 and abs(phi_dy) < 0.25) else phi_within)
+            )
+            w_eff = int(max(8 if detector == "slope_break" else 6, min(w_primary, len(active_target) // 3)))
+            for _ in range(n_ar_perm):
+                sim = (
+                    _simulate_arima110(len(active_target), phi_dy, rng_ar)
+                    if use_arima
+                    else _simulate_ar1(len(active_target), phi_sim, 1.0, rng_ar)
+                )
+                if detector == "slope_break":
+                    _, _, ts_sim = _local_linear_stats_vec(sim, w_eff)
+                    v_sim = float(np.max(np.abs(ts_sim))) if len(ts_sim) else float("nan")
+                elif detector == "detrended_jump":
+                    _, dj_sim, _ = _local_linear_stats_vec(sim, w_eff)
+                    v_sim = float(np.max(np.abs(dj_sim))) if len(dj_sim) else float("nan")
+                else:
+                    d_sim, _ = _scan_max_d(active_control, sim, window=w_primary, min_group=cfg.min_group)
+                    v_sim = abs(d_sim) if math.isfinite(d_sim) else float("nan")
+                if math.isfinite(v_sim):
+                    ar_max.append(v_sim)
         p_ar1 = (
             (1.0 + float(np.sum(np.asarray(ar_max) >= obs_stat))) / (len(ar_max) + 1.0)
             if ar_max

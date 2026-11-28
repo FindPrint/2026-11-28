@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "universal_log"
-OUT = ROOT / "monoliths" / "UNIVERSAL_LOG_v7.4.0_universal.ipynb"
+OUT = ROOT / "monoliths" / "UNIVERSAL_LOG_v7.5.0_universal.ipynb"
 
 ORDER = [
     "config",
@@ -87,7 +87,7 @@ def build_notebook() -> str:
         manifest.append((name, hashlib.sha256(raw.encode("utf-8")).hexdigest()))
 
     intro = [
-        "# UNIVERSAL_LOG v7.4.0 — Monolithe Jupyter",
+        "# UNIVERSAL_LOG v7.5.0 — Monolithe Jupyter",
         "",
         "Notebook auto-suffisant généré depuis le package modulaire `universal_log/`.",
         "Les 13 modules sont fusionnés dans un namespace unique (une cellule = une section du pipeline).",

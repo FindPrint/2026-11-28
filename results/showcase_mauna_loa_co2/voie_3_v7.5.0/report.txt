@@ -1,0 +1,24 @@
+UNIVERSAL_LOG v7.5.0-universal — Universal Threshold & Falsification Report
+Control: year_frac | Target: co2_ppm | n = 824 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.00 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.70, p_ar1=0.995 > 0.05) — break may be autocorrelation/random-walk artifact; strong monotonic trend Spearman rho=1.00 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): year_frac = 2016 | effect_d = 3.402 CI95% [3.104, 3.832] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 394.7 | post_stat = 411.5
+Direction L1: up | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (695/129 pts, 13 dimension estimators):
+  GrassbergerProcaccia    : left=1.0747  right=1.6191  delta=+0.5444
+  LocalPCA                : left=1.7813  right=2.0914  delta=+0.3101
+  TwoNN                   : left=1.7451  right=2.0547  delta=+0.3096
+  LevinaBickel            : left=1.6903  right=1.9434  delta=+0.2530
+  InformationD1           : left=1.1471  right=1.3590  delta=+0.2119
+  CorrelationD2           : left=0.8727  right=1.0132  delta=+0.1405
+  DFA                     : left=1.2965  right=1.1813  delta=-0.1152
+  BoxCounting             : left=1.3064  right=1.3864  delta=+0.0800
+T_log (exploratory diagnostic only): t=-4.7188223261438145 | d_median=1.2886476841327532 | d_null=1.9914630661852313 | p=0.038461538461538464
+L7 interactions (exploratory): 10 complementary pairs, 4 segments
+Evaluated channels (m=4): level=2016.125 (d=3.40, p_adj=0.0020) | jump=1992.625 (d=-1.29, p_adj=1.0000) | slope=2003.7917 (t=26.44, p_adj=0.0020) | vol=1998.7917 (d=-0.10, p_adj=1.0000) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [1978, 1983, 1998, 2005, 2016]
+Walk-forward F1: 1.0 (conservative: 1.0) | Multi-window stability: 0.0
+Rename invariance: True (P3)
+Manifest: sha256=21f82b88dab6e56b... seed=42 mode=fast elapsed=29.02s
+Limits: detection + falsification only. Independent replication required before action.

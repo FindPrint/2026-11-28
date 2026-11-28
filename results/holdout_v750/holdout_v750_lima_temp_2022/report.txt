@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.5.0-universal — Universal Threshold & Falsification Report
+Control: day_index | Target: temperature_2m_mean | n = 365 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.00 < 0.6; AR1 surrogate null failed (level_shift, phi=0.98, p_ar1=0.692 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): day_index = 323 | effect_d = 3.868 CI95% [3.451, 4.581] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 15.97 | post_stat = 19.56
+Direction L1: up | Regime L3: pre | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (323/42 pts, 10 dimension estimators):
+  LocalPCA                : left=3.4973  right=1.8222  delta=-1.6751
+  LevinaBickel            : left=0.4336  right=1.4413  delta=+1.0077
+  TwoNN                   : left=0.1219  right=0.6396  delta=+0.5177
+  Katz                    : left=1.9136  right=1.4998  delta=-0.4138
+  DFA                     : left=1.1767  right=1.5863  delta=+0.4096
+  Higuchi                 : left=1.7346  right=1.5515  delta=-0.1831
+  PCA_Participation       : left=1.0192  right=1.1254  delta=+0.1062
+  Sevcik                  : left=1.3762  right=1.2972  delta=-0.0790
+Evaluated channels (m=4): level=323.0 (d=3.87, p_adj=0.0020) | jump=76.0 (d=-2.68, p_adj=0.9453) | slope=181.0 (t=33.38, p_adj=0.0020) | vol=226.0 (d=-0.22, p_adj=0.9453) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [100, 160, 250, 279, 311]
+Walk-forward F1: 0.75 (conservative: 0.75) | Multi-window stability: 0.0
+Rename invariance: True (P3)
+Manifest: sha256=256480c1e807f02f... seed=42 mode=fast elapsed=4.18s
+Limits: detection + falsification only. Independent replication required before action.

@@ -1,4 +1,4 @@
-# UNIVERSAL_LOG (v7.4.0)
+# UNIVERSAL_LOG (v7.5.0)
 
 **Domain-agnostic structural threshold detection and falsification for time series and multidimensional systems.**
 
@@ -25,11 +25,11 @@
 
 ### Requirements
 
-- Python 3.9+
+- Python 3.10+
 - `numpy`, `pandas`, `scipy` (core)
 - `matplotlib`, `seaborn` (visualization)
 - `pytest`, `pytest-cov` (testing)
-- `ripser` (optional, for `PersistentHomology`)
+- `ripser` (optional, for Vietoris-Rips `PersistentHomology`; autonomous `H0_UnionFind` fallback built-in since v7.5.0)
 
 ### Editable / Local Install
 
@@ -51,36 +51,37 @@ pip install -e ".[dev,full]"
 ```text
 11-27-2026/
 ├── LIVRE_BLANC.md                   # Master living whitepaper ("monolithe pour tous", auto-synced)
-├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.4.0)
+├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.5.0)
 │   ├── __init__.py                  # Public API exports (13 symbols)
 │   ├── __main__.py                  # Entry point for `python -m universal_log`
 │   ├── cli.py                       # CLI argument parser & --describe-limits
 │   ├── config.py                    # UniversalConfig & mode presets
 │   ├── data.py                      # UniversalDataset loader & synthetic demos
 │   ├── stats.py                     # Cohen's d, bootstrap CI, permutation tests
-│   ├── estimators.py                # 29 complexity estimators + permutation-calibrated T_log
+│   ├── estimators.py                # 29 complexity estimators (incl. autonomous H0_UnionFind) + calibrated T_log
 │   ├── detection.py                 # Vectorized scans, 5 structural channels, cascade
-│   ├── falsification.py             # Falsification suite, AR(1)/ARIMA(1,1,0), walk-forward, grading
+│   ├── falsification.py             # Falsification suite, AR(1)/ARIMA(1,1,0)/vol_arima_0_1_0, walk-forward, grading
 │   ├── diagnostics.py               # Optional segmented MC + Step 1-4 suite
 │   ├── levels.py                    # L1..L7 universal structural diagnostics
 │   ├── prediction.py                # Locked cross-study motif prediction
 │   ├── pipeline.py                  # analyze() orchestration & exports
 │   ├── report_html.py               # Self-contained offline HTML5/SVG report renderer
 │   └── regression.py                # Built-in non-regression self-tests
-├── tracks/                          # The 3 analytical tracks (Voie 1, Voie 2, Voie 3 pointer)
-│   ├── README.md                    # Comparative guide & CLI invocation for all 3 tracks
+├── tracks/                          # The analytical tracks (Voie 1, Voie 1.1, Voie 2, Voie 3 pointer)
+│   ├── README.md                    # Comparative guide & CLI invocation for all tracks
 │   ├── voie_1_holographique_v6.5.0/ # Voie 1: holographic 2-layer T_log, 3-anchor triangulation, CSD, L1-L7a/b
+│   ├── voie_1_holographique_v6.6.0/ # Voie 1.1: calibrated double-null holographic track (30-60x faster, H0_UnionFind)
 │   ├── voie_2_socle_p1_p8_v7.1.5/   # Voie 2: minimalist P1-P8 single-channel baseline + 3-cohort MC
-│   └── voie_3_instrument_calibre_v7.4.0/ # Pointer to universal_log/ & monoliths/
-├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb)
-├── theory/                          # Theoretical T_log corpus (original concept + calibrated v7.4.0)
+│   └── voie_3_instrument_calibre_v7.5.0/ # Pointer to universal_log/ & monoliths/
+├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.5.0)
+├── theory/                          # Theoretical T_log corpus (original concept + calibrated v7.4/v7.5)
 ├── docs/                            # Technical, testing, real-data, and canonical T_log spec
-├── tools/                           # Monolith builders, SHA-256 manifest, whitepaper sync
-├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.4.0)
+├── tools/                           # Monolith builders, SHA-256 manifest, whitepaper sync, track comparator
+├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.5.0)
 ├── datasets/                        # 9 synthetic benchmark CSVs + metadata
 ├── datasets_real/                   # 19 real non-synthetic empirical CSVs (+ occupancy) + metadata
-├── datasets_holdout*/               # 4 chronological SHA-256 blind holdout cohorts (R, v731, v732, v740)
-├── tests/                           # Unit tests, integration & real-data runners, ablation, visualizer
+├── datasets_holdout*/               # 5 chronological SHA-256 blind holdout cohorts (R, v731, v732, v740, v750)
+├── tests/                           # Unit tests (37), SOTA benchmark, H0 IAAFT replication, holdout/showcase, ablation, viz
 ├── notebooks/exploration.ipynb      # Interactive Jupyter exploration notebook
 ├── .github/workflows/ci.yml         # Automated CI/CD pipeline
 ├── MANIFEST.sha256                  # Complete SHA-256 provenance manifest

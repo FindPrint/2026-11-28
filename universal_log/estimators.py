@@ -590,15 +590,104 @@ def est_local_pca(x: Any, dim: int = 5, k: int = 20) -> float:
     return float(np.median(pr))
 
 
+def est_h0_union_find(x: Any) -> float:
+    """Autonomous H0 persistent-homology scaling dimension via union-find (no external deps).
+
+    Estimates scaling exponent d in N(eps) ~ eps^{-d} over 3D Takens embedding connected-component
+    death scales (extracted from Voie 1 v6.5.0). Blind 26-series replication vs IAAFT: 0/13 FPR, 3/13 TPR.
+    """
+    xf = _finite(x)
+    if len(xf) < 25 or float(np.std(xf)) <= 1e-12:
+        return float("nan")
+    z = (xf - float(np.mean(xf))) / float(np.std(xf))
+    emb = _embed(z, dim=3, tau=1)
+    if emb is None or len(emb) < 20:
+        return float("nan")
+    if len(emb) > 64:
+        emb = emb[np.linspace(0, len(emb) - 1, 64).astype(int)]
+    n = len(emb)
+    diff = emb[:, None, :] - emb[None, :, :]
+    dist = np.sqrt(np.sum(diff * diff, axis=-1))
+    iu = np.triu_indices(n, k=1)
+    dvec = dist[iu]
+    finite = dvec[np.isfinite(dvec) & (dvec > 0.0)]
+    if len(finite) < 20:
+        return float("nan")
+    np.fill_diagonal(dist, np.inf)
+    nn = np.min(dist, axis=1)
+    nn = nn[np.isfinite(nn) & (nn > 0.0)]
+    if len(nn) < 8:
+        return float("nan")
+    r_min = float(np.quantile(nn, 0.25))
+    r_max = float(np.quantile(finite, 0.12))
+    if not math.isfinite(r_min) or r_min <= 0.0:
+        return float("nan")
+    if r_max <= r_min * 1.05:
+        r_max = float(np.quantile(finite, 0.25))
+    if r_max <= r_min:
+        return float("nan")
+    radii = np.unique(np.geomspace(r_min, r_max, 7))
+    order = np.argsort(dvec)
+    edges_i, edges_j, edges_d = iu[0][order], iu[1][order], dvec[order]
+
+    parent = list(range(n))
+    rank = [0] * n
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def union(a: int, b: int) -> bool:
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            return False
+        if rank[ra] < rank[rb]:
+            parent[ra] = rb
+        elif rank[ra] > rank[rb]:
+            parent[rb] = ra
+        else:
+            parent[rb] = ra
+            rank[ra] += 1
+        return True
+
+    comp = n
+    ei = 0
+    xs: List[float] = []
+    ys: List[float] = []
+    for r in radii:
+        while ei < len(edges_d) and edges_d[ei] <= r:
+            if union(int(edges_i[ei]), int(edges_j[ei])):
+                comp -= 1
+            ei += 1
+        if r > 1e-12 and comp >= 2:
+            xs.append(math.log(1.0 / float(r)))
+            ys.append(math.log(float(comp)))
+    if len(xs) < 3:
+        return float("nan")
+    xa = np.asarray(xs, dtype=float)
+    ya = np.asarray(ys, dtype=float)
+    if float(np.std(xa)) <= 1e-12:
+        return float("nan")
+    slope, intercept = np.polyfit(xa, ya, 1)
+    ss_res = float(np.sum((ya - (slope * xa + intercept)) ** 2))
+    ss_tot = float(np.sum((ya - float(np.mean(ya))) ** 2))
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 1e-12 else 0.0
+    if not math.isfinite(slope) or r2 < 0.2:
+        return float("nan")
+    return float(np.clip(slope, 0.0, 12.0))
+
+
 def est_persistent_homology(x: Any) -> float:
-    """Persistent entropy of 0D/1D Vietoris-Rips persistence diagrams (requires ripser)."""
+    """Persistent homology summary: Ripser 0D/1D persistent entropy if installed, else autonomous H0_UnionFind."""
     xf = _finite(x)
     if len(xf) < 20:
         return float("nan")
     try:
         from ripser import ripser  # type: ignore
     except ImportError:
-        return float("nan")
+        return est_h0_union_find(xf)
 
     emb = _embed(xf, dim=2)
     if emb is None:

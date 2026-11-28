@@ -565,7 +565,7 @@ def render_html_report(
 <div class="container">
   <section class="hero">
     <div>
-      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.4.0'))}</code></h1>
+      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.5.0'))}</code></h1>
       <p class="subtitle">
         Control: <strong>{_esc(control_name)}</strong> &middot;
         Target: <strong>{_esc(target_name)}</strong> &middot;
@@ -681,7 +681,7 @@ def render_html_report(
   </section>
 
   <footer>
-    Generated offline by UNIVERSAL_LOG v{_esc(result.get('version', '7.4.0'))}. Detection and falsification only; independent replication required prior to deployment.
+    Generated offline by UNIVERSAL_LOG v{_esc(result.get('version', '7.5.0'))}. Detection and falsification only; independent replication required prior to deployment.
   </footer>
 </div>
 <script>

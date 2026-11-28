@@ -1,6 +1,6 @@
 {
-  "version": "v7.4.0-universal",
-  "version_master": "v7.4.0-universal-modular-calibrated",
+  "version": "v7.5.0-universal",
+  "version_master": "v7.5.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "day",
     "target": "close",
@@ -456,16 +456,16 @@
       "window_used": 99
     },
     "ar1_surrogate_null": {
-      "phi_within": 0.06677249263280885,
-      "phi_diff1": -0.46902852802896483,
-      "phi_simulated": 0.06677249263280885,
-      "surrogate_model": "ar1",
+      "phi_within": 0.9453492007450244,
+      "phi_diff1": 0.15729706444779581,
+      "phi_simulated": 1.0,
+      "surrogate_model": "vol_arima_0_1_0",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 0.8172705461613168,
-      "p_ar1_scan_corrected": 0.004975124378109453,
-      "ar1_null_p95": 0.4309234613762073,
-      "ar1_null_p95_abs_d": 0.4309234613762073,
-      "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
+      "p_ar1_scan_corrected": 0.07462686567164178,
+      "ar1_null_p95": 0.8832634889131349,
+      "ar1_null_p95_abs_d": 0.8832634889131349,
+      "note": "tests whether observed scan statistic exceeds a matched VOL_ARIMA_0_1_0 surrogate without break"
     },
     "split_half": {
       "half1_idx": 94,
@@ -536,10 +536,12 @@
     ]
   },
   "grade": {
-    "grade": "C",
-    "verdict": "weak evidence — do not base decisions on this threshold",
+    "grade": "D",
+    "verdict": "no evidence — do not announce a threshold",
     "reasons": [
-      "walk-forward: only 1 voted split(s), need >= 2 (abstentions=3)"
+      "walk-forward: only 1 voted split(s), need >= 2 (abstentions=3)",
+      "VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.075 > 0.05) — break may be autocorrelation/random-walk artifact",
+      "compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D"
     ],
     "checks": {
       "cohen_d_ok": true,
@@ -549,7 +551,7 @@
       "white_null_ok": true,
       "perm_control_ok": true,
       "shuffled_null_ok": true,
-      "ar1_surrogate_ok": true,
+      "ar1_surrogate_ok": false,
       "split_half_consistent": true
     },
     "n_checks_passed": 4
@@ -580,13 +582,13 @@
   "manifest": {
     "data_hash_sha256": "aa8db765f78f12844026b2f76fb98a6370f5140f9716e196ccfeb5a29cd27e53",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets\\finance_stock.csv",
-    "code_version": "v7.4.0-universal",
+    "code_version": "v7.5.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 3.6403088569641113,
+    "elapsed_seconds": 4.928078651428223,
     "reproducibility": "identical input + identical seed + identical version = identical output"
   }
 }

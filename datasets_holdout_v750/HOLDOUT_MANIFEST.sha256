@@ -1,0 +1,93 @@
+{
+  "version": "7.5.0",
+  "created_utc": "2026-11-28T19:18:54.801924+00:00",
+  "frozen_code_sha256": {
+    "universal_log/config.py": "4811349ce272c2e2896da248d0bef3bad0ca049044d70708554c1217fcbd36a2",
+    "universal_log/detection.py": "f8eb0d34a0b4b5a8fb44492beffcd69600414c872a5d9b94fa8a281e2d4ecbf3",
+    "universal_log/falsification.py": "20c59ce91db3ea84250b45604b41bf9e10ab657d79475c00ff0360cbeaddaf12",
+    "universal_log/pipeline.py": "aa8fe909373cdc24e60017b6a7b192b67a2249f5af16f0b372e3c804e585b640",
+    "universal_log/data.py": "37160b873becd385c53e20d9e9a3df86be5005359bd652021a88d390d101e8a9",
+    "universal_log/levels.py": "bcc34214ac94e8208ce69f0ae17bb4026c357c40ccafb2de2d062a2aa7a011ee",
+    "universal_log/stats.py": "985189924659c7b231d1bef967583974f0d718b6c28f22ca138a55d9174377e2"
+  },
+  "protocol": "Columns, URLs, and negative-control flags fixed before download. analyze() NOT called during prepare. Any code/data hash mismatch aborts evaluation.",
+  "datasets": [
+    {
+      "file": "holdout_v750_north_pacific_pressure.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=40&longitude=-170&start_date=2024-10-01&end_date=2024-10-14&hourly=pressure_msl&timezone=UTC",
+      "control": "hour_index",
+      "target": "pressure_msl",
+      "expected_negative_control": true,
+      "description": "Negative control: two weeks hourly sea-level pressure North Pacific 40N 170W (Oct 2024)",
+      "n_rows": 336,
+      "sha256": "bc1a0c363f6d0f06345b93f3ada3000e74649d61640ea5b7602700429fc3f5d5"
+    },
+    {
+      "file": "holdout_v750_southern_ocean_temp.csv",
+      "kind": "openmeteo_hourly",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-50&longitude=10&start_date=2024-02-01&end_date=2024-02-14&hourly=temperature_2m&timezone=UTC",
+      "control": "hour_index",
+      "target": "temperature_2m",
+      "expected_negative_control": true,
+      "description": "Negative control: two weeks hourly 2m temperature Southern Ocean 50S 10E (Feb 2024)",
+      "n_rows": 336,
+      "sha256": "b96886dc97240a9752c65b8859cd21e5f40785e6ae3eb16bf679a4a7cb88d138"
+    },
+    {
+      "file": "holdout_v750_brain_net3_lh.csv",
+      "kind": "seaborn_brain_3_1_lh",
+      "url": "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/brain_networks.csv",
+      "control": "tr_index",
+      "target": "bold_net3_node1_lh",
+      "expected_negative_control": true,
+      "description": "Negative control: resting-state human cortical fMRI BOLD network 3 node 1 left hemisphere",
+      "n_rows": 920,
+      "sha256": "841e503fdc272945ab621d20ba9b5dbea55344c9db9a49b72827e7f7fb0e5365"
+    },
+    {
+      "file": "holdout_v750_pure_random_walk_s999.csv",
+      "kind": "synthetic_rw_seed999",
+      "url": "deterministic://numpy.default_rng(999).normal(0,1,300).cumsum()",
+      "control": "step",
+      "target": "walk_value",
+      "expected_negative_control": true,
+      "description": "Negative control: unseen pure Gaussian unit-root random walk (seed=999, n=300)",
+      "n_rows": 300,
+      "sha256": "f138610e9e476043d6f94a429057de1123967eebd880a280aa19ecfcef83dff4"
+    },
+    {
+      "file": "holdout_v750_sydney_solar_2022.csv",
+      "kind": "openmeteo_daily",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-33.87&longitude=151.21&start_date=2022-01-01&end_date=2022-12-31&daily=shortwave_radiation_sum&timezone=UTC",
+      "control": "day_index",
+      "target": "shortwave_radiation_sum",
+      "expected_negative_control": false,
+      "description": "Unlabeled test: ERA5 daily shortwave solar radiation in Sydney (2022)",
+      "n_rows": 365,
+      "sha256": "0142497ca5ba2ec12a3361bcc672fbe36af316c7778c4f09f51d56322da72bac"
+    },
+    {
+      "file": "holdout_v750_lima_temp_2022.csv",
+      "kind": "openmeteo_daily",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-12.05&longitude=-77.04&start_date=2022-01-01&end_date=2022-12-31&daily=temperature_2m_mean&timezone=UTC",
+      "control": "day_index",
+      "target": "temperature_2m_mean",
+      "expected_negative_control": false,
+      "description": "Unlabeled test: ERA5 daily mean 2m temperature in Lima (2022)",
+      "n_rows": 365,
+      "sha256": "256480c1e807f02f08ffc2f6c97f291b88938cef99aa669d6e4be95f97427764"
+    },
+    {
+      "file": "holdout_v750_usgs_eq_m45_2024.csv",
+      "kind": "usgs_eq_daily_2024",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2024-01-01&endtime=2024-12-31&minmagnitude=4.5",
+      "control": "day_index",
+      "target": "n_events",
+      "expected_negative_control": false,
+      "description": "Unlabeled test: USGS global daily earthquake counts M>=4.5 (2024)",
+      "n_rows": 366,
+      "sha256": "38e282b175a6892b208be94da41b07b5fa0a3ec070ddfcfa2a8da46020587330"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""External State-of-the-Art Change-Point Benchmark vs UNIVERSAL_LOG v7.4.0.
+"""External State-of-the-Art Change-Point Benchmark vs UNIVERSAL_LOG v7.5.0.
 
 Evaluates the frozen v7.4.0 core (ZERO modifications to routing gates or thresholds)
 side-by-side against standard textbook change-point detectors:
-  1. UNIVERSAL_LOG v7.4.0 (Grade A/B positive call; full A/B/C/D reported)
+  1. UNIVERSAL_LOG v7.5.0 (Grade A/B positive call; full A/B/C/D reported)
   2. ruptures PELT (L2, BIC penalty 2*Var(y)*log(n))
   3. ruptures PELT (RBF kernel, penalty 3*log(n))
   4. Pettitt non-parametric rank test (p <= 0.05)
@@ -33,7 +33,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from universal_log import UniversalConfig, analyze  # noqa: E402
+from universal_log import UniversalConfig, __version__, analyze  # noqa: E402
 
 try:
     import ruptures as rpt
@@ -363,7 +363,7 @@ def main() -> None:
     neg = res_df[res_df["kind"] == "NEG-CTRL"]
     pos = res_df[res_df["kind"] == "POSITIVE"]
     methods = [
-        ("UNIVERSAL_LOG v7.4.0 (Grade A/B)", "ul_call_AB"),
+        (f"UNIVERSAL_LOG v{__version__} (Grade A/B)", "ul_call_AB"),
         ("ruptures PELT-L2 (BIC)", "pelt_l2_call"),
         ("ruptures PELT-RBF (3 log n)", "pelt_rbf_call"),
         ("Pettitt rank test (alpha=0.05)", "pettitt_call"),
@@ -388,7 +388,7 @@ def main() -> None:
 
     # Write concise Markdown report
     md_lines = [
-        "# Benchmark Externe vs État de l'Art — UNIVERSAL_LOG v7.4.0",
+        "# Benchmark Externe vs État de l'Art — UNIVERSAL_LOG v7.5.0",
         "",
         "Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 contrôles négatifs** (bruit blanc, AR(1), marche aléatoire, levure, BOLD cortical, météo horaire/journalière) et **10 transitions connues** (synthétiques, réelles et physiques haute résolution : Ising 2D `L=24`, Kuramoto `N=120`, logistique).",
         "",
