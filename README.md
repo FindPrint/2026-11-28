@@ -42,7 +42,7 @@
 
 ```bash
 # Install from PyPI (import name: universal_log)
-pip install universallog
+pip install universal-log-ts
 
 # Or editable local install from source
 pip install -r requirements.txt
