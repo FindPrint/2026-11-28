@@ -41,6 +41,10 @@
 ### Editable / Local Install
 
 ```bash
+# Install from PyPI (import name: universal_log)
+pip install universallog
+
+# Or editable local install from source
 pip install -r requirements.txt
 pip install -e ".[dev]"
 ```

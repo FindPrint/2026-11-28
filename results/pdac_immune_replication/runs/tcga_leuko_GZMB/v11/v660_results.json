@@ -1,0 +1,227 @@
+{
+  "version": "v6.6.0-holographic-calibrated",
+  "status": "ok",
+  "elapsed_seconds": 2.65,
+  "metadata": {
+    "csv_path": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\pdac_immune_replication\\runs\\tcga_leuko_GZMB\\series.csv",
+    "data_hash_sha256": "e564b550d0d16a1b5f12f256be021a7b766e9314556f746e08249419e5a5e445",
+    "control": "leuko_methyl",
+    "target": "GZMB",
+    "n": 150,
+    "seed": 42,
+    "n_null": 39
+  },
+  "threshold": {
+    "T0_raw": 0.269525100199603,
+    "T0_pct": 56.38,
+    "cohen_d": 0.9303464664567614,
+    "p_scan": 0.5522388059701493,
+    "cascade": {
+      "status": "ok",
+      "T_minus2": {
+        "idx": 83,
+        "control_value": 0.268879978698861,
+        "metric_value": 2594151.063823934,
+        "absolute_metric": 2594151.063823934,
+        "derivative_order": "F2"
+      },
+      "T_minus1": {
+        "idx": 17,
+        "control_value": 0.096681489032595,
+        "metric_value": -1463.4549373518166,
+        "absolute_metric": 1463.4549373518166,
+        "derivative_order": "F1"
+      },
+      "T0": {
+        "idx": 84,
+        "control_value": 0.269525100199603,
+        "f1_velocity": 4663.821256839481,
+        "f2_acceleration": -7204880.442777008,
+        "derivative_order": "F1+F2"
+      },
+      "T_plus1": {
+        "idx": 85,
+        "control_value": 0.269569571556175,
+        "metric_value": 4300.253876088253,
+        "absolute_metric": 4300.253876088253,
+        "derivative_order": "F1"
+      },
+      "T_plus2": {
+        "idx": 86,
+        "control_value": 0.269727226287263,
+        "metric_value": -14896278.124223536,
+        "absolute_metric": 14896278.124223536,
+        "derivative_order": "F2"
+      },
+      "derivative_specification": "gradient(y_smooth, p_coord); gradient(F1, p_coord)",
+      "smoothing": "Gaussian",
+      "gaussian_sigma": 2.0
+    }
+  },
+  "holographic_tension_calibrated": {
+    "version": "v6.6.0-holographic-calibrated",
+    "control_col": "leuko_methyl",
+    "n_samples": 150,
+    "phi_lag1": 0.338,
+    "D_vector": {
+      "d_sat": 1.6055,
+      "d_crit": 1.8146,
+      "d_div": 2.1222,
+      "H0_UnionFind": 2.1222
+    },
+    "Delta_tension": 0.5167,
+    "Delta_calibrated_perm": {
+      "null_median": 0.4205,
+      "shift": 0.0961,
+      "z": 0.45,
+      "p": 0.4
+    },
+    "Delta_calibrated_ar1": {
+      "null_median": 0.5276,
+      "shift": -0.011,
+      "z": -0.05,
+      "p": 0.925
+    },
+    "T_gap_calibrated_perm": 0.4815,
+    "triangulation": {
+      "preset": "default",
+      "trio": [
+        "Higuchi",
+        "InformationD1",
+        "LevinaBickel"
+      ],
+      "trio_values": {
+        "Higuchi": 1.9941,
+        "InformationD1": 1.609,
+        "LevinaBickel": 2.0304
+      },
+      "trio_gap_E": 0.0363,
+      "trio_calibrated_perm": {
+        "null_median": 0.0367,
+        "shift": -0.0004,
+        "z": -0.01,
+        "p": 0.975
+      },
+      "trio_calibrated_ar1": {
+        "null_median": 0.139,
+        "shift": -0.1027,
+        "z": -1.29,
+        "p": 0.15
+      }
+    },
+    "dominant_regime": "null_indistinguishable",
+    "dominant_regime_relative": "null_indistinguishable|control=leuko_methyl",
+    "regime_note": "Indistinguable d'une permutation aléatoire (bruit blanc) : aucun régime structurel affirmé.",
+    "relative_layer": {
+      "z_by_estimator": {
+        "Higuchi": -0.0104,
+        "Katz": 0.6995,
+        "Petrosian": -0.4439,
+        "Sevcik": -0.2086,
+        "BoxCounting": -0.1692,
+        "DFA": -0.6349,
+        "CorrelationD2": -0.2177,
+        "GrassbergerProcaccia": 0.2748,
+        "InformationD1": -0.1873,
+        "TwoNN": -0.0928,
+        "FisherDimension": 4.2324,
+        "LevinaBickel": 0.0063,
+        "PCA_Participation": 0.2196,
+        "LocalPCA": 0.8949,
+        "GraphCluster": -0.5987,
+        "H0_UnionFind": 0.0484,
+        "SpectralBeta": -0.6666,
+        "Hurst": -0.4598,
+        "SampleEn": -0.0331,
+        "PermutationEntropy": -0.4705,
+        "LyapunovRosenstein": -0.9055,
+        "KolmogorovLZ": -0.5058,
+        "Autocorr1": -0.7711
+      },
+      "cohen_between_classes": {
+        "saturation_vs_divergence": 0.4886,
+        "saturation_vs_criticality": 0.6989,
+        "criticality_vs_divergence": -0.4862
+      }
+    },
+    "estimators": {
+      "Higuchi": 1.99411,
+      "Katz": 3.5396,
+      "Petrosian": 1.05044,
+      "Sevcik": 1.56259,
+      "BoxCounting": 1.64844,
+      "DFA": 0.63447,
+      "CorrelationD2": 1.54274,
+      "GrassbergerProcaccia": 2.61486,
+      "InformationD1": 1.60897,
+      "TwoNN": 1.81461,
+      "FisherDimension": 11.23057,
+      "LevinaBickel": 2.0304,
+      "PCA_Participation": 2.49488,
+      "LocalPCA": 3.96488,
+      "GraphCluster": 0.71333,
+      "H0_UnionFind": 2.12219,
+      "SpectralBeta": 0.56561,
+      "Hurst": 1.01586,
+      "SampleEn": 1.94474,
+      "PermutationEntropy": 0.99242,
+      "LyapunovRosenstein": 0.0455,
+      "KolmogorovLZ": 0.91565,
+      "Autocorr1": 0.33799
+    }
+  },
+  "L7b_robustesse": {
+    "version": "L7b-ROBUSTESSE-v6.6.0",
+    "verdict": "REJETE_NUL",
+    "lecture": "Signal rejeté par permutation ou dérive autocorrélée composée — ne pas interpréter comme rupture.",
+    "checks": {
+      "scan_permutation": {
+        "statut": "FAIL",
+        "detail": "|d|=0.93, p_scan=0.5522"
+      },
+      "stabilite_multi_fenetres": {
+        "statut": "PASS",
+        "detail": "stability=0.89 (seuil 0.60)"
+      },
+      "surrogate_autocorrele": {
+        "statut": "FAIL",
+        "detail": "model=ar1, p=0.6418"
+      },
+      "coherence_split_half": {
+        "statut": "PASS",
+        "detail": "opposite_significant=False"
+      },
+      "controle_monotone": {
+        "statut": "PASS",
+        "detail": "|rho|=0.56"
+      }
+    }
+  },
+  "csd_consensus": {
+    "status": "ok",
+    "window": 30,
+    "rho_variance": 0.0803,
+    "p_variance": 0.35,
+    "rho_ar1": 0.6895,
+    "p_ar1": 0.05,
+    "csd_detected": false
+  },
+  "estimator_redundancy": {
+    "status": "ok",
+    "n_windows": 14,
+    "mean_abs_spearman": 0.4294,
+    "n_redundant_pairs_ge_085": 2,
+    "top_redundant_pairs": [
+      {
+        "a": "Higuchi",
+        "b": "DFA",
+        "rho": -0.912
+      },
+      {
+        "a": "DFA",
+        "b": "Autocorr1",
+        "rho": 0.881
+      }
+    ]
+  }
+}

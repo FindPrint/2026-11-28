@@ -37,7 +37,7 @@
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
 | **Voie 3 — Monolithe `.py`** | 6 250 lignes (249.4 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.py` · `2761ea6655bc` |
 | **Voie 3 — Monolithe `.ipynb`** | notebook JSON (310.7 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb` · `a1b51873a9d2` |
-| **Suite de tests & benchmarks** | 19 scripts (5 fichiers `pytest`) | `tests/` |
+| **Suite de tests & benchmarks** | 20 scripts (5 fichiers `pytest`) | `tests/` |
 | **Outils de build & audit** | 8 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
@@ -362,6 +362,15 @@ Sans modifier aucun fichier dans `FindPrint/tlogNext-pdac-phase2` ni `FindPrint/
 - **Gradient immunitaire `ESTIMATE ImmuneScore → CD8A` (`n=178`) :** signal le plus marqué de l'audit (`d=+1.391`, `ar1 p=0.025`, **Voie 1.1 = `ROBUSTE`** vs nul `REJETE_NUL`), restant prudemment **Grade D** après correction Holm multi-canaux (`p_adj=0.102`).
 - **Biophysique HP35 (`n=1000`) :** `Fraction_Native_Contacts_Q` (**Grade C**, `T0=106.0`, `p_adj=0.002`) et `RMSD` (`p_adj=0.002`, seul signal de l'audit classé `nonlinear_criticality` par Voie 1.1).
 
+#### 8.11.1 Réplication multi-cohortes du gradient immunitaire PDAC (`tests/run_pdac_immune_replication.py`, 33 séries, 4 cohortes)
+
+Pour vérifier si le signal `ESTIMATE → CD8A` se comporte comme une rupture discrète réplicable hors-TCGA, **33 analyses en lecture seule** (`CD8A`, `CD8B`, `GZMB`, `IFNG`/`PRF1`) ont été exécutées sur **4 cohortes PDAC indépendantes** (`TCGA-PAAD n=178`, `GEO GSE71729 n=145`, `GEO GSE62452 n=69`, `ICGC PACA-AU n=70`) selon 4 axes (`ESTIMATE_pub`, `leuko_methyl`, axe microenvironnemental non circulaire `microenv_LOFO` excluant les gènes cytotoxiques, et ordre `KRAS_step`) + contrôles nuls appariés + `predict_universal()` ([`results/pdac_immune_replication/pdac_immune_report.md`](results/pdac_immune_replication/pdac_immune_report.md)) :
+
+- **Gradient biologique continu répliqué sur 4/4 cohortes :** forte co-expression monotone Spearman $\rho$ entre microenvironnement immun et `CD8A` (`TCGA +0.799`, `GSE71729 +0.648`, `ICGC +0.610`, `GSE62452 +0.424`) ; anti-corrélation systématique `KRAS → CD8A` (`-0.15` à `-0.35`).
+- **Absence de seuil discret de transition de phase :** **`0/24` Grade A/B** en Voie 3 (`1` Grade C : `TCGA ESTIMATE → CD8B` `d=+1.48`, `p_adj=0.0345` ; `23` Grade D), `ROBUSTE` sur Voie 1.1 uniquement sur `TCGA ESTIMATE CD8A/CD8B` (`0/16` sur `leuko_methyl` et les 3 cohortes externes), contrôles nuls `ESTIMATE`/`leuko` rejetés en **D** (`ρ ≈ 0`), et verrou **`predict_universal()` = `refused`** (`motifs = 0`) sur les 6 réplications `CD8A`.
+- **Conclusion méthodologique claire :** l'infiltration cytotoxique CD8 dans le PDAC est un **gradient continu**, pas une bascule discrète `T0` — validant l'usage de modèles continus plutôt que d'un détecteur de seuil unique.
+
+
 ### 8.12 Écosystème complet des 14 dépôts GitHub `FindPrint` & Archives théoriques (Propositions 2 & 3)
 
 - **Archive historique en lecture seule (`theory/historical_archive/`) :** rassemble localement les textes fondateurs `TLOG_Tlog_n_d_d4log_n.txt`, `TLOG_InverseTlog_n_d_d4log_n.txt`, `ULR_CONTRAT_D_TLOG_ET_CALIBRATION.md` et `ULR_D_KIND_TAXONOMIE_V5_8.md` (avec empreintes SHA-256).
@@ -464,6 +473,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-28 21:11 UTC` | `v7.6.0` | **Réplication immunitaire PDAC 4 cohortes en lecture seule (33 séries, TCGA/GSE71729/GSE62452/ICGC) :** co-expression monotone CD8A répliquée sur 4/4 cohortes (`ρ=+0.42..+0.80`), mais `0/24` seuil discret A/B en Voie 3 (`1 C` TCGA `ESTIMATE→CD8B`, `23 D`, `predict_universal()=refused`) — confirme un gradient immun continu et non une bascule `T0` ; ajout du workflow OIDC `.github/workflows/publish-pypi.yml`. |
 | `2026-11-28 20:41 UTC` | `v7.6.0` | **Release v7.6.0 (Propositions 1–4 complétées dans ce dépôt uniquement) :** (4) Correction de biais fini Kendall/Marriott–Pope sans toucher aux portes gelées : FPR nul Monte Carlo divisé par deux à **`3/210 = 1,4 %`** (7 régimes tous `< 5 %`), 6e holdout aveugle `v7.6.0` **`4/4` strictement D** (`0/15` faux A/B sur 5 générations), `37/37 pytest`, `20/20 --self-test`, SOTA `0/10` FPR ; (1) Audit croisé en lecture seule des 10 séries PDAC/HP35 (`2/2` nuls en D, `5/5` seuils locaux KRAS/MTAP en D, `ESTIMATE CD8A` `ROBUSTE` Voie 1.1) ; (2) Archive historique `theory/historical_archive/`, `.gitattributes` (Python), brouillon profil GitHub ; (3) Preprint PDF `paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`, `CITATION.cff`, `.zenodo.json`, wheel/sdist PyPI `twine check PASSED`. |
 | `2026-11-28 20:00 UTC` | `v7.5.0` | **Options A–D complétées sur cœur `v7.5.0` gelé :** (A) Calibration Monte Carlo 430 trajectoires (`6/210 = 2,9 %` FPR agrégé, IC 95 % `[1,3 %, 6,1 %]` vs `37,6 %–67,1 %` SOTA ; `95–100 %` TPR sur sauts/saisonniers/pentes) ; (B) Vitrine GitHub Pages `docs/index.html` (10 rapports HTML5/SVG embarqués) + badges CI/Release/Colab ; (C) Preprint `paper/paper.md` + `paper/paper.bib` + 4 figures 300 DPI ; (D) 4 études de cas réels externes (NASA GISTEMP C, NOAA CH4 D, USGS M≥6.0 D `T_log=+0.02`, OWID CO2/hab C `1957`). |
 | `2026-11-28 19:34 UTC` | `v7.5.0` | **Release v7.5.0 (Options 1–3 complétées) :** (1) Réplication aveugle `H0_UnionFind` sur 26 séries inédites vs IAAFT (`0/13 = 0 % FPR`, `3/13 = 23,1 % TPR` sur Hénon/Tent/Van der Pol) ; (2) Durcissement `v7.5.0` sans toucher aux portes gelées (`vol_arima_0_1_0` brut-vers-volatilité + fallback autonome `H0_UnionFind` dans `PersistentHomology`) : SOTA **`0/10 = 0,0 % FPR`** (vs 40–90 %), `37/37 pytest`, `20/20 --self-test`, 19 réels identiques (`2 A, 2 B, 9 C, 6 D`), 9 synthétiques (`4 A, 2 C, 3 D`), holdout aveugle `v7.5.0` 7/7 SHA-256 (`0/4` faux A/B, `3/4` NEG-CTRL en D) ; (3) Vitrine NOAA Mauna Loa CO2 1958–2026 (`n=824`, Voie 3 Grade D + Voie 1.1 `REJETE_NUL` + `H0=1.397`). |
