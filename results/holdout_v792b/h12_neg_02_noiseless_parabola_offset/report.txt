@@ -1,0 +1,19 @@
+UNIVERSAL_LOG v7.9.2-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 220 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.52 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=1.00, p_ar1=1.000 > 0.05) — break may be autocorrelation/random-walk artifact; strong monotonic trend Spearman rho=1.00 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): t = 10.79 | effect_d = 3.383 CI95% [2.810, 4.258] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 1e+06 | post_stat = 1e+06
+Direction L1: up | Regime L3: pre | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (197/23 pts, 3 dimension estimators):
+  Sevcik                  : left=1.0634  right=1.0916  delta=+0.0282
+  Higuchi                 : left=1.0000  right=1.0000  delta=-0.0000
+  Katz                    : left=1.0000  right=1.0000  delta=+0.0000
+Evaluated channels (m=4): level=10.794520547945204 (d=3.38, p_adj=0.0020) | jump=10.027397260273972 (d=0.58, p_adj=1.0000) | slope=7.890410958904109 (t=46.17, p_adj=1.0000) | vol=4.054794520547945 (d=-3.26, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes): []
+Multi-threshold segmentation (5 breaks): [3.836, 4.822, 6.082, 7.616, 9.589]
+Walk-forward persistence (strictly causal, past-only detector/window/refit): 1.0 (voted=4, abstained=0, conservative=1.0) | Multi-window stability: 0.523152200979588
+Rename invariance: True (P3)
+Axis regularity: regular (dt_cv=0.000, dt_ratio=1.00, slope_units=per_unit_t)
+Manifest: sha256=d62eaebfadbf055a... values_sha256=a3bd4ac554b16e35... seed=42 mode=fast elapsed=0.57s
+Limits: detection + falsification only. Independent replication required before action.

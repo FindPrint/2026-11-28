@@ -1,0 +1,23 @@
+UNIVERSAL_LOG v7.9.2-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 220 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.04 < 0.6; VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.373 > 0.05) — break may be autocorrelation/random-walk artifact; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (volatility_shift): t = 223 | effect_d = -0.764 CI95% [-1.047, -0.486] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (volatility_deviation_mean): pre_stat = 0.1034 | post_stat = 0.05618
+Direction L1: down | Regime L3: transition | Signal L4: moderate | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (127/93 pts, 13 dimension estimators):
+  TwoNN                   : left=2.2794  right=1.6776  delta=-0.6018
+  LocalPCA                : left=3.2582  right=2.6584  delta=-0.5997
+  Katz                    : left=2.1030  right=1.5086  delta=-0.5943
+  GrassbergerProcaccia    : left=2.1083  right=1.7779  delta=-0.3304
+  CorrelationD2           : left=1.1841  right=0.9488  delta=-0.2353
+  BoxCounting             : left=1.5112  right=1.3207  delta=-0.1904
+  PCA_Participation       : left=1.2073  right=1.0550  delta=-0.1523
+  InformationD1           : left=1.4393  right=1.2998  delta=-0.1395
+Evaluated channels (m=4): level=339.0 (d=4.32, p_adj=0.0020) | jump=89.0 (d=-4.66, p_adj=0.1244) | slope=175.0 (t=8.89, p_adj=0.0299) | vol=223.0 (d=-0.76, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes): []
+Walk-forward persistence (strictly causal, past-only detector/window/refit): 1.0 (voted=4, abstained=0, conservative=1.0) | Multi-window stability: 0.04123950994356329
+Rename invariance: True (P3)
+Axis regularity: irregular (dt_cv=0.551, dt_ratio=4.00, slope_units=per_unit_t)
+Manifest: sha256=928aa6907c6cc38e... values_sha256=c7c9db0d73ec1481... seed=42 mode=fast elapsed=0.61s
+Limits: detection + falsification only. Independent replication required before action.
