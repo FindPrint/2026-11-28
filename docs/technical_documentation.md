@@ -153,9 +153,9 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
 
 ---
 
-## Walk-Forward Validation
+## Walk-Forward Validation (`v7.9.0` Scope)
 
-`walk_forward(ds, best_scan, cfg, n_splits=5)` trains the threshold detector strictly on past data `[:train_end]` and evaluates on the unseen future slice `[edges[s+1]:edges[s+2]]`. Low-confidence splits abstain and are tracked separately in `mean_f1_conservative = successes / (trials + abstentions)`.
+`walk_forward(ds, best_scan, cfg, n_splits=5)` evaluates the **temporal persistence of the detector chosen on the full series** (`detector_selection_scope = "full_series"`). Within each expanding split, channel preprocessing (harmonic deseasonalization, volatility scaling) and threshold fitting run strictly on the past prefix `[:train_end]` and project onto the future slice `[edges[s+1]:edges[s+2]]`. However, because `analyze()` selects the detector channel and window on the complete series beforehand, the end-to-end walk-forward check is **not strictly causal** (past-only detector/window selection is scheduled for `v7.9.1`). Reports `persistence_rate` (with `mean_f1` retained as a backward-compatible alias; not event-matched breakpoint F1) and tracks abstentions explicitly in `persistence_rate_conservative = successes / (trials + abstentions)`.
 
 ---
 
@@ -175,7 +175,7 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
 
 Adds calibrated $T_{\log}$ (25 permutations), L7 sliding-window segment interactions (the expensive part: ~8s on yeast), and unlocks `predict_universal()` examination. The L5 roughness contrast is also present and merged with the full estimator output.
 
-`predict_universal(analyses, question)` stays **refused** unless `>= 5` analyses share an explicit `question_id` and `protocol_id`, all achieve Grade A or B, share a complementary estimator pair across `>= 3` replications, and pass held-out segment checks. The refusal on fMRI and occupancy temperature is the solid part. The 3 motifs on occupancy light do not constitute a validation of the method.
+`predict_universal(analyses, question)` stays **refused** unless `>= 5` distinct analyses (strictly deduplicated by object ID, canonical `values_hash_sha256`, and `replication_id` in `v7.9.0`) share an explicit `question_id` and `protocol_id`, all achieve Grade A or B, share a complementary estimator pair across `>= 3` replications, and pass held-out segment checks. **Exploratory status (`v7.9.0`):** while `train_only_informativeness` excludes the held-out last segment, candidate complementary pairs are still chosen from peaks computed across **all** segments (`motif_selection_scope`), so L7 motif validation remains exploratory until pre-holdout pair selection is implemented in `v7.9.1`. The refusal on fMRI and occupancy temperature is the solid part. The 3 motifs on occupancy light do not constitute a validation of the method.
 
 ---
 

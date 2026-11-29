@@ -226,6 +226,7 @@ def make_fig3_h0_and_holdouts() -> Path:
         ("v7.6.0", ROOT / "results/holdout_v760/holdout_blind_results.csv", "csv"),
         ("v7.7.0", ROOT / "results/holdout_v770/holdout_v770_summary.json", "json"),
         ("v7.8.0", ROOT / "results/holdout_v780/holdout_v780_summary.json", "json"),
+        ("v7.9.0", ROOT / "results/holdout_v790/holdout_v790_summary.json", "json"),
     ]
     cohorts: List[str] = []
     pct_d: List[float] = []
@@ -245,7 +246,7 @@ def make_fig3_h0_and_holdouts() -> Path:
             payload = json.loads(path.read_text(encoding="utf-8"))
             for r in payload.get("results", []):
                 if str(r.get("role", "")).upper().startswith("NEG"):
-                    grades.append(str(r.get("single_grade", "")).strip().upper())
+                    grades.append(str(r.get("single_grade") or r.get("grade") or "").strip().upper())
         n_neg = len(grades)
         if n_neg == 0:
             continue

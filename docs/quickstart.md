@@ -1,4 +1,4 @@
-# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.8.1)
+# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.9.0)
 
 Get from installation to your first falsified threshold, multi-regime, and multivariate report in under 5 minutes.
 *(Parquet input files require `pyarrow` or `fastparquet`; install `pip install "universal-log-ts[bench]"` to include both `pyarrow` and `ruptures` for benchmark reproduction.)*
@@ -126,11 +126,14 @@ print(mv["verdict"], "@ T0 =", mv["control_value"], "| p_surr =", mv["p_multivar
 |---|---|---|
 | **A** | Strong evidence under the protocol (passes effect size, Holm scan null, white-noise/shuffled/AR/ARIMA surrogates, multi-window stability, split-half consistency, and walk-forward validation) | Candidate for independent replication on unseen data |
 | **B** | Moderate evidence (passes core falsification with minor boundary caveats, e.g., shape break on monotone axis) | Worth further domain verification |
-| **C** | Weak / exploratory evidence (e.g., reversible shock, low walk-forward F1, or borderline surrogate) | **Do not base decisions on this threshold** |
+| **C** | Weak / exploratory evidence (e.g., reversible shock, low walk-forward persistence rate, or borderline surrogate) | **Do not base decisions on this threshold** |
 | **D** | No evidence (rejected by Holm scan null or compound autocorrelation/drift falsification) | **Do not announce a threshold** |
 
 ---
 
-## 5. Scientific Non-Claims
+## 5. Scientific Non-Claims & Known Scope (`v7.9.0`)
 
 `UNIVERSAL_LOG` is strictly a statistical detection and falsification instrument. It is **not** causal proof, **not** a medical diagnostic tool, and **not** financial advice. Even a Grade A detection requires independent replication before any decision or claim.
+
+- **Walk-forward scope (`v7.9.0`):** `walk_forward()` measures the **temporal persistence of the detector chosen on the full series** (per-split preprocessing and threshold refit on the past prefix only; detector channel and window selection on the full series are not causal — past-only selection is scheduled for `v7.9.1`).
+- **L7 motifs (`v7.9.0`):** `L7` complementary estimator motifs in `predict_universal()` remain **exploratory** (training scores exclude the last segment, while candidate pairs are chosen from peaks computed across all segments — pre-holdout pair selection is scheduled for `v7.9.1`).

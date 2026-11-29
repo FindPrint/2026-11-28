@@ -245,8 +245,10 @@ def run_regression_tests() -> Dict[str, Any]:
             f"grade={r_cad['grade']['grade']} axis={r_cad['universal_contract']['axis_regularity']}",
         )
         _check(
-            "v7.9.0 causal walk-forward persistence_rate present",
-            wf.get("causal_prefix_preprocessing") is True and "persistence_rate" in wf,
+            "v7.9.0 walk-forward persistence_rate + scope (detector chosen on full series) present",
+            wf.get("causal_prefix_preprocessing") is True
+            and "persistence_rate" in wf
+            and wf.get("detector_selection_scope") == "full_series",
         )
         _check(
             "v7.9.0 predict_universal refuses 5 identical copies",

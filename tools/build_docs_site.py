@@ -45,6 +45,8 @@ def copy_curated_reports() -> List[Dict[str, str]]:
         ("holdout_v770_ar1", "Holdout v7.7.0: AR(1) 0.90 Control", "Grade D", "NEG-CTRL rejected: Single D, Multi k=0", "results/holdout_v770/holdout_v770_neg_ar1_090_n240/report.html"),
         ("holdout_v780_mv_boxcar", "Holdout v7.8.0: 3-Ch 2-Break Boxcar (Multi + MV)", "Multi+MV", "Shaded SVG regimes @ [90, 190] + MV confirmed", "results/holdout_v780/holdout_v780_pos_mv_boxcar_2break/report.html"),
         ("holdout_v780_mv_ar1", "Holdout v7.8.0: 3-Ch Correlated AR(1) 0.90", "Grade D", "NEG-MV rejected: Single D, Multi k=0, MV p=0.935", "results/holdout_v780/holdout_v780_neg_mv_ar1_090_3ch/report.html"),
+        ("holdout_v790_slope_irreg", "Holdout v7.9.0: True Slope Break (4x Irregular Cadence)", "Grade B", "Physical-axis OLS slope_break @ 55.5 (err 0.5)", "results/holdout_v790/h9_pos_07_true_slope_steepen_irreg/report.html"),
+        ("holdout_v790_cadence_neg", "Holdout v7.9.0: 5x Cadence-Jump Constant Line (NEG)", "Grade C", "Rejected (no false A/B); axis_regularity=irregular", "results/holdout_v790/h9_neg_02_cadence_jump_5x_line/report.html"),
     ]
     # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
     cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
@@ -87,6 +89,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     h770 = json.loads(h770_path.read_text(encoding="utf-8")) if h770_path.exists() else {}
     h780_path = ROOT / "results/holdout_v780/holdout_v780_summary.json"
     h780 = json.loads(h780_path.read_text(encoding="utf-8")) if h780_path.exists() else {}
+    h790_path = ROOT / "results/holdout_v790/holdout_v790_summary.json"
+    h790 = json.loads(h790_path.read_text(encoding="utf-8")) if h790_path.exists() else {}
     sota_mr_path = ROOT / "results/sota_multi_regime/sota_multi_regime_summary.json"
     sota_mr = json.loads(sota_mr_path.read_text(encoding="utf-8")) if sota_mr_path.exists() else {}
     mv_mc_path = ROOT / "results/mc_multivariate/mc_multivariate_summary.json"
@@ -167,6 +171,21 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"<td><code>{_esc(r['cohen_d'])}</code></td>"
             f"<td><code>{_esc(r['surrogate_model'])}</code> (p={_esc(r['surrogate_p'])})</td>"
             f'<td><span class="badge badge-{g.lower()}">Grade {_esc(g)}</span></td>'
+            f"</tr>"
+        )
+
+    h790_rows = []
+    for r in h790.get("results", []):
+        sg = str(r.get("grade", "D"))
+        verdict_cls = "badge-a" if r.get("passed") else "badge-c"
+        verdict_txt = "PASS" if r.get("passed") else "FAIL (kept as-is)"
+        h790_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(r['id'])}</strong><br><small>axis={_esc(r['axis_regularity'])}, n={_esc(r['n_valid'])}</small></td>"
+            f"<td><code>{_esc(r['role'])}</code></td>"
+            f'<td><span class="badge badge-{sg.lower()}">Grade {_esc(sg)}</span> <code>{_esc(r["detector"])}</code> (d={_esc(r["cohen_d"])}, p_adj={_esc(r["p_adj"])})</td>'
+            f'<td><span class="badge {verdict_cls}">{verdict_txt}</span></td>'
+            f"<td><small>{_esc(r.get('note', ''))}</small></td>"
             f"</tr>"
         )
 
@@ -265,15 +284,16 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.8.1</h1>
-    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(0,1,0) / ARIMA(1,1,0) / raw-to-volatility surrogates, calibrated falsified <code>detect_multi_regime()</code> (vs <code>ruptures</code>), Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG multi-regime reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.9.0</h1>
+    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with canonical numeric <code>values_hash</code> P3 invariance, <code>B=100</code> vectorized nulls, physical-axis OLS <code>slope_break</code> + smooth quadratic curvature guard (<em>H</em><sub>0,quad</sub>), Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(0,1,0) / ARIMA(1,1,0) / raw-to-volatility surrogates, calibrated falsified <code>detect_multi_regime()</code> (vs <code>ruptures</code>), Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
       <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
       <a class="cta" href="{colab1}" target="_blank" rel="noopener">Colab 01: Quickstart</a>
       <a class="cta" href="{colab2}" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
       <a class="cta" href="{colab3}" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
-      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.8.1_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.8.1)</a>
+      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.9.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.9.0)</a>
+      <a class="cta" href="{repo}/blob/main/results/v790_ablation/v790_before_after_report.md" target="_blank" rel="noopener">v7.9.0 Before/After (910 Runs)</a>
       <a class="cta" href="{repo}/blob/main/docs/audits/2026-11-29_audit_v7.8.0_d02275d.md" target="_blank" rel="noopener">External Audit (v7.8.0)</a>
       <a class="cta" href="{repo}/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
       <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
@@ -285,7 +305,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     <div class="kpi">
       <div class="kpi-val">{100*ul_sota['FPR']:.1f}% FPR</div>
       <div class="kpi-lbl">External SOTA Single-Break ({ul_sota['FP']}/{ul_sota['N_neg']} NEG-CTRL)</div>
-      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%])</div>
+      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, v7.9.0 Signal A/B: 129/220)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">3.8% vs 45–87%</div>
@@ -294,13 +314,13 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     </div>
     <div class="kpi">
       <div class="kpi-val">{mv_v780_fpr:.1f}% vs {mv_iid_fpr:.1f}%</div>
-      <div class="kpi-lbl">Multivariate Cholesky Surrogate (v7.8.0)</div>
+      <div class="kpi-lbl">Multivariate Cholesky Surrogate (v7.8.0+)</div>
       <div class="kpi-sub">23.7&times; FPR reduction on 180 correlated K=3 nulls (r=0.70) · 100.0% (60/60) true-break TPR, med err 0.0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 23</div>
+      <div class="kpi-val">0 / 29</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 7 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.8.0) + 0/8 false multi + 0/4 false MV + 4/4 exact-k</div>
+      <div class="kpi-sub">Across 8 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.9.0) · v7.9.0 holdout: 0/6 NEG, 2/2 irregular slope breaks, 12/13 (SNR=1.4 probe Grade C)</div>
     </div>
   </div>
 
@@ -361,6 +381,25 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       </thead>
       <tbody>
         {"".join(sota_mr_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>9th Pre-Committed Two-Commit SHA-256 Blind Holdout (v7.9.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Frozen in Commit 1 (<code>2abec87</code>, 25/25 SHA-256 hashes verified intact) and evaluated single-look in Commit 2 (<code>6c532ea</code>): <strong>0/6</strong> false Grade A/B on unseen regular/irregular lines, smooth exponential/cubic curves, and 3-ch AR(1) (95% Wilson upper bound 31.1%), <strong>2/2</strong> true irregular-cadence slope breaks recovered to Grade B (errors 0.5 &amp; 1.9 units), <strong>2/2</strong> seasonal &amp; NaN steps to Grade A, exact bit-for-bit P3 rename match, and <strong>1 openly reported failure</strong> on the weak SNR=1.4 boundary probe (Grade C, kept without post-hoc tuning: <strong>12/13</strong> criteria passed).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series (v7.9.0)</th>
+          <th>Role</th>
+          <th>Grade &amp; Detector</th>
+          <th>Criterion</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(h790_rows)}
       </tbody>
     </table>
   </section>
@@ -442,8 +481,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <section>
-    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit + 4-Cohort Immune Replication</h2>
-    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans rejected to Grade D. Follow-up 4-cohort immune replication (33 series across TCGA-PAAD, GSE71729, GSE62452, ICGC PACA-AU) confirms a continuous CD8+ gradient (Spearman &rho; = +0.42 to +0.80) without a discrete binary phase transition (0/24 Grade A/B).</p>
+    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit + 4-Cohort Immune Replication (v7.9.0 Corrected)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 archived TCGA nulls + <strong>40/40 pre-committed patient-level <code>CD8A</code> permutations (zero |&rho;| filtering; &rho; &isin; [&minus;0.313, +0.271]) rejected to Grade D (0/40 A/B)</strong>. Real 4-cohort immune gradients (TCGA-PAAD, GSE71729, GSE62452, ICGC PACA-AU) confirm a monotone association (&rho; = +0.25 to +0.80) without a discrete Grade A/B threshold under this protocol (0/24 Grade A/B, <code>predict_universal() = refused</code>).</p>
     <table>
       <thead>
         <tr>
@@ -462,7 +501,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <footer>
-    <strong>Scientific Non-Claims:</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
+    <strong>Scientific Non-Claims &amp; Scope (v7.9.0):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Walk-forward evaluates the temporal persistence of the detector chosen on the full series (not strictly causal end-to-end), and L7 motifs remain exploratory. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
   </footer>
 </div>
 <script>

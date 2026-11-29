@@ -15,13 +15,13 @@ Source module SHA-256 (provenance):
   detection      3ddd7c22f56e74e7f6b336d06b4a43503564aedbf9f40ae6a124233c4c20599c  (1306 lines)
   estimators     431e6e429b932cbc36dee57f33065359f0070f24088f199affad277e1251d430  (984 lines)
   diagnostics    147b7dc2bb340319f3c414e11fb2c98d417808973b352923dbae8629b6575430  (342 lines)
-  falsification  f66d422c2f962b53aeaee4f5dbb6a8ea672e71ef315941e51d5706e05080e10f  (1473 lines)
+  falsification  2b689146b97fa6d6fe7c8aec15b643cbf07868541124f76b1405b4424e56a7e1  (1486 lines)
   levels         e1345fd6aa9049b8979fd26aa95a750533a41f172d1772ad15ba8860130e8a63  (582 lines)
-  report_html    b8223ebbfdfcb214ddb7e43ef67f7c0e549b7525c2f088a25f877108e9d16e20  (842 lines)
-  prediction     08fe1511b6d1d9e48fd26b3b5d025c66705e9b4dca29d0802b36cf566ed1c6f9  (276 lines)
-  pipeline       c4ab2cb9f76700fd6a61c6886d5adc1c91db932afe86797eb51b3b6b97c472ca  (957 lines)
-  regression     692630973ea5b764bf038782e0b26d52c0575e06f9ec8d787ff1ef1e0f580d6d  (263 lines)
-  cli            4f808896d6eb7e97d6799106531b42ade54d55de0ab3863683976f7df9959b3e  (182 lines)
+  report_html    8991cd1bba3ed139e46dbe4f119833dc1f02b41677820b4106c0d30e00aad6e9  (842 lines)
+  prediction     ab3339d6ae988d648d63fdcc3feb8035f7936746d74099c1a79d8b37ae537122  (281 lines)
+  pipeline       3839fa0f7c197a7b0367aba2294fdfb9040bae4f63fa98ac5ce00194f5f93a0f  (957 lines)
+  regression     34adb36c0cc3feae66bf374e5b24ec1a194c1ad2cf6e99cdb9fdc57abba13bd0  (265 lines)
+  cli            3b0e3d7fc3c5c43633d230b509c3cbf0ed9c0b201c09744afb384684eb35e653  (183 lines)
 """
 from __future__ import annotations
 
@@ -3138,7 +3138,7 @@ def estimator_validation_suite(
     }
 
 # ==============================================================================
-# MODULE: falsification.py  (sha256 f66d422c2f962b53aeaee4f5dbb6a8ea672e71ef315941e51d5706e05080e10f)
+# MODULE: falsification.py  (sha256 2b689146b97fa6d6fe7c8aec15b643cbf07868541124f76b1405b4424e56a7e1)
 # ==============================================================================
 """Falsification suite, walk-forward validation, and conservative evidence grading."""
 
@@ -3878,11 +3878,14 @@ def walk_forward(
     cfg: UniversalConfig,
     n_splits: int = 5,
 ) -> Dict[str, Any]:
-    """Causal expanding-window persistence validation counting abstentions explicitly (v7.9.0).
+    """Expanding-window temporal persistence of the detector chosen on the full series (v7.9.0).
 
-    Fits any channel preprocessing (harmonic deseasonalization, volatility scaling) and
-    threshold strictly on the past prefix ``[:train_end]``, then projects onto the future
-    block ``[edges[s+1]:edges[s+2]]`` with zero future leakage.
+    Scope (v7.9.0, documented limitation): the detector channel and its window are
+    selected by ``analyze()`` on the COMPLETE series before this function runs, so the
+    overall walk-forward result is NOT causal. Within each split, channel preprocessing
+    (harmonic deseasonalization, volatility scaling) and the threshold are refit strictly
+    on the past prefix ``[:train_end]`` and projected onto the future block
+    ``[edges[s+1]:edges[s+2]]``. Past-only detector/window selection is planned for v7.9.1.
 
     Reports ``persistence_rate`` (fraction of voted splits whose future regime aligns with
     the post-break side learned on the past prefix), while retaining ``mean_f1`` as a
@@ -4080,9 +4083,17 @@ def walk_forward(
 
     total = trials + abstentions
     metric_def = (
-        "conditional regime-persistence rate across voted expanding-window splits "
-        "(mean_f1 retained as backward-compatible alias; not event-matched breakpoint F1)"
+        "temporal persistence of the detector chosen on the full series: conditional "
+        "regime-persistence rate across voted expanding-window splits (mean_f1 retained as "
+        "backward-compatible alias; not event-matched breakpoint F1)"
     )
+    scope_fields = {
+        "detector_selection_scope": "full_series",
+        "causal_scope": (
+            "per-split preprocessing and threshold refit on the past prefix only; "
+            "detector channel and window selected on the full series (not causal overall)"
+        ),
+    }
     if trials == 0:
         return {
             "status": "insufficient_splits",
@@ -4091,6 +4102,7 @@ def walk_forward(
             "n_voted": 0,
             "n_abstained": int(abstentions),
             "causal_prefix_preprocessing": True,
+            **scope_fields,
             "metric_definition": metric_def,
             "mean_precision": 0.0,
             "mean_recall": 0.0,
@@ -4112,6 +4124,7 @@ def walk_forward(
         "n_voted": int(trials),
         "n_abstained": int(abstentions),
         "causal_prefix_preprocessing": True,
+        **scope_fields,
         "metric_definition": metric_def,
         "mean_precision": float(rate),
         "mean_recall": float(rate),
@@ -5171,7 +5184,7 @@ def level_universal(
     return levels
 
 # ==============================================================================
-# MODULE: report_html.py  (sha256 b8223ebbfdfcb214ddb7e43ef67f7c0e549b7525c2f088a25f877108e9d16e20)
+# MODULE: report_html.py  (sha256 8991cd1bba3ed139e46dbe4f119833dc1f02b41677820b4106c0d30e00aad6e9)
 # ==============================================================================
 """Self-contained interactive HTML report generator for UNIVERSAL_LOG."""
 
@@ -5869,7 +5882,7 @@ def render_html_report(
     <div class="kpi"><div class="kpi-label">Threshold T0</div><div class="kpi-val">{_fmt(t0_val, '.4g')}</div><div class="kpi-sub">idx = {_esc(scan.get('idx', 'N/A'))}</div></div>
     <div class="kpi"><div class="kpi-label">Effect Size</div><div class="kpi-val">{_fmt(scan.get('cohen_d'), '.3f')}</div><div class="kpi-sub">CI95% [{_fmt(scan.get('cohen_d_ci_low'), '.3f')}, {_fmt(scan.get('cohen_d_ci_high'), '.3f')}]</div></div>
     <div class="kpi"><div class="kpi-label">p Holm (m={_esc(scan.get('n_channels_family', 1))})</div><div class="kpi-val">{_fmt(scan.get('p_channel_adjusted', scan.get('p_scan_null')), '.4f')}</div><div class="kpi-sub">p_screen={_fmt(scan.get('p_screen'), '.4f')} &middot; p_refined={_fmt(scan.get('p_refined'), '.4f')} ({_esc(scan.get('null_model', 'N/A'))})</div></div>
-    <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">{_fmt(wf.get('persistence_rate', wf.get('mean_f1')), '.3f')}</div><div class="kpi-sub">causal &middot; conservative = {_fmt(wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative')), '.3f')} (voted={_esc(wf.get('n_voted', wf.get('n_splits_used', 0)))}, abst={_esc(wf.get('n_abstained', wf.get('n_abstentions', 0)))})</div></div>
+    <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">{_fmt(wf.get('persistence_rate', wf.get('mean_f1')), '.3f')}</div><div class="kpi-sub">detector chosen on full series &middot; conservative = {_fmt(wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative')), '.3f')} (voted={_esc(wf.get('n_voted', wf.get('n_splits_used', 0)))}, abst={_esc(wf.get('n_abstained', wf.get('n_abstentions', 0)))})</div></div>
     <div class="kpi"><div class="kpi-label">Window Stability</div><div class="kpi-val">{_fmt(mw_info.get('stability'), '.3f')}</div><div class="kpi-sub">Spearman rho = {_fmt(trend_info.get('rho_control_target'), '.3f')}</div></div>
   </section>
 
@@ -5942,7 +5955,7 @@ def render_html_report(
       <div class="lvl"><strong>L4 Signal</strong><span>{_esc(l4.get('level', l4.get('status')))} (p_adj={_fmt(l4.get('p_channel_adjusted', l4.get('p_scan_null')), '.4f')})</span></div>
       <div class="lvl"><strong>L5 Roughness</strong><span>{f"{l5.get('n_estimators_evaluated', 0)} estimators, {l5.get('n_dimension_estimators_finite', 0)} finite dimension contrasts" if l5.get('status') == 'ok' else _esc(l5.get('status', 'N/A'))}</span></div>
       <div class="lvl"><strong>L6 Prediction Gate</strong><span>Locked outside analyze() — use predict_universal() (&ge;5 Grade A/B replications + L7 exploratory enabled)</span></div>
-      <div class="lvl"><strong>L7 Interactions (Exploratory)</strong><span>{_esc(l7.get('status', 'N/A')) if l7.get('status') != 'ok' else f"pairs={_esc(l7_sum.get('total_complementary_pairs', 'N/A'))}, segs={_esc(l7_sum.get('n_segments', 'N/A'))}"}</span></div>
+      <div class="lvl"><strong>L7 Interactions (Exploratory, motif choice sees all segments)</strong><span>{_esc(l7.get('status', 'N/A')) if l7.get('status') != 'ok' else f"pairs={_esc(l7_sum.get('total_complementary_pairs', 'N/A'))}, segs={_esc(l7_sum.get('n_segments', 'N/A'))}"}</span></div>
     </div>
     {l5_rows_html}
   </section>
@@ -6015,7 +6028,7 @@ def render_html_report(
 """
 
 # ==============================================================================
-# MODULE: prediction.py  (sha256 08fe1511b6d1d9e48fd26b3b5d025c66705e9b4dca29d0802b36cf566ed1c6f9)
+# MODULE: prediction.py  (sha256 ab3339d6ae988d648d63fdcc3feb8035f7936746d74099c1a79d8b37ae537122)
 # ==============================================================================
 """Locked pattern-level prediction across validated analyses."""
 
@@ -6289,11 +6302,16 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             "informative estimators, the motif prediction is falsified and rejected."
         ),
         "holdout_details": hold_details,
-        "note": "Interval motif prediction only; must be verified on unseen future segment.",
+        "validation_status": "exploratory",
+        "motif_selection_scope": (
+            "candidate pairs chosen from peaks computed on all segments, including the held-out "
+            "last segment; the held-out check is therefore not independent of motif selection"
+        ),
+        "note": "Exploratory interval motif prediction only; must be verified on an unseen future segment.",
     }
 
 # ==============================================================================
-# MODULE: pipeline.py  (sha256 c4ab2cb9f76700fd6a61c6886d5adc1c91db932afe86797eb51b3b6b97c472ca)
+# MODULE: pipeline.py  (sha256 3839fa0f7c197a7b0367aba2294fdfb9040bae4f63fa98ac5ce00194f5f93a0f)
 # ==============================================================================
 """Main analysis pipeline: analyze(), auto-channel selection, and report generation."""
 
@@ -7196,7 +7214,7 @@ def analyze(
         mt_vals = ", ".join(f"{t['control_value']:.4g}" for t in multi_thresholds["thresholds"])
         lines.append(f"Multi-threshold segmentation ({multi_thresholds['n_thresholds']} breaks): [{mt_vals}]")
     lines.append(
-        f"Walk-forward persistence rate (causal): {wf.get('persistence_rate', wf.get('mean_f1'))} "
+        f"Walk-forward persistence of detector chosen on full series (per-split refit on past only; detector selection not causal): {wf.get('persistence_rate', wf.get('mean_f1'))} "
         f"(voted={wf.get('n_voted', wf.get('n_splits_used', 0))}, abstained={wf.get('n_abstained', wf.get('n_abstentions', 0))}, "
         f"conservative={wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative'))}) | "
         f"Multi-window stability: {falsif.get('multi_window', {}).get('stability')}"
@@ -7232,7 +7250,7 @@ def analyze(
     return result
 
 # ==============================================================================
-# MODULE: regression.py  (sha256 692630973ea5b764bf038782e0b26d52c0575e06f9ec8d787ff1ef1e0f580d6d)
+# MODULE: regression.py  (sha256 34adb36c0cc3feae66bf374e5b24ec1a194c1ad2cf6e99cdb9fdc57abba13bd0)
 # ==============================================================================
 """Fast built-in regression test suite (--self-test)."""
 
@@ -7471,8 +7489,10 @@ def run_regression_tests() -> Dict[str, Any]:
             f"grade={r_cad['grade']['grade']} axis={r_cad['universal_contract']['axis_regularity']}",
         )
         _check(
-            "v7.9.0 causal walk-forward persistence_rate present",
-            wf.get("causal_prefix_preprocessing") is True and "persistence_rate" in wf,
+            "v7.9.0 walk-forward persistence_rate + scope (detector chosen on full series) present",
+            wf.get("causal_prefix_preprocessing") is True
+            and "persistence_rate" in wf
+            and wf.get("detector_selection_scope") == "full_series",
         )
         _check(
             "v7.9.0 predict_universal refuses 5 identical copies",
@@ -7489,7 +7509,7 @@ def run_regression_tests() -> Dict[str, Any]:
         return {"all_passed": ok_all, "checks": checks}
 
 # ==============================================================================
-# MODULE: cli.py  (sha256 4f808896d6eb7e97d6799106531b42ade54d55de0ab3863683976f7df9959b3e)
+# MODULE: cli.py  (sha256 3b0e3d7fc3c5c43633d230b509c3cbf0ed9c0b201c09744afb384684eb35e653)
 # ==============================================================================
 """Command-line interface for UNIVERSAL_LOG."""
 
@@ -7520,7 +7540,8 @@ def describe_limits() -> str:
         "Grading: compound falsification failure (AR/ARIMA + unstable/WF/white-noise/split-half, or unstable + opposite split-half) drops to Grade D.",
         "Multi-regime (v7.7.0): two-pass binary segmentation + isolated adjacent-regime Marriott-Pope AR(1)/ARIMA(1,1,0) surrogate pruning with Holm-Bonferroni correction and smooth-trend jump guard (separate from single-threshold A-D grade).",
         "Multivariate surrogate (v7.8.0): Cholesky-coupled Marriott-Pope AR(1)/ARIMA(1,1,0) surrogate null preserving both per-channel temporal autocorrelation and K x K instantaneous cross-channel innovation covariance.",
-        "Reliability & invariance (v7.9.0): P3 canonical numeric values_hash (column-rename & input-format invariant grades), B=100 vectorized white-noise/shuffled nulls, physical-axis OLS slope_break with smooth quadratic curvature null (H0_quad), strictly causal walk-forward persistence rate (zero future leakage), and deduplicated L6 prediction gating with leak-free L7 holdout.",
+        "Reliability & invariance (v7.9.0): P3 canonical numeric values_hash (column-rename & input-format invariant grades), B=100 vectorized white-noise/shuffled nulls, physical-axis OLS slope_break with smooth quadratic curvature null (H0_quad), walk-forward persistence of the detector chosen on the full series (per-split preprocessing/threshold refit on the past only; detector and window selection are NOT causal), and deduplicated L6 prediction gating.",
+        "L7 motifs remain exploratory: training scores exclude the last segment, but candidate estimator pairs are chosen from peaks computed on ALL segments, so the held-out segment can influence the motif it then checks.",
         "T_log: permutation-calibrated diagnostic, n_perm=25 -> p-value floor 1/26 ~= 0.0385 "
         "(resolution limit, not proof).",
         "T_log never changes the A/B/C/D grade.",

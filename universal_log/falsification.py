@@ -754,11 +754,14 @@ def walk_forward(
     cfg: UniversalConfig,
     n_splits: int = 5,
 ) -> Dict[str, Any]:
-    """Causal expanding-window persistence validation counting abstentions explicitly (v7.9.0).
+    """Expanding-window temporal persistence of the detector chosen on the full series (v7.9.0).
 
-    Fits any channel preprocessing (harmonic deseasonalization, volatility scaling) and
-    threshold strictly on the past prefix ``[:train_end]``, then projects onto the future
-    block ``[edges[s+1]:edges[s+2]]`` with zero future leakage.
+    Scope (v7.9.0, documented limitation): the detector channel and its window are
+    selected by ``analyze()`` on the COMPLETE series before this function runs, so the
+    overall walk-forward result is NOT causal. Within each split, channel preprocessing
+    (harmonic deseasonalization, volatility scaling) and the threshold are refit strictly
+    on the past prefix ``[:train_end]`` and projected onto the future block
+    ``[edges[s+1]:edges[s+2]]``. Past-only detector/window selection is planned for v7.9.1.
 
     Reports ``persistence_rate`` (fraction of voted splits whose future regime aligns with
     the post-break side learned on the past prefix), while retaining ``mean_f1`` as a
@@ -956,9 +959,17 @@ def walk_forward(
 
     total = trials + abstentions
     metric_def = (
-        "conditional regime-persistence rate across voted expanding-window splits "
-        "(mean_f1 retained as backward-compatible alias; not event-matched breakpoint F1)"
+        "temporal persistence of the detector chosen on the full series: conditional "
+        "regime-persistence rate across voted expanding-window splits (mean_f1 retained as "
+        "backward-compatible alias; not event-matched breakpoint F1)"
     )
+    scope_fields = {
+        "detector_selection_scope": "full_series",
+        "causal_scope": (
+            "per-split preprocessing and threshold refit on the past prefix only; "
+            "detector channel and window selected on the full series (not causal overall)"
+        ),
+    }
     if trials == 0:
         return {
             "status": "insufficient_splits",
@@ -967,6 +978,7 @@ def walk_forward(
             "n_voted": 0,
             "n_abstained": int(abstentions),
             "causal_prefix_preprocessing": True,
+            **scope_fields,
             "metric_definition": metric_def,
             "mean_precision": 0.0,
             "mean_recall": 0.0,
@@ -988,6 +1000,7 @@ def walk_forward(
         "n_voted": int(trials),
         "n_abstained": int(abstentions),
         "causal_prefix_preprocessing": True,
+        **scope_fields,
         "metric_definition": metric_def,
         "mean_precision": float(rate),
         "mean_recall": float(rate),

@@ -272,5 +272,10 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             "informative estimators, the motif prediction is falsified and rejected."
         ),
         "holdout_details": hold_details,
-        "note": "Interval motif prediction only; must be verified on unseen future segment.",
+        "validation_status": "exploratory",
+        "motif_selection_scope": (
+            "candidate pairs chosen from peaks computed on all segments, including the held-out "
+            "last segment; the held-out check is therefore not independent of motif selection"
+        ),
+        "note": "Exploratory interval motif prediction only; must be verified on an unseen future segment.",
     }

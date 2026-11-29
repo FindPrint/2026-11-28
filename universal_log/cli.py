@@ -34,7 +34,8 @@ def describe_limits() -> str:
         "Grading: compound falsification failure (AR/ARIMA + unstable/WF/white-noise/split-half, or unstable + opposite split-half) drops to Grade D.",
         "Multi-regime (v7.7.0): two-pass binary segmentation + isolated adjacent-regime Marriott-Pope AR(1)/ARIMA(1,1,0) surrogate pruning with Holm-Bonferroni correction and smooth-trend jump guard (separate from single-threshold A-D grade).",
         "Multivariate surrogate (v7.8.0): Cholesky-coupled Marriott-Pope AR(1)/ARIMA(1,1,0) surrogate null preserving both per-channel temporal autocorrelation and K x K instantaneous cross-channel innovation covariance.",
-        "Reliability & invariance (v7.9.0): P3 canonical numeric values_hash (column-rename & input-format invariant grades), B=100 vectorized white-noise/shuffled nulls, physical-axis OLS slope_break with smooth quadratic curvature null (H0_quad), strictly causal walk-forward persistence rate (zero future leakage), and deduplicated L6 prediction gating with leak-free L7 holdout.",
+        "Reliability & invariance (v7.9.0): P3 canonical numeric values_hash (column-rename & input-format invariant grades), B=100 vectorized white-noise/shuffled nulls, physical-axis OLS slope_break with smooth quadratic curvature null (H0_quad), walk-forward persistence of the detector chosen on the full series (per-split preprocessing/threshold refit on the past only; detector and window selection are NOT causal), and deduplicated L6 prediction gating.",
+        "L7 motifs remain exploratory: training scores exclude the last segment, but candidate estimator pairs are chosen from peaks computed on ALL segments, so the held-out segment can influence the motif it then checks.",
         "T_log: permutation-calibrated diagnostic, n_perm=25 -> p-value floor 1/26 ~= 0.0385 "
         "(resolution limit, not proof).",
         "T_log never changes the A/B/C/D grade.",

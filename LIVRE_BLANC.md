@@ -31,18 +31,18 @@
 
 | Composant | Quantité / Métrique | Détail / Empreinte SHA-256 (12 hex) |
 |---|---|---|
-| **Version canonique (Voie 3)** | `v7.8.1` | `universal_log/` (15 modules, 7206 lignes) |
+| **Version canonique (Voie 3)** | `v7.9.0` | `universal_log/` (15 modules, 7742 lignes) |
 | **Voie 1 (`v6.5.0` holographique origine)** | 13 101 lignes (612.9 Ko) | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` · `983ec65dc607` |
 | **Voie 1.1 (`v6.6.0` holographique calibrée)** | 699 lignes (29.0 Ko) | `tracks/voie_1_holographique_v6.6.0/universal_v6.6.0_calibrated.py` · `08f880d76563` |
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
-| **Voie 3 — Monolithe `.py`** | 7 156 lignes (289.6 Ko) | `monoliths/UNIVERSAL_LOG_v7.8.1_universal.py` · `f2fb0dc06d0f` |
-| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (359.3 Ko) | `monoliths/UNIVERSAL_LOG_v7.8.1_universal.ipynb` · `655c6b9307cd` |
-| **Suite de tests & benchmarks** | 29 scripts (8 fichiers `pytest`) | `tests/` |
+| **Voie 3 — Monolithe `.py`** | 7 692 lignes (317.1 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.0_universal.py` · `e0f1557eb2c4` |
+| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (391.9 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.0_universal.ipynb` · `259292220cd0` |
+| **Suite de tests & benchmarks** | 32 scripts (9 fichiers `pytest`) | `tests/` |
 | **Outils de build & audit** | 9 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, check_docs_links.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
-| **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 + 7 + 6 + 6 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7), `v760` (7), `v770` (6), `v780` (6) |
-| **Intégrité gel cœur `datasets_holdout_v780`** | **DRIFT** (5/7 fichiers cœur) | `datasets_holdout_v780/HOLDOUT_MANIFEST.sha256` |
+| **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 + 7 + 6 + 6 + 13 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7), `v760` (7), `v770` (6), `v780` (6), `v790` (13) |
+| **Intégrité gel cœur `datasets_holdout_v790`** | **FROZEN@2abec87 (wording-only post-eval; 0/13 diffs)** (6/11 fichiers cœur) | `datasets_holdout_v790/HOLDOUT_MANIFEST.sha256` |
 | **Documents théoriques (`theory/`)** | 7 fichiers | `theory/calibrated/TLOG_calibrated_v7.4.0.md, theory/historical_archive/README.md, theory/historical_archive/TLOG_InverseTlog_n_d_d4log_n.txt, theory/historical_archive/TLOG_Tlog_n_d_d4log_n.txt, theory/historical_archive/ULR_CONTRAT_D_TLOG_ET_CALIBRATION.md, theory/historical_archive/ULR_D_KIND_TAXONOMIE_V5_8.md, theory/original/TLog_original.txt` |
 | **Documentation (`docs/`)** | 6 fichiers | `docs/GITHUB_PROFILE_README_DRAFT.md, docs/quickstart.md, docs/real_datasets_guide.md, docs/technical_documentation.md, docs/testing_guide.md, docs/tlog_spec.md` |
 <!-- AUTO-SYNC:END -->
@@ -375,7 +375,8 @@ Pour vérifier si le signal `ESTIMATE → CD8A` se comporte comme une rupture di
 
 - **Archive historique en lecture seule (`theory/historical_archive/`) :** rassemble localement les textes fondateurs `TLOG_Tlog_n_d_d4log_n.txt`, `TLOG_InverseTlog_n_d_d4log_n.txt`, `ULR_CONTRAT_D_TLOG_ET_CALIBRATION.md` et `ULR_D_KIND_TAXONOMIE_V5_8.md` (avec empreintes SHA-256).
 - **Cartographie complète des 14 dépôts `FindPrint` :** Genèse `T_log` (`BTC_Tlog`, `TLOG`, `T_log-`, `Dissertation-`, `Canvas`, `Simulation-tlog`), Maturation v6 (`Code`, `universal-log-research`), Branche PDAC (`tlogNext-pdac-phase2`, `tlogNext-cancer-pdac`, `pdac-systems-evidence-preclinical` + 2 archivés), et **Instrument calibré canonique (`2026-11-28`, `v7.6.0`)**. Brouillon prêt-à-coller du profil GitHub : [`docs/GITHUB_PROFILE_README_DRAFT.md`](docs/GITHUB_PROFILE_README_DRAFT.md).
-- **Publication & distribution citable :** [`CITATION.cff`](CITATION.cff), [`.zenodo.json`](.zenodo.json), preprint compilé [`paper/UNIVERSAL_LOG_v7.8.1_preprint.pdf`](paper/UNIVERSAL_LOG_v7.8.1_preprint.pdf), paquet PyPI `universal-log-ts` (`.whl` + `.tar.gz`, validé `twine check PASSED`), audit externe archivé [`docs/audits/2026-11-29_audit_v7.8.0_d02275d.md`](docs/audits/2026-11-29_audit_v7.8.0_d02275d.md), et `.gitattributes` assurant la classification GitHub **Python**.
+- **Durcissement fiabilité & invariance `v7.9.0` (suite à l'audit externe `d02275d`) :** empreinte numérique canonique `values_hash_sha256` + nuls vectorisés `B=100` (invariance bit à bit au renommage CSV ; sur 910 trajectoires : nuls univariés inchangés à `3/210`, signaux A/B `112/220 → 129/220`, multi-régimes `6/160` & `77/80`, multivariés `6/180` & `60/60`), régression OLS sur l'axe physique `x` + nul de courbure quadratique $H_{0,\text{quad}}$ (`30/30 → 0/30` sur saut de cadence ×4, `10/30 → 0/30` sur parabole lisse), PDAC corrigé avec **40 permutations patient-level `CD8A` sans filtrage `|ρ|`** (`0/40` A/B, `40/40` D ; association monotone réelle sur 4 cohortes sans seuil discret A/B), et **9ᵉ holdout aveugle en 2 commits (`2abec87` → `6c532ea`, `25/25` SHA-256)** : `0/6` faux A/B sur négatifs, `2/2` vraies cassures de pente à cadence irrégulière retrouvées en Grade B (erreurs `0,5` et `1,9` unité), `2/2` échelons saisonnier/NaN en Grade A, invariance renommage bit à bit, et sonde faible `SNR=1.4` conservée honnêtement en **Grade C** (`12/13` critères). **Périmètre documenté (`v7.9.0`) :** le *walk-forward* mesure la **persistance temporelle du détecteur choisi sur la série complète** (prétraitement et seuil recalculés sur le passé par découpage, mais sélection du détecteur/fenêtre non causale — prévue en `v7.9.1`), et les motifs `L7` restent **exploratoires** (les pics candidats voient tous les segments — sélection avant holdout prévue en `v7.9.1`).
+- **Publication & distribution citable :** [`CITATION.cff`](CITATION.cff), [`.zenodo.json`](.zenodo.json), preprint compilé [`paper/UNIVERSAL_LOG_v7.9.0_preprint.pdf`](paper/UNIVERSAL_LOG_v7.9.0_preprint.pdf), paquet PyPI `universal-log-ts` (`.whl` + `.tar.gz`, validé `twine check PASSED`), audit externe archivé [`docs/audits/2026-11-29_audit_v7.8.0_d02275d.md`](docs/audits/2026-11-29_audit_v7.8.0_d02275d.md), et `.gitattributes` assurant la classification GitHub **Python**.
 
 
 ---
@@ -473,6 +474,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-29 17:54 UTC` | `v7.9.0` | Release candidate v7.9.0 : invariance P3 canonique values_hash + nuls B=100 (112->129/220 signaux A/B, 3/210 nuls), OLS axe physique + H0_quad (30->0/30 cadence, 10->0/30 parabole), PDAC 40 permutations sans filtrage |rho| (0/40 A/B), 9e holdout 2 commits 2abec87->6c532ea (12/13, 0/6 NEG, 2/2 cassures pente irregulieres, sonde SNR=1.4 conservee en Grade C), perimetre walk-forward (detecteur sur serie complete) et L7 exploratoire documentes. |
 | `2026-11-29 15:57 UTC` | `v7.8.1` | Correctif logiciel v7.8.1 : lanceur CLI universal-log (exit 0), code retour strict tests/run_tests.py, exclusion target explicite dans data.py, extra [bench] + uv.lock, Figure 3b dynamique (0/23 sur 7 holdouts), check_docs_links.py en CI et archivage audit externe docs/audits/ |
 | `2026-11-29 13:41 UTC` | `v7.8.0` | Release v7.8.0 : falsification multivariée Cholesky (FPR 78,3% -> 3,3%, TPR 100%), SOTA multi-régimes vs ruptures (3,8% vs 45–87% FPR, F1=0,992), 8e holdout aveugle SHA-256 (0/4 faux single/multi/MV, 2/2 confirmés), SVG multi-régimes HTML5, 3 notebooks Colab, CI Node 24 |
 | `2026-11-29 13:08 UTC` | `v7.7.0` | Ajout section transparente AI Usage Disclosure (politique JOSS 2026) dans paper/paper.md, paper/JOSS_CHECKLIST.md et preprint PDF v7.7.0. |
