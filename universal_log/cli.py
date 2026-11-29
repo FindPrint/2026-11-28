@@ -32,6 +32,7 @@ def describe_limits() -> str:
         "Surrogate null: Kendall/Marriott-Pope bias-corrected AR(1), integrated ARIMA(1,1,0) when phi_within >= 0.75 and phi_diff1 >= 0.25, "
         "and pipeline-matched raw-to-volatility surrogates (vol_arima_0_1_0 / vol_arima_1_1_0 / vol_ar1) on volatility_shift.",
         "Grading: compound falsification failure (AR/ARIMA + unstable/WF/white-noise/split-half, or unstable + opposite split-half) drops to Grade D.",
+        "Multi-regime (v7.7.0): two-pass binary segmentation + isolated adjacent-regime Kendall AR(1)/ARIMA(1,1,0) surrogate pruning with Holm-Bonferroni correction and smooth-trend jump guard (separate from single-threshold A-D grade).",
         "T_log: permutation-calibrated diagnostic, n_perm=25 -> p-value floor 1/26 ~= 0.0385 "
         "(resolution limit, not proof).",
         "T_log never changes the A/B/C/D grade.",
@@ -113,6 +114,17 @@ def main(argv: Optional[List[str]] = None) -> Any:
         action="store_true",
         help="Run the built-in non-regression test suite.",
     )
+    ap.add_argument(
+        "--no-multi-regime",
+        action="store_true",
+        help="Disable calibrated falsified multi-regime segmentation (enabled by default in v7.7.0).",
+    )
+    ap.add_argument(
+        "--max-breaks",
+        type=int,
+        default=4,
+        help="Maximum candidate breakpoints for calibrated multi-regime detection (default: 4).",
+    )
     ap.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
     ap.add_argument("--quiet", action="store_true", help="Suppress verbose console output.")
 
@@ -124,6 +136,8 @@ def main(argv: Optional[List[str]] = None) -> Any:
         harmonic_ablation=args.harmonic_ablation,
         run_complexity_diagnostics=args.complexity_diagnostics,
         run_estimator_validation=args.full_validation,
+        run_multi_regime=not args.no_multi_regime,
+        multi_regime_max_breaks=int(args.max_breaks),
         detection_mode=args.detection_mode,
         verbose=not args.quiet,
     )

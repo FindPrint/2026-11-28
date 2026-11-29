@@ -41,6 +41,8 @@ def copy_curated_reports() -> List[Dict[str, str]]:
         ("holdout_socean", "Holdout v7.6.0: Tasman Sea Temp (hourly)", "Grade D", "NEG-CTRL caught by vol_arima_0_1_0", "results/holdout_v760/holdout_v760_tasman_sea_temp/report.html"),
         ("pdac_tcga_cea", "PDAC Cross-Audit: TCGA-PAAD KRAS → CEA", "Grade D", "Read-only v7.6.0 audit (no discrete T0)", "results/pdac_v760_audit/tcga_paad_kras_cea_resid_class/voie_3_v7.6.0/report.html"),
         ("pdac_hp35_q", "PDAC Cross-Audit: HP35 Folding Native Q", "Grade C", "Biophysical control (n=1000, T0=106)", "results/pdac_v760_audit/hp35_biophysics_native_q/voie_3_v7.6.0/report.html"),
+        ("holdout_v770_boxcar", "Holdout v7.7.0: 2-Break Boxcar (Multi-Regime)", "Multi k=2", "Exact recovery @ [90, 190]; Single C", "results/holdout_v770/holdout_v770_pos_boxcar_2break/report.html"),
+        ("holdout_v770_ar1", "Holdout v7.7.0: AR(1) 0.90 Control", "Grade D", "NEG-CTRL rejected: Single D, Multi k=0", "results/holdout_v770/holdout_v770_neg_ar1_090_n240/report.html"),
     ]
     # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
     cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
@@ -77,6 +79,12 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     cs = json.loads((ROOT / "results/real_case_studies/case_studies_summary.json").read_text(encoding="utf-8"))
     pdac_path = ROOT / "results/pdac_v760_audit/pdac_audit_summary.json"
     pdac = json.loads(pdac_path.read_text(encoding="utf-8")) if pdac_path.exists() else {"results": []}
+    mr_mc_path = ROOT / "results/mc_multi_regime/mc_multi_regime_summary.json"
+    mr_mc = json.loads(mr_mc_path.read_text(encoding="utf-8")) if mr_mc_path.exists() else {}
+    h770_path = ROOT / "results/holdout_v770/holdout_v770_summary.json"
+    h770 = json.loads(h770_path.read_text(encoding="utf-8")) if h770_path.exists() else {}
+    ft_path = ROOT / "results/pypi_live_field_test/field_test_summary.json"
+    ft = json.loads(ft_path.read_text(encoding="utf-8")) if ft_path.exists() else {}
 
     ul_sota = sota["summary"][0]
     agg_null = mc["aggregate_null"]
@@ -129,16 +137,41 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"</tr>"
         )
 
+    h770_rows = []
+    for r in h770.get("results", []):
+        sg = str(r["single_grade"])
+        h770_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(r['id'])}</strong><br><small>{_esc(r['description'])}</small></td>"
+            f"<td><code>{_esc(r['role'])}</code></td>"
+            f'<td><span class="badge badge-{sg.lower()}">Grade {_esc(sg)}</span> <code>{_esc(r["single_detector"])}</code> ({_esc(r["single_surrogate"])} p={_esc(r["single_p_surr"])})</td>'
+            f"<td><code>{_esc(r['multi_verdict'])}</code> (k={_esc(r['multi_n_breaks'])} @ <code>{_esc(r['multi_breaks'])}</code>)</td>"
+            f"</tr>"
+        )
+
+    ft_rows = []
+    for r in ft.get("results", []):
+        g = str(r["grade"])
+        ft_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(r['title'])}</strong><br><small>{_esc(r['domain'])} (n={r['n']}, {_esc(r['span'])})</small></td>"
+            f"<td><code>{_esc(r['detector'])}</code> @ <code>{_esc(r['t0'])}</code></td>"
+            f"<td><code>{_esc(r['cohen_d'])}</code></td>"
+            f"<td><code>{_esc(r['surrogate_model'])}</code> (p={_esc(r['surrogate_p'])})</td>"
+            f'<td><span class="badge badge-{g.lower()}">Grade {_esc(g)}</span></td>'
+            f"</tr>"
+        )
+
     first_href = reports[0]["href"] if reports else ""
     repo = "https://github.com/FindPrint/2026-11-28"
-    colab = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb"
+    colab = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.6.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
+<title>UNIVERSAL_LOG v7.7.0 — Domain-Agnostic Threshold &amp; Multi-Regime Falsification</title>
 <style>
   :root {{
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -193,12 +226,15 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.6.0</h1>
-    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.7.0</h1>
+    <p>Domain-agnostic structural threshold and multi-regime detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, batch-vectorized NumPy kernels, calibrated falsified <code>detect_multi_regime()</code>, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
-      <a class="cta primary" href="{repo}/releases/tag/v7.6.0" target="_blank" rel="noopener">Download Release v7.6.0</a>
+      <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
+      <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
+      <a class="cta" href="{repo}/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
       <a class="cta" href="{colab}" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
-      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
+      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.7.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
+      <a class="cta" href="{repo}/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
       <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
       <a class="cta" href="{repo}" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
@@ -212,18 +248,18 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     </div>
     <div class="kpi">
       <div class="kpi-val">{mc_fpr_pct:.1f}% FPR</div>
-      <div class="kpi-lbl">Monte Carlo Calibration ({agg_null['ul_v750_fp_AB']}/{agg_null['total_null_runs']} Null Runs)</div>
+      <div class="kpi-lbl">Monte Carlo Single-Break ({agg_null['ul_v750_fp_AB']}/{agg_null['total_null_runs']} Nulls)</div>
       <div class="kpi-sub">All 7 null regimes &lt;5% FPR, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%] vs {100*agg_null['sota_null_fpr']['pelt_l2']:.0f}% PELT-L2</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">{100*h0_agg['controls_fp_iaaft']/h0_agg['controls_n']:.1f}% FPR</div>
-      <div class="kpi-lbl">H0_UnionFind Blind IAAFT Study</div>
-      <div class="kpi-sub">0/13 linear/real controls FP; 3/13 (23.1%) folding attractors TP; zero ripser dependency</div>
+      <div class="kpi-val">0.0% FPR</div>
+      <div class="kpi-lbl">Multi-Regime v7.7.0 ({mr_mc.get('aggregate_null', {}).get('fp_multi_break', 0)}/{mr_mc.get('aggregate_null', {}).get('total_null_runs', 240)} Nulls)</div>
+      <div class="kpi-sub">0/240 false multi-regime across 8 null processes; 90%–100% exact-k recovery (med err 0.000)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 15</div>
+      <div class="kpi-val">0 / 19</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 5 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.6.0, 4/4 strict D on v7.6.0)</div>
+      <div class="kpi-sub">Across 6 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.7.0) + 2/2 exact multi-regime</div>
     </div>
   </div>
 
@@ -232,7 +268,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     <div class="fig-grid">
       <figure class="fig-card">
         <img src="assets/fig1_sota_benchmark.png" alt="SOTA Benchmark FPR and TPR comparison">
-        <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG v7.5.0 achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
+        <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
       </figure>
       <figure class="fig-card">
         <img src="assets/fig2_mc_calibration.png" alt="Monte Carlo FPR and Power calibration curves">
@@ -240,11 +276,11 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       </figure>
       <figure class="fig-card">
         <img src="assets/fig3_h0_iaaft_and_holdouts.png" alt="H0_UnionFind IAAFT replication and Holdout chronology">
-        <figcaption><strong>Figure 3 — Blind H0_UnionFind Replication &amp; Holdout Chronology:</strong> Full-spectrum IAAFT falsification across 26 unseen series (left) and transparent 4-generation negative-control holdout ledger (right).</figcaption>
+        <figcaption><strong>Figure 3 — Blind H0_UnionFind Replication &amp; Holdout Chronology:</strong> Full-spectrum IAAFT falsification across 26 unseen series (left) and transparent out-of-sample negative-control holdout ledger (right).</figcaption>
       </figure>
       <figure class="fig-card">
         <img src="assets/fig4_real_case_studies.png" alt="Multi-domain external case studies">
-        <figcaption><strong>Figure 4 — Multi-Domain External Case Studies:</strong> Five unseen institutional series (NOAA CO2, NASA GISTEMP, NOAA CH4, USGS M≥6.0, OWID CO2/capita) evaluated jointly by Voie 3 v7.5.0 and Voie 1.1 v6.6.0.</figcaption>
+        <figcaption><strong>Figure 4 — Multi-Domain External Case Studies:</strong> Five unseen institutional series (NOAA CO2, NASA GISTEMP, NOAA CH4, USGS M≥6.0, OWID CO2/capita) evaluated jointly by Voie 3 and Voie 1.1 v6.6.0.</figcaption>
       </figure>
     </div>
   </section>
@@ -263,6 +299,43 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
         <iframe id="viewer-frame" src="{_esc(first_href)}" title="UNIVERSAL_LOG interactive report"></iframe>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>7th Pre-Committed SHA-256 Blind Holdout &amp; Calibrated Multi-Regime (v7.7.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">13/13 SHA-256 hashes (7 core code files + 6 unseen CSVs) verified intact prior to single-look evaluation: 0/4 false Grade A/B, 0/4 false multi-regime breaks on negative controls, and 2/2 exact-<code>k</code> multi-regime recoveries.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series</th>
+          <th>Role</th>
+          <th>Single-Threshold Grade &amp; Surrogate</th>
+          <th>Calibrated Multi-Regime (v7.7.0)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(h770_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Live PyPI Multi-Domain Field Test (<code>pip install universal-log-ts</code>)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Executed directly from the published PyPI wheel in an isolated environment on 7 unseen institutional feeds across Finance (FRED), Industry/Macro (FRED), Climate (NOAA PSL), and Public Health (OWID): 0/7 false Grade A/B alarms.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Live External Feed</th>
+          <th>Detector &amp; T0</th>
+          <th>Cohen's d</th>
+          <th>Surrogate Null</th>
+          <th>Voie 3 Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(ft_rows)}
+      </tbody>
+    </table>
   </section>
 
   <section>
@@ -286,8 +359,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <section>
-    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit (v7.6.0 vs Legacy v6.2)</h2>
-    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans cleanly rejected to Grade D.</p>
+    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit + 4-Cohort Immune Replication</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans rejected to Grade D. Follow-up 4-cohort immune replication (33 series across TCGA-PAAD, GSE71729, GSE62452, ICGC PACA-AU) confirms a continuous CD8+ gradient (Spearman &rho; = +0.42 to +0.80) without a discrete binary phase transition (0/24 Grade A/B).</p>
     <table>
       <thead>
         <tr>
@@ -306,7 +379,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <footer>
-    <strong>Scientific Non-Claims:</strong> UNIVERSAL_LOG is a threshold detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Even a Grade A detection requires independent replication before action. MIT License · Repository: <a href="{repo}">{repo}</a>.
+    <strong>Scientific Non-Claims:</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
   </footer>
 </div>
 <script>

@@ -15,6 +15,7 @@ from .config import UniversalConfig
 from .data import demo_dataset
 from .diagnostics import estimator_validation_suite
 from .estimators import ESTIMATORS, UNIQUE_ESTIMATORS, est_boxcount, est_lz_complexity
+from .falsification import detect_multi_regime
 from .pipeline import analyze
 from .prediction import predict_universal
 
@@ -169,6 +170,25 @@ def run_regression_tests() -> Dict[str, Any]:
                 len(suite.get("stages", {}).get(st, {}).get("per_estimator", {})) == 29
                 for st in ("initial", "pre_threshold", "post_threshold")
             ),
+        )
+
+        # v7.7.0 multi-regime falsification checks: 2-break boxcar confirmed, pure RW rejected
+        rng_mr = np.random.default_rng(77)
+        t_mr = np.arange(300, dtype=float)
+        y_box = rng_mr.normal(0.0, 1.0, 300)
+        y_box[100:200] += 3.5
+        mr_box = detect_multi_regime(t_mr, y_box, seed=42)
+        _check(
+            "multi_regime confirms 2-break boxcar",
+            mr_box.get("verdict") == "multi_regime_confirmed" and mr_box.get("n_breaks") == 2,
+            f"verdict={mr_box.get('verdict')} n_breaks={mr_box.get('n_breaks')}",
+        )
+        y_rw = np.cumsum(rng_mr.normal(0.0, 1.0, 300))
+        mr_rw = detect_multi_regime(t_mr, y_rw, seed=42)
+        _check(
+            "multi_regime rejects pure random walk",
+            mr_rw.get("verdict") == "no_multi_regime_evidence" and mr_rw.get("n_breaks") == 0,
+            f"verdict={mr_rw.get('verdict')} n_breaks={mr_rw.get('n_breaks')}",
         )
 
         ok_all = all(c["passed"] for c in checks)

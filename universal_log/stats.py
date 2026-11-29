@@ -92,32 +92,31 @@ def permutation_p_value(a: Any, b: Any, n_perm: int = 500, seed: int = 42) -> fl
     n_p = int(n_perm)
     denom_df = max(n_tot - 2, 1)
 
-    # Vectorized permutations via random keys + argpartition/argsort
-    # Using exact pooled statistics invariant to permutation to compute Cohen's d fast:
-    # Since sum_a + sum_b = S and sum2_a + sum2_b = S2, we only need sample_a!
-    total_sum = float(np.sum(pooled))
-    total_sum2 = float(np.sum(pooled * pooled))
+    pooled_c = pooled - float(np.mean(pooled))
+    total_sum = float(np.sum(pooled_c))
+    total_sum2 = float(np.sum(pooled_c * pooled_c))
     abs_obs = abs(d_obs)
 
     count = 0
-    for _ in range(n_p):
-        perm = rng.permutation(pooled)
-        pa = perm[:na]
-        sa = float(np.sum(pa))
-        s2a = float(np.sum(pa * pa))
+    done = 0
+    chunk_size = 256
+    while done < n_p:
+        cur = min(chunk_size, n_p - done)
+        perms = rng.permuted(np.broadcast_to(pooled_c, (cur, n_tot)), axis=1)
+        pa = perms[:, :na]
+        sa = np.sum(pa, axis=1)
+        s2a = np.sum(pa * pa, axis=1)
         sb = total_sum - sa
         s2b = total_sum2 - s2a
         ma = sa / na
         mb = sb / nb
-        va = max(0.0, (s2a - sa * ma) / max(na - 1, 1))
-        vb = max(0.0, (s2b - sb * mb) / max(nb - 1, 1))
-        sp = math.sqrt(((na - 1) * va + (nb - 1) * vb) / denom_df)
-        if sp > 0.0 and math.isfinite(sp):
-            dp = (mb - ma) / sp
-            if abs(dp) >= abs_obs:
-                count += 1
-        elif ma == mb and 0.0 >= abs_obs:
-            count += 1
+        va = np.maximum(0.0, (s2a - sa * ma) / max(na - 1, 1))
+        vb = np.maximum(0.0, (s2b - sb * mb) / max(nb - 1, 1))
+        sp = np.sqrt(((na - 1) * va + (nb - 1) * vb) / denom_df)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            dp = np.where((sp > 0.0) & np.isfinite(sp), (mb - ma) / sp, np.where(ma == mb, 0.0, np.nan))
+        count += int(np.sum(np.isfinite(dp) & (np.abs(dp) >= abs_obs)))
+        done += cur
 
     return float((count + 1) / (n_p + 1))
 

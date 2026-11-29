@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.6.0 — Domain-Agnostic Threshold Detection &amp; Falsification</title>
+<title>UNIVERSAL_LOG v7.7.0 — Domain-Agnostic Threshold &amp; Multi-Regime Falsification</title>
 <style>
   :root {
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -58,14 +58,15 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.6.0</h1>
-    <p>Domain-agnostic structural threshold detection and multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.7.0</h1>
+    <p>Domain-agnostic structural threshold and multi-regime detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, batch-vectorized NumPy kernels, calibrated falsified <code>detect_multi_regime()</code>, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
       <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
-      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
-      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
+      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
+      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/paper/UNIVERSAL_LOG_v7.7.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
+      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
@@ -79,18 +80,18 @@
     </div>
     <div class="kpi">
       <div class="kpi-val">1.4% FPR</div>
-      <div class="kpi-lbl">Monte Carlo Calibration (3/210 Null Runs)</div>
+      <div class="kpi-lbl">Monte Carlo Single-Break (3/210 Nulls)</div>
       <div class="kpi-sub">All 7 null regimes &lt;5% FPR, 95% CI [0.5%, 4.1%] vs 67% PELT-L2</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">0.0% FPR</div>
-      <div class="kpi-lbl">H0_UnionFind Blind IAAFT Study</div>
-      <div class="kpi-sub">0/13 linear/real controls FP; 3/13 (23.1%) folding attractors TP; zero ripser dependency</div>
+      <div class="kpi-lbl">Multi-Regime v7.7.0 (0/240 Nulls)</div>
+      <div class="kpi-sub">0/240 false multi-regime across 8 null processes; 90%–100% exact-k recovery (med err 0.000)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 15</div>
+      <div class="kpi-val">0 / 19</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 5 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.6.0, 4/4 strict D on v7.6.0)</div>
+      <div class="kpi-sub">Across 6 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.7.0) + 2/2 exact multi-regime</div>
     </div>
   </div>
 
@@ -99,7 +100,7 @@
     <div class="fig-grid">
       <figure class="fig-card">
         <img src="assets/fig1_sota_benchmark.png" alt="SOTA Benchmark FPR and TPR comparison">
-        <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG v7.5.0 achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
+        <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
       </figure>
       <figure class="fig-card">
         <img src="assets/fig2_mc_calibration.png" alt="Monte Carlo FPR and Power calibration curves">
@@ -107,11 +108,11 @@
       </figure>
       <figure class="fig-card">
         <img src="assets/fig3_h0_iaaft_and_holdouts.png" alt="H0_UnionFind IAAFT replication and Holdout chronology">
-        <figcaption><strong>Figure 3 — Blind H0_UnionFind Replication &amp; Holdout Chronology:</strong> Full-spectrum IAAFT falsification across 26 unseen series (left) and transparent 4-generation negative-control holdout ledger (right).</figcaption>
+        <figcaption><strong>Figure 3 — Blind H0_UnionFind Replication &amp; Holdout Chronology:</strong> Full-spectrum IAAFT falsification across 26 unseen series (left) and transparent out-of-sample negative-control holdout ledger (right).</figcaption>
       </figure>
       <figure class="fig-card">
         <img src="assets/fig4_real_case_studies.png" alt="Multi-domain external case studies">
-        <figcaption><strong>Figure 4 — Multi-Domain External Case Studies:</strong> Five unseen institutional series (NOAA CO2, NASA GISTEMP, NOAA CH4, USGS M≥6.0, OWID CO2/capita) evaluated jointly by Voie 3 v7.5.0 and Voie 1.1 v6.6.0.</figcaption>
+        <figcaption><strong>Figure 4 — Multi-Domain External Case Studies:</strong> Five unseen institutional series (NOAA CO2, NASA GISTEMP, NOAA CH4, USGS M≥6.0, OWID CO2/capita) evaluated jointly by Voie 3 and Voie 1.1 v6.6.0.</figcaption>
       </figure>
     </div>
   </section>
@@ -120,7 +121,7 @@
     <h2>Interactive Offline HTML5/SVG Report Explorer</h2>
     <div class="explorer">
       <div class="rep-list">
-        <button class="rep-btn active" data-href="reports/nile_flow.html" onclick="selectReport(this)"><span class="rep-top"><strong>Nile River Flow (1871–1970)</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">level_shift @ 1899</span></button><button class="rep-btn" data-href="reports/gpu_sgemm.html" onclick="selectReport(this)"><span class="rep-top"><strong>GPU SGEMM Kernel Latency</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">volatility_shift @ 212</span></button><button class="rep-btn" data-href="reports/arctic_seaice.html" onclick="selectReport(this)"><span class="rep-top"><strong>Arctic Sea Ice Extent</strong><span class="badge badge-b">Grade B</span></span><span class="rep-note">deseasonalized_shift @ 2005</span></button><button class="rep-btn" data-href="reports/mauna_loa_co2.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Mauna Loa CO2 (1958–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Keeling curve rejected (ARIMA p=0.995)</span></button><button class="rep-btn" data-href="reports/nasa_gistemp.html" onclick="selectReport(this)"><span class="rep-top"><strong>NASA GISTEMP Global Temp (1880–2025)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">level_shift @ 2001.0</span></button><button class="rep-btn" data-href="reports/noaa_ch4.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Global Methane CH4 (1983–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2021.708</span></button><button class="rep-btn" data-href="reports/usgs_eq_m6.html" onclick="selectReport(this)"><span class="rep-top"><strong>USGS Major Earthquakes M≥6.0 (2000–2025)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2022.458</span></button><button class="rep-btn" data-href="reports/owid_co2_pc.html" onclick="selectReport(this)"><span class="rep-top"><strong>OWID World CO2/Capita (1850–2024)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">volatility_shift @ 1957.0</span></button><button class="rep-btn" data-href="reports/holdout_rw999.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Pure Random Walk (n=200, s2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected strictly to D (v7.6.0)</span></button><button class="rep-btn" data-href="reports/holdout_socean.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Tasman Sea Temp (hourly)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button><button class="rep-btn" data-href="reports/pdac_tcga_cea.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: TCGA-PAAD KRAS → CEA</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Read-only v7.6.0 audit (no discrete T0)</span></button><button class="rep-btn" data-href="reports/pdac_hp35_q.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: HP35 Folding Native Q</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">Biophysical control (n=1000, T0=106)</span></button>
+        <button class="rep-btn active" data-href="reports/nile_flow.html" onclick="selectReport(this)"><span class="rep-top"><strong>Nile River Flow (1871–1970)</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">level_shift @ 1899</span></button><button class="rep-btn" data-href="reports/gpu_sgemm.html" onclick="selectReport(this)"><span class="rep-top"><strong>GPU SGEMM Kernel Latency</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">volatility_shift @ 212</span></button><button class="rep-btn" data-href="reports/arctic_seaice.html" onclick="selectReport(this)"><span class="rep-top"><strong>Arctic Sea Ice Extent</strong><span class="badge badge-b">Grade B</span></span><span class="rep-note">deseasonalized_shift @ 2005</span></button><button class="rep-btn" data-href="reports/mauna_loa_co2.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Mauna Loa CO2 (1958–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Keeling curve rejected (ARIMA p=0.995)</span></button><button class="rep-btn" data-href="reports/nasa_gistemp.html" onclick="selectReport(this)"><span class="rep-top"><strong>NASA GISTEMP Global Temp (1880–2025)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">level_shift @ 2001.0</span></button><button class="rep-btn" data-href="reports/noaa_ch4.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Global Methane CH4 (1983–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2021.708</span></button><button class="rep-btn" data-href="reports/usgs_eq_m6.html" onclick="selectReport(this)"><span class="rep-top"><strong>USGS Major Earthquakes M≥6.0 (2000–2025)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2022.458</span></button><button class="rep-btn" data-href="reports/owid_co2_pc.html" onclick="selectReport(this)"><span class="rep-top"><strong>OWID World CO2/Capita (1850–2024)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">volatility_shift @ 1957.0</span></button><button class="rep-btn" data-href="reports/holdout_rw999.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Pure Random Walk (n=200, s2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected strictly to D (v7.6.0)</span></button><button class="rep-btn" data-href="reports/holdout_socean.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Tasman Sea Temp (hourly)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button><button class="rep-btn" data-href="reports/pdac_tcga_cea.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: TCGA-PAAD KRAS → CEA</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Read-only v7.6.0 audit (no discrete T0)</span></button><button class="rep-btn" data-href="reports/pdac_hp35_q.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: HP35 Folding Native Q</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">Biophysical control (n=1000, T0=106)</span></button><button class="rep-btn" data-href="reports/holdout_v770_boxcar.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.7.0: 2-Break Boxcar (Multi-Regime)</strong><span class="badge badge-d">Multi k=2</span></span><span class="rep-note">Exact recovery @ [90, 190]; Single C</span></button><button class="rep-btn" data-href="reports/holdout_v770_ar1.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.7.0: AR(1) 0.90 Control</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected: Single D, Multi k=0</span></button>
       </div>
       <div class="viewer-box">
         <div class="viewer-bar">
@@ -130,6 +131,43 @@
         <iframe id="viewer-frame" src="reports/nile_flow.html" title="UNIVERSAL_LOG interactive report"></iframe>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>7th Pre-Committed SHA-256 Blind Holdout &amp; Calibrated Multi-Regime (v7.7.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">13/13 SHA-256 hashes (7 core code files + 6 unseen CSVs) verified intact prior to single-look evaluation: 0/4 false Grade A/B, 0/4 false multi-regime breaks on negative controls, and 2/2 exact-<code>k</code> multi-regime recoveries.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series</th>
+          <th>Role</th>
+          <th>Single-Threshold Grade &amp; Surrogate</th>
+          <th>Calibrated Multi-Regime (v7.7.0)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>holdout_v770_neg_ar1_090_n240</strong><br><small>Unseen stationary AR(1) phi=0.90 (n=240, seed=7701)</small></td><td><code>NEG-CTRL</code></td><td><span class="badge badge-d">Grade D</span> <code>level_shift</code> (ar1 p=0.8905)</td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td></tr><tr><td><strong>holdout_v770_neg_rw_n240</strong><br><small>Unseen pure random walk ARIMA(0,1,0) (n=240, seed=7702)</small></td><td><code>NEG-CTRL</code></td><td><span class="badge badge-c">Grade C</span> <code>volatility_shift</code> (vol_arima_0_1_0 p=0.5373)</td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td></tr><tr><td><strong>holdout_v770_neg_arima110_n240</strong><br><small>Unseen integrated ARIMA(1,1,0) phi_dy=0.70 (n=240, seed=7703)</small></td><td><code>NEG-CTRL</code></td><td><span class="badge badge-d">Grade D</span> <code>level_shift</code> (arima_1_1_0 p=0.1144)</td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td></tr><tr><td><strong>holdout_v770_neg_ramp_n240</strong><br><small>Unseen smooth monotone linear trend + noise (n=240, seed=7704)</small></td><td><code>NEG-CTRL</code></td><td><span class="badge badge-c">Grade C</span> <code>level_shift</code> (ar1 p=0.005)</td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td></tr><tr><td><strong>holdout_v770_pos_boxcar_2break</strong><br><small>Unseen 2-break reversible boxcar (0 -&gt; +3.2 -&gt; 0 at 90, 190; n=280, seed=7705)</small></td><td><code>POS-MULTI</code></td><td><span class="badge badge-c">Grade C</span> <code>level_shift</code> (ar1 p=0.005)</td><td><code>multi_regime_confirmed</code> (k=2 @ <code>[90.0, 190.0]</code>)</td></tr><tr><td><strong>holdout_v770_pos_alt_3break</strong><br><small>Unseen 3-break alternating regimes (0 -&gt; +3.2 -&gt; -0.5 -&gt; +3.0 at 70, 140, 210; n=280, seed=7706)</small></td><td><code>POS-MULTI</code></td><td><span class="badge badge-c">Grade C</span> <code>level_shift</code> (ar1 p=0.005)</td><td><code>multi_regime_confirmed</code> (k=3 @ <code>[70.0, 140.0, 210.0]</code>)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Live PyPI Multi-Domain Field Test (<code>pip install universal-log-ts</code>)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Executed directly from the published PyPI wheel in an isolated environment on 7 unseen institutional feeds across Finance (FRED), Industry/Macro (FRED), Climate (NOAA PSL), and Public Health (OWID): 0/7 false Grade A/B alarms.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Live External Feed</th>
+          <th>Detector &amp; T0</th>
+          <th>Cohen's d</th>
+          <th>Surrogate Null</th>
+          <th>Voie 3 Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>US Federal Funds Effective Rate (FRED FEDFUNDS, monthly 2000–2026)</strong><br><small>Finance (n=322, 2000.0–2026.8)</small></td><td><code>level_shift</code> @ <code>2022.792</code></td><td><code>7.009</code></td><td><code>arima_1_1_0</code> (p=0.0199)</td><td><span class="badge badge-d">Grade D</span></td></tr><tr><td><strong>CBOE Equity Volatility Index VIX (FRED VIXCLS, monthly mean 1990–2026)</strong><br><small>Finance (n=443, 1990.0–2026.9)</small></td><td><code>level_shift</code> @ <code>1996.958</code></td><td><code>3.031</code></td><td><code>ar1</code> (p=0.9353)</td><td><span class="badge badge-d">Grade D</span></td></tr><tr><td><strong>US Industrial Production Index (FRED INDPRO, monthly 1990–2026)</strong><br><small>Industry / Macro (n=442, 1990.0–2026.8)</small></td><td><code>level_shift</code> @ <code>2004.958</code></td><td><code>4.272</code></td><td><code>ar1</code> (p=0.5572)</td><td><span class="badge badge-d">Grade D</span></td></tr><tr><td><strong>US Unemployment Rate (FRED UNRATE, monthly 1990–2026)</strong><br><small>Industry / Macro (n=441, 1990.0–2026.8)</small></td><td><code>level_shift</code> @ <code>2008.958</code></td><td><code>6.753</code></td><td><code>ar1</code> (p=0.005)</td><td><span class="badge badge-c">Grade C</span></td></tr><tr><td><strong>NOAA Atlantic Multidecadal Oscillation Index (PSL AMO, monthly 1950–2023)</strong><br><small>Climate (n=877, 1950.0–2023.0)</small></td><td><code>level_shift</code> @ <code>1970.458</code></td><td><code>-2.097</code></td><td><code>ar1</code> (p=0.9851)</td><td><span class="badge badge-d">Grade D</span></td></tr><tr><td><strong>NOAA Oceanic Nino Index ENSO (PSL ONI, monthly 1950–2026)</strong><br><small>Climate (n=921, 1950.0–2026.7)</small></td><td><code>level_shift</code> @ <code>2012.792</code></td><td><code>0.921</code></td><td><code>arima_1_1_0</code> (p=1.0)</td><td><span class="badge badge-d">Grade D</span></td></tr><tr><td><strong>Global Life Expectancy at Birth (OWID World, annual 1950–2023)</strong><br><small>Biology / Public Health (n=81, 1770.0–2023.0)</small></td><td><code>volatility_shift</code> @ <code>1977.0</code></td><td><code>-0.877</code></td><td><code>vol_arima_0_1_0</code> (p=0.1592)</td><td><span class="badge badge-c">Grade C</span></td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section>
@@ -153,8 +191,8 @@
   </section>
 
   <section>
-    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit (v7.6.0 vs Legacy v6.2)</h2>
-    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans cleanly rejected to Grade D.</p>
+    <h2>Read-Only Open-Data PDAC &amp; HP35 Cross-Audit + 4-Cohort Immune Replication</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Non-clinical methodological audit fetched read-only from <code>tlogNext-pdac-phase2</code> &amp; <code>tlogNext-cancer-pdac</code> (source repositories untouched): 2/2 paired null controls and 5/5 local KRAS/MTAP scans rejected to Grade D. Follow-up 4-cohort immune replication (33 series across TCGA-PAAD, GSE71729, GSE62452, ICGC PACA-AU) confirms a continuous CD8+ gradient (Spearman &rho; = +0.42 to +0.80) without a discrete binary phase transition (0/24 Grade A/B).</p>
     <table>
       <thead>
         <tr>
@@ -173,7 +211,7 @@
   </section>
 
   <footer>
-    <strong>Scientific Non-Claims:</strong> UNIVERSAL_LOG is a threshold detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Even a Grade A detection requires independent replication before action. MIT License · Repository: <a href="https://github.com/FindPrint/2026-11-28">https://github.com/FindPrint/2026-11-28</a>.
+    <strong>Scientific Non-Claims:</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="https://github.com/FindPrint/2026-11-28">https://github.com/FindPrint/2026-11-28</a>.
   </footer>
 </div>
 <script>

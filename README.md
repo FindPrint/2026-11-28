@@ -1,4 +1,4 @@
-# UNIVERSAL_LOG (v7.6.0)
+# UNIVERSAL_LOG (v7.7.0)
 
 [![CI/CD Pipeline](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml/badge.svg)](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/universal-log-ts.svg)](https://pypi.org/project/universal-log-ts/)
@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/latest)
 [![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb)
 [![Live Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-0b6e4f.svg)](https://findprint.github.io/2026-11-28/)
 
 **Domain-agnostic structural threshold detection and falsification for time series and multidimensional systems.**
@@ -233,18 +233,17 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 
 ---
 
-## Documentation
+## Documentation & Governance
 
-- [**Interactive GitHub Pages Showcase**](https://findprint.github.io/2026-11-28/) (`docs/index.html`) — 300 DPI figures + 10 embedded interactive HTML5/SVG reports
-- [**Preprint PDF (`paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf`)**](paper/UNIVERSAL_LOG_v7.6.0_preprint.pdf) · [`paper/paper.md`](paper/paper.md) & [`paper/paper.bib`](paper/paper.bib) — JOSS/arXiv paper + 300 DPI figures + [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json)
+- [**5-Minute Quickstart (`docs/quickstart.md`)**](docs/quickstart.md) — `pip install universal-log-ts`, CLI, Python API, `detect_multi_regime()`, and grading rules
+- [**Interactive GitHub Pages Showcase**](https://findprint.github.io/2026-11-28/) (`docs/index.html`) — 300 DPI figures + 14 embedded interactive HTML5/SVG reports
+- [**Preprint PDF (`paper/UNIVERSAL_LOG_v7.7.0_preprint.pdf`)**](paper/UNIVERSAL_LOG_v7.7.0_preprint.pdf) · [`paper/paper.md`](paper/paper.md) · [`paper/paper.bib`](paper/paper.bib) · [`paper/JOSS_CHECKLIST.md`](paper/JOSS_CHECKLIST.md) — JOSS/arXiv/OSF paper + 300 DPI figures + [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json)
 - [**Livre Blanc Complet (`LIVRE_BLANC.md`)**](LIVRE_BLANC.md) — Monolithe documentaire vivant (les 3 Voies, théorie `T_log`, résultats mesurés, journal)
 - [Guide des 3 Voies (`tracks/README.md`)](tracks/README.md)
 - [Spécification canonique `T_log` (`docs/tlog_spec.md`)](docs/tlog_spec.md)
 - [T_log calibré v7.4.0 (`theory/calibrated/TLOG_calibrated_v7.4.0.md`)](theory/calibrated/TLOG_calibrated_v7.4.0.md) & [Concept original (`theory/original/TLog_original.txt`)](theory/original/TLog_original.txt)
-- [Technical Documentation](docs/technical_documentation.md)
-- [Testing Guide](docs/testing_guide.md)
-- [Real Datasets Guide](docs/real_datasets_guide.md)
-- [Project Summary](PROJECT_SUMMARY.md)
+- [Technical Documentation](docs/technical_documentation.md) · [Testing Guide](docs/testing_guide.md) · [Real Datasets Guide](docs/real_datasets_guide.md)
+- [Contributing Guide (`CONTRIBUTING.md`)](CONTRIBUTING.md) · [Code of Conduct (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md)
 
 ---
 

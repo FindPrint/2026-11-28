@@ -1,0 +1,21 @@
+UNIVERSAL_LOG v7.7.0-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 240 | Fluxes: 1
+Grade: C — weak evidence — do not base decisions on this threshold
+Reasons: shuffled-target null produced comparable |d|; VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.537 > 0.05) — break may be autocorrelation/random-walk artifact
+Threshold T0 (volatility_shift): t = 124 | effect_d = -0.656 CI95% [-0.907, -0.401] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (volatility_deviation_mean): pre_stat = 0.1501 | post_stat = 0.08675
+Direction L1: down | Regime L3: transition | Signal L4: moderate | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (124/116 pts, 13 dimension estimators):
+  DFA                     : left=1.6381  right=1.0425  delta=-0.5956
+  LocalPCA                : left=2.9263  right=2.5708  delta=-0.3555
+  TwoNN                   : left=1.9858  right=2.2113  delta=+0.2254
+  InformationD1           : left=1.4717  right=1.2891  delta=-0.1826
+  LevinaBickel            : left=1.9395  right=2.0649  delta=+0.1254
+  CorrelationD2           : left=1.0718  right=0.9535  delta=-0.1183
+  GrassbergerProcaccia    : left=1.9886  right=1.9038  delta=-0.0847
+  BoxCounting             : left=1.4856  right=1.5359  delta=+0.0503
+Evaluated channels (m=4): level=120.0 (d=-5.80, p_adj=0.0020) | jump=118.0 (d=-5.73, p_adj=0.1891) | slope=98.0 (t=-11.10, p_adj=0.0180) | vol=124.0 (d=-0.66, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Walk-forward F1: 0.5 (conservative: 0.5) | Multi-window stability: 1.0
+Rename invariance: True (P3)
+Manifest: sha256=d9642c982bfe7ff7... seed=42 mode=fast elapsed=1.61s
+Limits: detection + falsification only. Independent replication required before action.

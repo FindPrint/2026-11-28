@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -13,10 +13,14 @@ from .config import PHI, PI, UniversalConfig
 from .data import UniversalDataset, _safe_float
 from .detection import (
     _block_permute,
+    _block_permute_batch,
     _deseasonalize_fft_dominant,
+    _local_linear_stats_batch,
     _local_linear_stats_vec,
     _scan_max_d,
+    _sliding_cohen_d_batch,
     _volatility_deviation_series,
+    scan_corrected_p,
     scan_threshold,
     within_regime_ar1,
 )
@@ -34,6 +38,18 @@ def _simulate_ar1(n: int, phi: float, sigma: float, rng: np.random.Generator) ->
     return x
 
 
+def _simulate_ar1_batch(b: int, n: int, phi: float, sigma: float, rng: np.random.Generator) -> np.ndarray:
+    """Simulate ``b`` stationary Gaussian AR(1) series of length ``n`` via vectorized NumPy."""
+    denom = math.sqrt(max(1.0 - phi * phi, 0.05))
+    out = rng.normal(0.0, sigma, size=(int(b), int(n)))
+    out[:, 0] = rng.normal(0.0, sigma / denom, size=int(b))
+    if abs(phi) >= 1e-12:
+        p = float(phi)
+        for i in range(1, int(n)):
+            out[:, i] += p * out[:, i - 1]
+    return out
+
+
 def _simulate_arima110(n: int, phi_dy: float, rng: np.random.Generator) -> np.ndarray:
     """Simulate an integrated ARIMA(1,1,0) smooth momentum series matching delta autocorrelation."""
     burn = 50
@@ -45,10 +61,39 @@ def _simulate_arima110(n: int, phi_dy: float, rng: np.random.Generator) -> np.nd
     return np.cumsum(dy[burn:])
 
 
+def _simulate_arima110_batch(b: int, n: int, phi_dy: float, rng: np.random.Generator) -> np.ndarray:
+    """Simulate ``b`` integrated ARIMA(1,1,0) series of length ``n`` via vectorized NumPy."""
+    burn = 50
+    total = int(n) + burn
+    p = max(-0.90, min(0.90, float(phi_dy)))
+    dy = rng.normal(0.0, 1.0, size=(int(b), total))
+    dy[:, 0] = 0.0
+    if abs(p) >= 1e-12:
+        for i in range(1, total):
+            dy[:, i] += p * dy[:, i - 1]
+    return np.cumsum(dy[:, burn:], axis=1)
+
+
 def _simulate_rw(n: int, y0: float, sigma_dy: float, rng: np.random.Generator) -> np.ndarray:
     """Simulate an integrated ARIMA(0,1,0) additive random walk matched in origin and step scale."""
     sd = float(sigma_dy) if (math.isfinite(sigma_dy) and sigma_dy > 0.0) else 1.0
     return float(y0) + np.cumsum(rng.normal(0.0, sd, size=n))
+
+
+def _simulate_rw_batch(b: int, n: int, y0: float, sigma_dy: float, rng: np.random.Generator) -> np.ndarray:
+    """Simulate ``b`` integrated ARIMA(0,1,0) random walks of length ``n``."""
+    sd = float(sigma_dy) if (math.isfinite(sigma_dy) and sigma_dy > 0.0) else 1.0
+    return float(y0) + np.cumsum(rng.normal(0.0, sd, size=(int(b), int(n))), axis=1)
+
+
+def _volatility_deviation_batch(Y_raw: np.ndarray) -> np.ndarray:
+    """Vectorized batch equivalent of ``_volatility_deviation_series`` on ``(B, n)``."""
+    dy = np.diff(Y_raw, axis=1)
+    sd_y = np.std(Y_raw, axis=1, keepdims=True)
+    sd_y = np.where(sd_y > 0.0, sd_y, 1.0)
+    denom = np.maximum(0.5 * (np.abs(Y_raw[:, :-1]) + np.abs(Y_raw[:, 1:])), sd_y)
+    rel = dy / denom
+    return np.abs(rel - np.median(rel, axis=1, keepdims=True))
 
 
 def _kendall_bias_corrected_phi(phi_within: float, cut_idx: int, n: int) -> float:
@@ -124,14 +169,18 @@ def _scan_active_channel(
             res_s = y_arr - np.polyval(np.polyfit(t_idx, y_arr, 1), t_idx)
             bl_s = int(max(2, min(8, w_s // 4)))
             rng = np.random.default_rng(seed)
-            null_max: List[float] = []
-            for _ in range(max(10, int(n_scan_perm))):
-                rb = _block_permute(res_s, bl_s, rng)
-                _, _, sim_ts = _local_linear_stats_vec(rb, w_s)
-                if len(sim_ts):
-                    null_max.append(float(np.max(np.abs(sim_ts))) / math.sqrt(w_s))
-            if null_max:
-                p_corr = (1.0 + float(np.sum(np.asarray(null_max) >= abs(best_d)))) / (len(null_max) + 1.0)
+            total_s = max(10, int(n_scan_perm))
+            chunks_s: List[np.ndarray] = []
+            done_s = 0
+            while done_s < total_s:
+                cur_s = min(256, total_s - done_s)
+                rb_mat = _block_permute_batch(res_s, bl_s, cur_s, rng)
+                vals_s = _local_linear_stats_batch(rb_mat, w_s, stat="slope") / math.sqrt(w_s)
+                chunks_s.append(vals_s[np.isfinite(vals_s)])
+                done_s += cur_s
+            null_s = np.concatenate(chunks_s) if chunks_s else np.array([], dtype=float)
+            if len(null_s):
+                p_corr = (1.0 + float(np.sum(null_s >= abs(best_d)))) / (len(null_s) + 1.0)
         return {
             "status": "ok",
             "idx": best_i,
@@ -159,14 +208,18 @@ def _scan_active_channel(
             res_j = y_arr - base_j
             bl_j = int(max(2, min(8, w_j // 4)))
             rng = np.random.default_rng(seed)
-            null_max = []
-            for _ in range(max(10, int(n_scan_perm))):
-                rb = _block_permute(res_j, bl_j, rng)
-                _, sim_dj, _ = _local_linear_stats_vec(base_j + rb, w_j)
-                if len(sim_dj):
-                    null_max.append(float(np.max(np.abs(sim_dj))))
-            if null_max:
-                p_corr = (1.0 + float(np.sum(np.asarray(null_max) >= abs(best_d)))) / (len(null_max) + 1.0)
+            total_j = max(10, int(n_scan_perm))
+            chunks_j: List[np.ndarray] = []
+            done_j = 0
+            while done_j < total_j:
+                cur_j = min(256, total_j - done_j)
+                rb_mat = _block_permute_batch(res_j, bl_j, cur_j, rng)
+                vals_j = _local_linear_stats_batch(base_j[None, :] + rb_mat, w_j, stat="jump")
+                chunks_j.append(vals_j[np.isfinite(vals_j)])
+                done_j += cur_j
+            null_j = np.concatenate(chunks_j) if chunks_j else np.array([], dtype=float)
+            if len(null_j):
+                p_corr = (1.0 + float(np.sum(null_j >= abs(best_d)))) / (len(null_j) + 1.0)
         return {
             "status": "ok",
             "idx": best_i,
@@ -186,6 +239,7 @@ def _scan_active_channel(
         seed=seed,
         compute_scan_p=compute_scan_p,
         n_scan_perm=n_scan_perm,
+        n_refined_perm=n_scan_perm,
     )
 
 
@@ -373,17 +427,16 @@ def falsification_suite(
             mu_raw = float(np.mean(raw_y)) if len(raw_y) else 0.0
             sd_raw = float(np.std(raw_y)) if float(np.std(raw_y)) > 0.0 else 1.0
             sd_dy = float(np.std(dy_raw)) if (len(dy_raw) and float(np.std(dy_raw)) > 0.0) else 1.0
-            for _ in range(n_ar_perm):
-                if use_rw:
-                    sim_raw = _simulate_rw(len(raw_y), y0_raw, sd_dy, rng_ar)
-                elif use_arima:
-                    sim_raw = _simulate_arima110(len(raw_y), phi_dy, rng_ar)
-                else:
-                    sim_raw = mu_raw + _simulate_ar1(len(raw_y), phi_sim, sd_raw, rng_ar)
-                sim_vol = _volatility_deviation_series(sim_raw)
-                d_sim, _ = _scan_max_d(active_control, sim_vol, window=w_primary, min_group=cfg.min_group)
-                if math.isfinite(d_sim):
-                    ar_max.append(abs(d_sim))
+            if use_rw:
+                sim_raw_mat = _simulate_rw_batch(n_ar_perm, len(raw_y), y0_raw, sd_dy, rng_ar)
+            elif use_arima:
+                sim_raw_mat = _simulate_arima110_batch(n_ar_perm, len(raw_y), phi_dy, rng_ar)
+            else:
+                sim_raw_mat = mu_raw + _simulate_ar1_batch(n_ar_perm, len(raw_y), phi_sim, sd_raw, rng_ar)
+            sim_vol_mat = _volatility_deviation_batch(sim_raw_mat)
+            w_vol = int(max(cfg.min_group, min(w_primary, max(cfg.min_group, sim_vol_mat.shape[1] // 3))))
+            vals_vol = _sliding_cohen_d_batch(sim_vol_mat, w_vol)
+            ar_max = vals_vol[np.isfinite(vals_vol)].tolist()
         else:
             phi_within = within_regime_ar1(active_target, int(active_idx))
             phi_corr = _kendall_bias_corrected_phi(phi_within, int(active_idx), len(active_target))
@@ -401,23 +454,19 @@ def falsification_suite(
                 else (max(phi_corr, 0.98) if (phi_corr >= 0.80 and abs(phi_dy) < 0.25) else phi_corr)
             )
             w_eff = int(max(8 if detector == "slope_break" else 6, min(w_primary, len(active_target) // 3)))
-            for _ in range(n_ar_perm):
-                sim = (
-                    _simulate_arima110(len(active_target), phi_dy, rng_ar)
-                    if use_arima
-                    else _simulate_ar1(len(active_target), phi_sim, 1.0, rng_ar)
-                )
-                if detector == "slope_break":
-                    _, _, ts_sim = _local_linear_stats_vec(sim, w_eff)
-                    v_sim = float(np.max(np.abs(ts_sim))) if len(ts_sim) else float("nan")
-                elif detector == "detrended_jump":
-                    _, dj_sim, _ = _local_linear_stats_vec(sim, w_eff)
-                    v_sim = float(np.max(np.abs(dj_sim))) if len(dj_sim) else float("nan")
-                else:
-                    d_sim, _ = _scan_max_d(active_control, sim, window=w_primary, min_group=cfg.min_group)
-                    v_sim = abs(d_sim) if math.isfinite(d_sim) else float("nan")
-                if math.isfinite(v_sim):
-                    ar_max.append(v_sim)
+            sim_mat = (
+                _simulate_arima110_batch(n_ar_perm, len(active_target), phi_dy, rng_ar)
+                if use_arima
+                else _simulate_ar1_batch(n_ar_perm, len(active_target), phi_sim, 1.0, rng_ar)
+            )
+            if detector == "slope_break":
+                vals_ar = _local_linear_stats_batch(sim_mat, w_eff, stat="slope")
+            elif detector == "detrended_jump":
+                vals_ar = _local_linear_stats_batch(sim_mat, w_eff, stat="jump")
+            else:
+                w_ar = int(max(cfg.min_group, min(w_primary, max(cfg.min_group, len(active_target) // 3))))
+                vals_ar = _sliding_cohen_d_batch(sim_mat, w_ar)
+            ar_max = vals_ar[np.isfinite(vals_ar)].tolist()
         p_ar1 = (
             (1.0 + float(np.sum(np.asarray(ar_max) >= obs_stat))) / (len(ar_max) + 1.0)
             if ar_max
@@ -967,4 +1016,303 @@ def grade_evidence(
             "split_half_consistent": not opp_sig,
         },
         "n_checks_passed": int(n_ok),
+    }
+
+
+def _holm_adjust(p_values: List[float]) -> List[float]:
+    """Holm-Bonferroni step-down multiplicity adjustment."""
+    m = len(p_values)
+    if m == 0:
+        return []
+    order = sorted(
+        range(m),
+        key=lambda i: float(p_values[i]) if math.isfinite(float(p_values[i])) else 1.0,
+    )
+    adj = [1.0] * m
+    running = 0.0
+    for rank, idx in enumerate(order):
+        p = float(p_values[idx]) if math.isfinite(float(p_values[idx])) else 1.0
+        val = min(1.0, (m - rank) * p)
+        running = max(running, val)
+        adj[idx] = float(running)
+    return adj
+
+
+def _marriott_pope_detrend_phi(phi_within: float, cut_idx: int, n: int) -> float:
+    """First-order Marriott & Pope (1954) bias correction for linearly detrended halves.
+
+    Linearly detrending each half of length m biases positive lag-1 autocorrelation
+    downward by approximately -(2 + 4*phi)/m, twice the demeaning-only bias.
+    """
+    if not math.isfinite(phi_within) or phi_within <= 0.0:
+        return float(phi_within) if math.isfinite(phi_within) else 0.0
+    m = max(12.0, float(min(max(cut_idx, 1), max(n - cut_idx, 1))))
+    phi_corr = (m * float(phi_within) + 2.0) / max(m - 4.0, 1.0)
+    return float(min(0.99, max(float(phi_within), phi_corr)))
+
+
+def detect_multi_regime(
+    control: Any,
+    target: Any,
+    min_group: int = 4,
+    min_seg_len: Optional[int] = None,
+    min_cohen_d: float = 1.00,
+    alpha: float = 0.05,
+    max_breaks: int = 4,
+    n_perm: int = 250,
+    n_surrogates: int = 300,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Calibrated falsified multi-regime detector (v7.7.0).
+
+    Two-pass domain-free algorithm (P1-P7):
+    1. Pass 1 (Candidate Proposal): Top-down binary segmentation proposing up to
+       ``max_breaks`` interior splits passing local scan-corrected permutation tests
+       and minimum effect size ``min_cohen_d``.
+    2. Pass 2 (Iterative Adjacent-Regime Surrogate Pruning): Each candidate breakpoint
+       ``c_j`` is evaluated strictly on its isolated two-regime span ``[c_{j-1}, c_{j+1})``
+       (uncontaminated by neighboring breaks) using:
+       - scan-corrected permutation null,
+       - Kendall/Marriott-Pope bias-corrected AR(1) or integrated ARIMA(1,1,0) surrogate null,
+       - smooth monotonic-trend continuity guard (``|rho| >= 0.85`` without local jump),
+       - Holm-Bonferroni multiplicity correction across all candidate splits.
+       The single worst failing split is pruned iteratively until every remaining
+       breakpoint survives all falsification gates simultaneously.
+    """
+    x_raw = np.asarray(control, dtype=float)
+    y_raw = np.asarray(target, dtype=float)
+    good = np.isfinite(x_raw) & np.isfinite(y_raw)
+    x = x_raw[good]
+    y = y_raw[good]
+    n = len(y)
+
+    seg_min = (
+        int(max(2 * min_group + 2, min_seg_len))
+        if min_seg_len is not None
+        else int(max(24, min(60, n // 8)))
+    )
+    if n < 2 * seg_min or int(max_breaks) < 1:
+        return {
+            "status": "insufficient_data",
+            "verdict": "no_multi_regime_evidence",
+            "n_breaks": 0,
+            "n_regimes": 1,
+            "min_seg_len": seg_min,
+            "n_candidates_proposed": 0,
+            "n_candidates_pruned": 0,
+            "breakpoints": [],
+            "regimes": [],
+        }
+
+    # Pass 1: Top-down candidate proposal via binary segmentation
+    candidates: List[int] = []
+    queue: List[Tuple[int, int]] = [(0, n)]
+    prop_step = 0
+    n_perm_prop = int(max(80, min(150, n_perm)))
+
+    while queue and len(candidates) < int(max_breaks):
+        queue.sort(key=lambda seg: seg[1] - seg[0], reverse=True)
+        lo, hi = queue.pop(0)
+        seg_len = hi - lo
+        if seg_len < 2 * seg_min:
+            continue
+        w_prop = int(max(min_group * 2, min(seg_len // 5, 50)))
+        if seg_len < 2 * w_prop + 2:
+            continue
+
+        x_seg, y_seg = x[lo:hi], y[lo:hi]
+        d_seg, local_idx = _scan_max_d(x_seg, y_seg, window=w_prop, min_group=min_group)
+        if local_idx is None or not math.isfinite(d_seg) or abs(d_seg) < float(min_cohen_d):
+            continue
+        if local_idx < seg_min or (seg_len - local_idx) < seg_min:
+            continue
+
+        rng_p = np.random.default_rng(np.random.SeedSequence([int(seed), 7700, prop_step, lo, hi]))
+        prop_step += 1
+        p_scan_prop, _, _ = scan_corrected_p(
+            x_seg, y_seg, window=w_prop, min_group=min_group, n_perm=n_perm_prop, rng=rng_p
+        )
+        if not math.isfinite(p_scan_prop) or p_scan_prop > float(alpha):
+            continue
+
+        g_idx = int(lo + local_idx)
+        candidates.append(g_idx)
+        if g_idx - lo >= 2 * seg_min:
+            queue.append((lo, g_idx))
+        if hi - g_idx >= 2 * seg_min:
+            queue.append((g_idx, hi))
+
+    active_cuts = sorted(set(candidates))
+    n_proposed = len(active_cuts)
+    n_pruned = 0
+    final_evals: List[Dict[str, Any]] = []
+
+    # Pass 2: Iterative local adjacent-regime surrogate falsification + backward pruning
+    prune_round = 0
+    while active_cuts:
+        bounds = [0] + active_cuts + [n]
+        evals: List[Dict[str, Any]] = []
+        k_active = len(active_cuts)
+
+        for j, cut_global in enumerate(active_cuts):
+            b_lo, b_hi = bounds[j], bounds[j + 2]
+            x_span = x[b_lo:b_hi]
+            y_span = y[b_lo:b_hi]
+            m_span = len(y_span)
+            cut_local = int(cut_global - b_lo)
+            w_loc = int(max(min_group * 2, min(cut_local, m_span - cut_local, max(min_group * 2, m_span // 5), 60)))
+
+            pre_w = y_span[cut_local - w_loc : cut_local]
+            post_w = y_span[cut_local : cut_local + w_loc]
+            d_loc = float(cohen_d(pre_w, post_w))
+
+            rng_scan = np.random.default_rng(
+                np.random.SeedSequence([int(seed), 7701, prune_round, j, cut_global])
+            )
+            p_scan_loc, _, _ = scan_corrected_p(
+                x_span, y_span, window=w_loc, min_group=min_group, n_perm=int(n_perm), rng=rng_scan
+            )
+
+            # Local Marriott-Pope (1954) detrended bias-corrected AR(1) / ARIMA(1,1,0) surrogate
+            phi_w = within_regime_ar1(y_span, cut_local)
+            phi_corr = _marriott_pope_detrend_phi(phi_w, cut_local, m_span)
+            dy_span = np.diff(y_span)
+            phi_dy = 0.0
+            if len(dy_span) >= 10 and float(np.std(dy_span)) > 0.0:
+                val_dy = float(np.corrcoef(dy_span[:-1], dy_span[1:])[0, 1])
+                if math.isfinite(val_dy):
+                    phi_dy = val_dy
+
+            use_arima = (phi_corr >= 0.75) and (phi_dy >= 0.25)
+            surr_model = "arima_1_1_0" if use_arima else "ar1"
+            phi_sim = (
+                float(phi_dy)
+                if use_arima
+                else (max(phi_corr, 0.98) if (phi_corr >= 0.78 and abs(phi_dy) < 0.25) else phi_corr)
+            )
+            rng_surr = np.random.default_rng(
+                np.random.SeedSequence([int(seed), 7702, prune_round, j, cut_global])
+            )
+            sim_mat = (
+                _simulate_arima110_batch(int(n_surrogates), m_span, phi_dy, rng_surr)
+                if use_arima
+                else _simulate_ar1_batch(int(n_surrogates), m_span, phi_sim, 1.0, rng_surr)
+            )
+            sim_vals = _sliding_cohen_d_batch(sim_mat, w_loc)
+            sim_vals = sim_vals[np.isfinite(sim_vals)]
+            p_surr_loc = (
+                (1.0 + float(np.sum(sim_vals >= abs(d_loc)))) / (len(sim_vals) + 1.0)
+                if len(sim_vals) and math.isfinite(d_loc)
+                else 1.0
+            )
+
+            # Smooth monotonic trend continuity guard aligned with frozen jump_min_abs_d = 2.0
+            try:
+                rho_span = float(pd.Series(x_span).corr(pd.Series(y_span), method="spearman"))
+            except Exception:
+                rho_span = float("nan")
+            smooth_artifact = False
+            d_jump_loc = float("nan")
+            if math.isfinite(rho_span) and abs(rho_span) >= 0.80:
+                w_jmp = int(max(6, min(w_loc, cut_local, m_span - cut_local)))
+                d_jump_loc = abs(_local_linear_at_cut(y_span, cut_local, w_jmp, "detrended_jump"))
+                if not math.isfinite(d_jump_loc) or d_jump_loc < 2.00:
+                    smooth_artifact = True
+
+            evals.append(
+                {
+                    "idx": int(cut_global),
+                    "control_value": float(x[cut_global]),
+                    "cohen_d": d_loc,
+                    "window_used": w_loc,
+                    "span_start_idx": int(b_lo),
+                    "span_end_idx": int(b_hi),
+                    "p_scan": float(p_scan_loc) if math.isfinite(p_scan_loc) else 1.0,
+                    "surrogate_model": surr_model,
+                    "phi_within_marriott_pope": float(phi_corr),
+                    "phi_simulated": float(phi_sim),
+                    "p_surrogate": float(p_surr_loc),
+                    "spearman_rho_span": float(rho_span) if math.isfinite(rho_span) else None,
+                    "local_detrended_jump": float(d_jump_loc) if math.isfinite(d_jump_loc) else None,
+                    "smooth_trend_artifact": bool(smooth_artifact),
+                }
+            )
+
+        # Holm-Bonferroni correction across tested splits (accounting for tree search multiplicity)
+        m_mult = max(k_active, n_proposed, prop_step)
+        p_scan_holm = _holm_adjust([e["p_scan"] for e in evals])
+        p_surr_holm = _holm_adjust([e["p_surrogate"] for e in evals])
+        for j, e in enumerate(evals):
+            # Scale step-down floor by full Pass 1 candidate tests to prevent post-selection inflation
+            e["p_scan_holm"] = float(min(1.0, max(p_scan_holm[j], m_mult * e["p_scan"] if k_active == 1 else p_scan_holm[j])))
+            e["p_surrogate_holm"] = float(min(1.0, max(p_surr_holm[j], m_mult * e["p_surrogate"] if k_active == 1 else p_surr_holm[j])))
+
+        failing = [
+            j
+            for j, e in enumerate(evals)
+            if (
+                not math.isfinite(e["cohen_d"])
+                or abs(e["cohen_d"]) < float(min_cohen_d)
+                or e["p_scan_holm"] > float(alpha)
+                or e["p_surrogate_holm"] > float(alpha)
+                or e["smooth_trend_artifact"]
+            )
+        ]
+        if not failing:
+            final_evals = evals
+            break
+
+        # Prune the single worst failing breakpoint and re-evaluate merged regimes
+        worst_j = max(
+            failing,
+            key=lambda j: (
+                1 if evals[j]["smooth_trend_artifact"] else 0,
+                max(evals[j]["p_surrogate_holm"], evals[j]["p_scan_holm"]),
+                -abs(evals[j]["cohen_d"]) if math.isfinite(evals[j]["cohen_d"]) else 0.0,
+            ),
+        )
+        active_cuts.pop(worst_j)
+        n_pruned += 1
+        prune_round += 1
+
+    # Summarize confirmed regimes
+    confirmed_cuts = [e["idx"] for e in final_evals]
+    reg_bounds = [0] + confirmed_cuts + [n]
+    regimes: List[Dict[str, Any]] = []
+    for r_idx in range(len(reg_bounds) - 1):
+        r_lo, r_hi = reg_bounds[r_idx], reg_bounds[r_idx + 1]
+        y_r = y[r_lo:r_hi]
+        regimes.append(
+            {
+                "regime": r_idx + 1,
+                "start_idx": int(r_lo),
+                "end_idx": int(r_hi),
+                "start_control": float(x[r_lo]),
+                "end_control": float(x[r_hi - 1]),
+                "n": int(r_hi - r_lo),
+                "mean": float(np.mean(y_r)),
+                "std": float(np.std(y_r, ddof=1)) if len(y_r) > 1 else 0.0,
+            }
+        )
+
+    n_breaks = len(final_evals)
+    if n_breaks >= 2:
+        verdict = "multi_regime_confirmed"
+    elif n_breaks == 1:
+        verdict = "single_regime_confirmed"
+    else:
+        verdict = "no_multi_regime_evidence"
+
+    return {
+        "status": "ok",
+        "verdict": verdict,
+        "n_breaks": n_breaks,
+        "n_regimes": len(regimes),
+        "min_seg_len": seg_min,
+        "alpha": float(alpha),
+        "min_cohen_d": float(min_cohen_d),
+        "n_candidates_proposed": int(n_proposed),
+        "n_candidates_pruned": int(n_pruned),
+        "breakpoints": final_evals,
+        "regimes": regimes,
     }

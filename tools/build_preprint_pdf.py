@@ -99,9 +99,11 @@ def render_inline(text: str, bib: Dict[str, Dict[str, str]], cited: List[str]) -
         inner = m.group(1)
         reps = [
             (r"\mathcal{N}", "N"),
+            (r"\hat{\phi}_{\text{MP}}", "φ̂<sub>MP</sub>"),
             (r"\hat{\phi}_{\text{corr}}", "φ̂<sub>corr</sub>"),
             (r"\hat{\phi}_{\text{within}}", "φ̂<sub>within</sub>"),
             (r"\hat{\phi}_{\text{global}}", "φ̂<sub>global</sub>"),
+            (r"\hat{\phi}", "φ̂"),
             (r"\phi_{\text{within}}", "φ<sub>within</sub>"),
             (r"\phi_{\Delta y}", "φ<sub>Δy</sub>"), (r"\phi", "φ"),
             (r"\rho_{\text{active}}", "ρ<sub>active</sub>"), (r"\rho", "ρ"),
@@ -267,7 +269,7 @@ def main() -> None:
   <div class="title-block">
     <div class="kicker">Technical Software Preprint · UNIVERSAL_LOG v{html.escape(ver)} · MIT Open-Source Release</div>
     <h1>{html.escape(meta['title'])}</h1>
-    <div class="meta"><strong>Zackary Drasse-Ménard (FindPrint / ZivotPrint)</strong> · {html.escape(meta['date'])} · <strong>DOI:</strong> https://doi.org/10.5281/zenodo.24637051 (v7.6.0.post1: 10.5281/zenodo.24637052)<br><strong>PyPI:</strong> <code>pip install universal-log-ts</code> · <strong>Repo:</strong> https://github.com/FindPrint/2026-11-28 · <strong>Showcase:</strong> https://findprint.github.io/2026-11-28/</div>
+    <div class="meta"><strong>Zackary Drasse-Ménard (FindPrint / ZivotPrint)</strong> · {html.escape(meta['date'])} · <strong>Concept DOI:</strong> https://doi.org/10.5281/zenodo.24637051<br><strong>PyPI:</strong> <code>pip install universal-log-ts</code> · <strong>Repo:</strong> https://github.com/FindPrint/2026-11-28 · <strong>Showcase:</strong> https://findprint.github.io/2026-11-28/</div>
   </div>
   {body_html}
   <h2>References</h2>

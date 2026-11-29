@@ -31,20 +31,20 @@
 
 | Composant | Quantité / Métrique | Détail / Empreinte SHA-256 (12 hex) |
 |---|---|---|
-| **Version canonique (Voie 3)** | `v7.6.0` | `universal_log/` (15 modules, 6291 lignes) |
+| **Version canonique (Voie 3)** | `v7.7.0` | `universal_log/` (15 modules, 6863 lignes) |
 | **Voie 1 (`v6.5.0` holographique origine)** | 13 101 lignes (612.9 Ko) | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` · `983ec65dc607` |
 | **Voie 1.1 (`v6.6.0` holographique calibrée)** | 699 lignes (29.0 Ko) | `tracks/voie_1_holographique_v6.6.0/universal_v6.6.0_calibrated.py` · `08f880d76563` |
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
-| **Voie 3 — Monolithe `.py`** | 6 250 lignes (249.4 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.py` · `2761ea6655bc` |
-| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (310.7 Ko) | `monoliths/UNIVERSAL_LOG_v7.6.0_universal.ipynb` · `a1b51873a9d2` |
-| **Suite de tests & benchmarks** | 21 scripts (5 fichiers `pytest`) | `tests/` |
+| **Voie 3 — Monolithe `.py`** | 6 816 lignes (272.3 Ko) | `monoliths/UNIVERSAL_LOG_v7.7.0_universal.py` · `d918d1a28b96` |
+| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (338.8 Ko) | `monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb` · `56cad09af8de` |
+| **Suite de tests & benchmarks** | 24 scripts (6 fichiers `pytest`) | `tests/` |
 | **Outils de build & audit** | 8 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
-| **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 + 7 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7), `v760` (7) |
-| **Intégrité gel cœur `datasets_holdout_v760`** | **VERIFIED** (7/7 fichiers cœur) | `datasets_holdout_v760/HOLDOUT_MANIFEST.sha256` |
+| **Holdouts archivés & actif** | 8 + 8 + 4 + 6 + 7 + 7 + 6 CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` (7), `v760` (7), `v770` (6) |
+| **Intégrité gel cœur `datasets_holdout_v770`** | **VERIFIED** (7/7 fichiers cœur) | `datasets_holdout_v770/HOLDOUT_MANIFEST.sha256` |
 | **Documents théoriques (`theory/`)** | 7 fichiers | `theory/calibrated/TLOG_calibrated_v7.4.0.md, theory/historical_archive/README.md, theory/historical_archive/TLOG_InverseTlog_n_d_d4log_n.txt, theory/historical_archive/TLOG_Tlog_n_d_d4log_n.txt, theory/historical_archive/ULR_CONTRAT_D_TLOG_ET_CALIBRATION.md, theory/historical_archive/ULR_D_KIND_TAXONOMIE_V5_8.md, theory/original/TLog_original.txt` |
-| **Documentation (`docs/`)** | 5 fichiers | `docs/GITHUB_PROFILE_README_DRAFT.md, docs/real_datasets_guide.md, docs/technical_documentation.md, docs/testing_guide.md, docs/tlog_spec.md` |
+| **Documentation (`docs/`)** | 6 fichiers | `docs/GITHUB_PROFILE_README_DRAFT.md, docs/quickstart.md, docs/real_datasets_guide.md, docs/technical_documentation.md, docs/testing_guide.md, docs/tlog_spec.md` |
 <!-- AUTO-SYNC:END -->
 
 ---
@@ -473,6 +473,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-29 00:49 UTC` | `v7.7.0` | Release v7.7.0 (Options 1+2+3) : vectorisation par lots NumPy/lfilter (parite <1e-10), packaging SPDX license=MIT, detect_multi_regime() avec surrogates Marriott-Pope (1954) & Holm (0/240 FPR multi-regimes nul, 90-100% exact-k), 7e holdout SHA-256 (0/4 faux A/B, 0/4 faux multi, 2/2 exact-k), kit JOSS/arXiv/OSF complet et vitrine v7.7.0. |
 | `2026-11-28 22:22 UTC` | `v7.6.0` | Preprint v7.6.0 (DOI 10.5281/zenodo.24637051 + PyPI universal-log-ts), profil GitHub FindPrint/FindPrint publie, et banc d'essai PyPI en direct sur 7 series externes (Finance FRED FEDFUNDS/VIX, Industrie INDPRO/UNRATE, Climat NOAA AMO/ONI, Bio/Sante OWID Life Expectancy : 0/7 faux Grade A/B, 2 Grade C, 5 Grade D). |
 | `2026-11-28 21:53 UTC` | `v7.6.0` | Publication publique PyPI & DOI Zenodo (v7.6.0.post1) : universal-log-ts==7.6.0 publie sur PyPI via OIDC Trusted Publishing (pip install universal-log-ts verifie en venv isole, 20/20 --self-test), archive Zenodo publiee avec Version DOI 10.5281/zenodo.24637052 et Concept DOI 10.5281/zenodo.24637051, badges ajoutes a README.md, CITATION.cff et docs/index.html. |
 | `2026-11-28 21:11 UTC` | `v7.6.0` | **Réplication immunitaire PDAC 4 cohortes en lecture seule (33 séries, TCGA/GSE71729/GSE62452/ICGC) :** co-expression monotone CD8A répliquée sur 4/4 cohortes (`ρ=+0.42..+0.80`), mais `0/24` seuil discret A/B en Voie 3 (`1 C` TCGA `ESTIMATE→CD8B`, `23 D`, `predict_universal()=refused`) — confirme un gradient immun continu et non une bascule `T0` ; ajout du workflow OIDC `.github/workflows/publish-pypi.yml`. |

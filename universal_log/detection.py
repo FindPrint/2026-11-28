@@ -111,38 +111,133 @@ def _sliding_cohen_d_vec(target: np.ndarray, w: int) -> Tuple[np.ndarray, np.nda
     return idx, d
 
 
+def _sliding_cohen_d_batch(Y: np.ndarray, w: int) -> np.ndarray:
+    """O(B*n) prefix-sum batched max |Cohen's d| across B finite rows of length n."""
+    arr = np.asarray(Y, dtype=float)
+    b_cnt, n = arr.shape
+    if n < 2 * w + 1 or w < 2 or b_cnt == 0:
+        return np.full(b_cnt, np.nan, dtype=float)
+
+    xc = arr - np.mean(arr, axis=1, keepdims=True)
+    cs1 = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(xc, axis=1, out=cs1[:, 1:])
+    cs2 = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(xc * xc, axis=1, out=cs2[:, 1:])
+
+    idx = np.arange(w, n - w, dtype=int)
+    s_pre = cs1[:, idx] - cs1[:, idx - w]
+    s_post = cs1[:, idx + w] - cs1[:, idx]
+    s2_pre = cs2[:, idx] - cs2[:, idx - w]
+    s2_post = cs2[:, idx + w] - cs2[:, idx]
+
+    m_pre = s_pre / w
+    m_post = s_post / w
+    v_pre = np.maximum(0.0, (s2_pre - s_pre * m_pre) / (w - 1))
+    v_post = np.maximum(0.0, (s2_post - s_post * m_post) / (w - 1))
+    pooled = np.sqrt(0.5 * (v_pre + v_post))
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        d = np.where(
+            (pooled > 0.0) & np.isfinite(pooled),
+            (m_post - m_pre) / pooled,
+            np.where(m_pre == m_post, 0.0, np.nan),
+        )
+        abs_d = np.abs(d)
+        all_nan = np.all(~np.isfinite(abs_d), axis=1)
+        safe = np.where(np.isfinite(abs_d), abs_d, -1.0)
+        out = np.max(safe, axis=1)
+        out = np.where(all_nan, np.nan, out)
+    return out
+
+
 def _local_linear_stats_vec(
     target: np.ndarray,
     w: int,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Vectorized sliding local-linear discontinuity (d_jump) and slope change (t_slope)."""
+    """O(n) prefix-sum sliding local-linear discontinuity (d_jump) and slope change (t_slope)."""
     n = len(target)
     if n < 2 * w + 1 or w < 4:
         empty_i = np.array([], dtype=int)
         empty_f = np.array([], dtype=float)
         return empty_i, empty_f, empty_f
 
-    win = np.lib.stride_tricks.sliding_window_view(target, w)
-    t = np.arange(w, dtype=float)
-    tc = t - float(np.mean(t))
-    denom = float(np.sum(tc * tc))
-    ym = np.mean(win, axis=1)
-    b = np.sum((win - ym[:, None]) * tc[None, :], axis=1) / denom
-    a = ym - b * float(np.mean(t))
-    resid = win - (a[:, None] + b[:, None] * t[None, :])
-    sse = np.sum(resid * resid, axis=1)
+    yc = np.asarray(target, dtype=float)
+    yc = yc - float(np.mean(yc))
+    j = np.arange(n, dtype=float)
+    cs1 = np.concatenate(([0.0], np.cumsum(yc, dtype=float)))
+    cs2 = np.concatenate(([0.0], np.cumsum(yc * yc, dtype=float)))
+    cs_jy = np.concatenate(([0.0], np.cumsum(j * yc, dtype=float)))
+
+    k = np.arange(0, n - w + 1, dtype=int)
+    s1 = cs1[k + w] - cs1[k]
+    s2 = cs2[k + w] - cs2[k]
+    s_uy = (cs_jy[k + w] - cs_jy[k]) - k.astype(float) * s1
+
+    ym = s1 / w
+    u_mean = 0.5 * (w - 1)
+    denom = float(w * (w * w - 1)) / 12.0
+    b = (s_uy - u_mean * s1) / denom
+    a = ym - b * u_mean
+    sse = np.maximum(0.0, (s2 - s1 * ym) - (b * b) * denom)
 
     idx = np.arange(w, n - w, dtype=int)
     il = idx - w
     ir = idx
-    s2 = (sse[il] + sse[ir]) / max(2 * w - 4, 1)
-    sd = np.sqrt(np.maximum(s2, 1e-18))
+    s2_pool = (sse[il] + sse[ir]) / max(2 * w - 4, 1)
+    sd = np.sqrt(np.maximum(s2_pool, 1e-18))
 
     jump = a[ir] - (a[il] + b[il] * w)
     d_jump = jump / sd
     se_slope = sd * math.sqrt(2.0 / denom)
     t_slope = (b[ir] - b[il]) / np.maximum(se_slope, 1e-18)
     return idx, d_jump, t_slope
+
+
+def _local_linear_stats_batch(
+    Y: np.ndarray,
+    w: int,
+    stat: str = "jump",
+) -> np.ndarray:
+    """O(B*n) prefix-sum batched max |d_jump| or max |t_slope| across B finite rows."""
+    arr = np.asarray(Y, dtype=float)
+    b_cnt, n = arr.shape
+    if n < 2 * w + 1 or w < 4 or b_cnt == 0:
+        return np.full(b_cnt, np.nan, dtype=float)
+
+    yc = arr - np.mean(arr, axis=1, keepdims=True)
+    j = np.arange(n, dtype=float)
+    cs1 = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(yc, axis=1, out=cs1[:, 1:])
+    cs2 = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(yc * yc, axis=1, out=cs2[:, 1:])
+    cs_jy = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(yc * j[None, :], axis=1, out=cs_jy[:, 1:])
+
+    k = np.arange(0, n - w + 1, dtype=int)
+    s1 = cs1[:, k + w] - cs1[:, k]
+    s2 = cs2[:, k + w] - cs2[:, k]
+    s_uy = (cs_jy[:, k + w] - cs_jy[:, k]) - k.astype(float)[None, :] * s1
+
+    ym = s1 / w
+    u_mean = 0.5 * (w - 1)
+    denom = float(w * (w * w - 1)) / 12.0
+    b_coef = (s_uy - u_mean * s1) / denom
+    a_coef = ym - b_coef * u_mean
+    sse = np.maximum(0.0, (s2 - s1 * ym) - (b_coef * b_coef) * denom)
+
+    idx = np.arange(w, n - w, dtype=int)
+    il = idx - w
+    ir = idx
+    s2_pool = (sse[:, il] + sse[:, ir]) / max(2 * w - 4, 1)
+    sd = np.sqrt(np.maximum(s2_pool, 1e-18))
+
+    if stat == "slope":
+        se_slope = sd * math.sqrt(2.0 / denom)
+        vals = np.abs((b_coef[:, ir] - b_coef[:, il]) / np.maximum(se_slope, 1e-18))
+    else:
+        jump = a_coef[:, ir] - (a_coef[:, il] + b_coef[:, il] * w)
+        vals = np.abs(jump / sd)
+    return np.max(vals, axis=1)
 
 
 def _scan_max_d(
@@ -202,6 +297,40 @@ def _block_permute(
     return np.concatenate([blocks[i] for i in order])[:n]
 
 
+def _block_permute_batch(
+    arr: np.ndarray,
+    block_len: int,
+    count: int,
+    rng: np.random.Generator,
+) -> np.ndarray:
+    """Generate ``count`` contiguous block permutations of ``arr`` as a ``(count, n)`` array."""
+    a = np.asarray(arr, dtype=float)
+    n = len(a)
+    m = int(count)
+    b = max(1, int(block_len))
+    if m <= 0:
+        return np.empty((0, n), dtype=float)
+    if b <= 1 or b >= n:
+        return rng.permuted(np.broadcast_to(a, (m, n)), axis=1)
+    if n % b == 0:
+        n_blk = n // b
+        blocks = a.reshape(n_blk, b)
+        orders = np.argsort(rng.random((m, n_blk)), axis=1)
+        return blocks[orders].reshape(m, n)
+    blocks_list = [a[i : i + b] for i in range(0, n, b)]
+    n_blk = len(blocks_list)
+    out = np.empty((m, n), dtype=float)
+    for r in range(m):
+        order = rng.permutation(n_blk)
+        pos = 0
+        for bi in order:
+            blk = blocks_list[int(bi)]
+            blen = len(blk)
+            out[r, pos : pos + blen] = blk
+            pos += blen
+    return out
+
+
 def _refine_scan_p(
     screen_fn: Callable[[int, np.random.Generator], float],
     n_screen: int,
@@ -235,17 +364,33 @@ def scan_corrected_p(
         return float("nan"), float("nan"), float("nan")
 
     r_gen = rng if rng is not None else np.random.default_rng(seed)
-    null_max: List[float] = []
-    for _ in range(int(n_perm)):
-        perm = r_gen.permutation(y)
-        d_perm, _ = _scan_max_d(control, perm, window=window, min_group=min_group)
-        if math.isfinite(d_perm):
-            null_max.append(abs(d_perm))
+    n = len(y)
+    w = int(max(min_group, min(window, max(min_group, n // 3))))
+    total = int(n_perm)
 
-    if not null_max:
+    if np.all(np.isfinite(y)) and n >= 2 * w + 1 and w >= 2:
+        chunks: List[np.ndarray] = []
+        done = 0
+        chunk_size = 256
+        while done < total:
+            cur = min(chunk_size, total - done)
+            perms = r_gen.permuted(np.broadcast_to(y, (cur, n)), axis=1)
+            vals = _sliding_cohen_d_batch(perms, w)
+            chunks.append(vals[np.isfinite(vals)])
+            done += cur
+        null_arr = np.concatenate(chunks) if chunks else np.array([], dtype=float)
+    else:
+        null_max: List[float] = []
+        for _ in range(total):
+            perm = r_gen.permutation(y)
+            d_perm, _ = _scan_max_d(control, perm, window=window, min_group=min_group)
+            if math.isfinite(d_perm):
+                null_max.append(abs(d_perm))
+        null_arr = np.asarray(null_max, dtype=float)
+
+    if len(null_arr) == 0:
         return float("nan"), float("nan"), float("nan")
 
-    null_arr = np.asarray(null_max, dtype=float)
     p_corr = (float(np.sum(null_arr >= abs(d_obs))) + 1.0) / (len(null_arr) + 1.0)
     return float(p_corr), float(np.median(null_arr)), float(np.percentile(null_arr, 95))
 
@@ -456,15 +601,19 @@ def scan_structural_channels(
             bl_j = int(max(2, min(8, w_j // 4)))
 
             def _dj_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
-                null_j: List[float] = []
-                for _ in range(int(m_perm)):
-                    rb = _block_permute(res_j, bl_j, r_gen)
-                    _, sim_dj, _ = _local_linear_stats_vec(base_j + rb, w_j)
-                    if len(sim_dj):
-                        null_j.append(float(np.max(np.abs(sim_dj))))
+                total = int(m_perm)
+                chunks: List[np.ndarray] = []
+                done = 0
+                while done < total:
+                    cur = min(256, total - done)
+                    rb_mat = _block_permute_batch(res_j, bl_j, cur, r_gen)
+                    vals = _local_linear_stats_batch(base_j[None, :] + rb_mat, w_j, stat="jump")
+                    chunks.append(vals[np.isfinite(vals)])
+                    done += cur
+                null_arr = np.concatenate(chunks) if chunks else np.array([], dtype=float)
                 return (
-                    (1.0 + float(np.sum(np.asarray(null_j) >= abs(best_dj)))) / (len(null_j) + 1.0)
-                    if null_j
+                    (1.0 + float(np.sum(null_arr >= abs(best_dj)))) / (len(null_arr) + 1.0)
+                    if len(null_arr)
                     else float("nan")
                 )
 
@@ -508,15 +657,19 @@ def scan_structural_channels(
             bl_s = int(max(2, min(8, w_s // 4)))
 
             def _sb_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
-                null_s: List[float] = []
-                for _ in range(int(m_perm)):
-                    rb = _block_permute(res_s, bl_s, r_gen)
-                    _, _, sim_ts = _local_linear_stats_vec(rb, w_s)
-                    if len(sim_ts):
-                        null_s.append(float(np.max(np.abs(sim_ts))))
+                total = int(m_perm)
+                chunks: List[np.ndarray] = []
+                done = 0
+                while done < total:
+                    cur = min(256, total - done)
+                    rb_mat = _block_permute_batch(res_s, bl_s, cur, r_gen)
+                    vals = _local_linear_stats_batch(rb_mat, w_s, stat="slope")
+                    chunks.append(vals[np.isfinite(vals)])
+                    done += cur
+                null_arr = np.concatenate(chunks) if chunks else np.array([], dtype=float)
                 return (
-                    (1.0 + float(np.sum(np.asarray(null_s) >= abs(best_ts)))) / (len(null_s) + 1.0)
-                    if null_s
+                    (1.0 + float(np.sum(null_arr >= abs(best_ts)))) / (len(null_arr) + 1.0)
+                    if len(null_arr)
                     else float("nan")
                 )
 
@@ -755,18 +908,40 @@ def scan_multivariate_channels(
     }
 
     rng = np.random.default_rng(seed + 404)
-    null_max: List[float] = []
-    for _ in range(int(n_perm)):
-        perm = rng.permutation(n)
-        d_perm_list = []
-        for _, arr in usable:
-            _, dp = _sliding_cohen_d_vec(arr[perm], w)
-            d_perm_list.append(np.where(np.isfinite(dp), dp, 0.0))
-        d_pmat = np.vstack(d_perm_list)
-        comp_p = np.sqrt(np.sum((w_norm[:, None]) * (d_pmat ** 2), axis=0))
-        null_max.append(float(np.max(comp_p)))
+    k_flux = len(usable)
+    raw_mat = np.vstack([arr for _, arr in usable])  # (K, n)
+    null_chunks: List[np.ndarray] = []
+    done = 0
+    total_mv = int(n_perm)
+    while done < total_mv:
+        cur = min(128, total_mv - done)
+        orders = np.argsort(rng.random((cur, n)), axis=1)  # (cur, n) joint time perm across fluxes
+        comp_sq = np.zeros((cur, len(idx_ref)), dtype=float)
+        idx_mv = np.arange(w, n - w, dtype=int)
+        for fk in range(k_flux):
+            yp = raw_mat[fk][orders]  # (cur, n)
+            xc = yp - np.mean(yp, axis=1, keepdims=True)
+            cs1 = np.zeros((cur, n + 1), dtype=float)
+            np.cumsum(xc, axis=1, out=cs1[:, 1:])
+            cs2 = np.zeros((cur, n + 1), dtype=float)
+            np.cumsum(xc * xc, axis=1, out=cs2[:, 1:])
+            s_pre = cs1[:, idx_mv] - cs1[:, idx_mv - w]
+            s_post = cs1[:, idx_mv + w] - cs1[:, idx_mv]
+            s2_pre = cs2[:, idx_mv] - cs2[:, idx_mv - w]
+            s2_post = cs2[:, idx_mv + w] - cs2[:, idx_mv]
+            m_pre = s_pre / w
+            m_post = s_post / w
+            v_pre = np.maximum(0.0, (s2_pre - s_pre * m_pre) / (w - 1))
+            v_post = np.maximum(0.0, (s2_post - s_post * m_post) / (w - 1))
+            pooled = np.sqrt(0.5 * (v_pre + v_post))
+            with np.errstate(divide="ignore", invalid="ignore"):
+                dp = np.where((pooled > 0.0) & np.isfinite(pooled), (m_post - m_pre) / pooled, 0.0)
+            dp = np.where(np.isfinite(dp), dp, 0.0)
+            comp_sq += float(w_norm[fk]) * (dp * dp)
+        null_chunks.append(np.max(np.sqrt(comp_sq), axis=1))
+        done += cur
 
-    null_arr = np.asarray(null_max, dtype=float)
+    null_arr = np.concatenate(null_chunks) if null_chunks else np.array([], dtype=float)
     p_corr = (
         (1.0 + float(np.sum(null_arr >= obs_comp))) / (len(null_arr) + 1.0)
         if len(null_arr)

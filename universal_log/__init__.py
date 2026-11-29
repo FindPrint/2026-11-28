@@ -5,13 +5,13 @@ from __future__ import annotations
 
 from .config import MODE_PRESETS, VERSION, VERSION_MASTER, UniversalConfig
 from .data import UniversalDataset, demo_dataset, generate_example_csv, load_universal_dataset
-from .falsification import grade_evidence
+from .falsification import detect_multi_regime, grade_evidence
 from .pipeline import analyze
 from .prediction import predict_universal
 from .regression import run_regression_tests
 from .report_html import render_html_report
 
-__version__ = "7.6.0"
+__version__ = "7.7.0"
 
 __all__ = [
     "VERSION",
@@ -23,6 +23,7 @@ __all__ = [
     "demo_dataset",
     "generate_example_csv",
     "analyze",
+    "detect_multi_regime",
     "predict_universal",
     "grade_evidence",
     "render_html_report",

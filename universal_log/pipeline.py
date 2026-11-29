@@ -31,7 +31,7 @@ from .detection import (
 )
 from .diagnostics import estimator_validation_suite
 from .estimators import apply_estimators, compute_tlog
-from .falsification import falsification_suite, grade_evidence, walk_forward
+from .falsification import detect_multi_regime, falsification_suite, grade_evidence, walk_forward
 from .levels import level_universal
 from .report_html import render_html_report
 from .stats import bootstrap_ci_cohen_d, cohen_d, permutation_p_value
@@ -581,6 +581,18 @@ def analyze(
         n_perm=min(150, cfg.n_scan_permutations),
         seed=cfg.seed,
     )
+    if getattr(cfg, "run_multi_regime", True):
+        multi_regime = detect_multi_regime(
+            mt_ctrl,
+            mt_tgt,
+            min_group=cfg.min_group,
+            max_breaks=int(getattr(cfg, "multi_regime_max_breaks", 4)),
+            n_perm=max(200, min(250, cfg.n_scan_permutations)),
+            n_surrogates=max(250, min(300, cfg.n_scan_permutations + 100)),
+            seed=cfg.seed,
+        )
+    else:
+        multi_regime = {"status": "disabled", "verdict": "disabled", "n_breaks": 0, "n_regimes": 1, "breakpoints": [], "regimes": []}
 
     cascade = (
         cascade_5_thresholds(ds.control, ds.target, best["idx"], seed=cfg.seed)
@@ -687,6 +699,7 @@ def analyze(
         "structural_scans": structural_scans,
         "multivariate_scan": multivariate_scan,
         "multi_thresholds": multi_thresholds,
+        "multi_regime": multi_regime,
         "cascade": cascade,
         "levels": levels,
         "falsification": falsif,

@@ -1,0 +1,22 @@
+UNIVERSAL_LOG v7.7.0-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 240 | Fluxes: 1
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.10 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.71, p_ar1=0.114 > 0.05) — break may be autocorrelation/random-walk artifact; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): t = 48 | effect_d = -6.249 CI95% [-7.775, -5.214] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = -1.477 | post_stat = -14.9
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (48/192 pts, 10 dimension estimators):
+  TwoNN                   : left=2.8380  right=2.1181  delta=-0.7199
+  LevinaBickel            : left=1.3570  right=1.9720  delta=+0.6151
+  DFA                     : left=1.4350  right=1.6385  delta=+0.2035
+  BoxCounting             : left=1.2744  right=1.4532  delta=+0.1788
+  Higuchi                 : left=1.3736  right=1.1991  delta=-0.1745
+  Katz                    : left=1.7707  right=1.6126  delta=-0.1582
+  PCA_Participation       : left=1.1582  right=1.0259  delta=-0.1324
+  Sevcik                  : left=1.2565  right=1.3020  delta=+0.0456
+Evaluated channels (m=4): level=48.0 (d=-6.25, p_adj=0.0020) | jump=166.0 (d=6.37, p_adj=0.2338) | slope=123.0 (t=-14.58, p_adj=0.0045) | vol=155.0 (d=0.58, p_adj=0.0080) | deseas=N/A (d=nan, p_adj=nan)
+Multi-threshold segmentation (5 breaks): [48, 77, 116, 151, 201]
+Walk-forward F1: 0.75 (conservative: 0.75) | Multi-window stability: 0.09952689241329626
+Rename invariance: True (P3)
+Manifest: sha256=7007a58746ecb863... seed=42 mode=fast elapsed=2.12s
+Limits: detection + falsification only. Independent replication required before action.
