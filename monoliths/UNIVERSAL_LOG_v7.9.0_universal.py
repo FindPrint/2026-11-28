@@ -19,7 +19,7 @@ Source module SHA-256 (provenance):
   levels         e1345fd6aa9049b8979fd26aa95a750533a41f172d1772ad15ba8860130e8a63  (582 lines)
   report_html    8991cd1bba3ed139e46dbe4f119833dc1f02b41677820b4106c0d30e00aad6e9  (842 lines)
   prediction     ab3339d6ae988d648d63fdcc3feb8035f7936746d74099c1a79d8b37ae537122  (281 lines)
-  pipeline       756411a667791348593e9c2c6c86d74690a47638f5c1b9cd98e1c8bd19708b07  (960 lines)
+  pipeline       34ef3c1fdeac5cfbdfe44d38be6287681ce8424c806ca8d09f3d7f1c647eab73  (972 lines)
   regression     34adb36c0cc3feae66bf374e5b24ec1a194c1ad2cf6e99cdb9fdc57abba13bd0  (265 lines)
   cli            3b0e3d7fc3c5c43633d230b509c3cbf0ed9c0b201c09744afb384684eb35e653  (183 lines)
 """
@@ -6311,7 +6311,7 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
     }
 
 # ==============================================================================
-# MODULE: pipeline.py  (sha256 756411a667791348593e9c2c6c86d74690a47638f5c1b9cd98e1c8bd19708b07)
+# MODULE: pipeline.py  (sha256 34ef3c1fdeac5cfbdfe44d38be6287681ce8424c806ca8d09f3d7f1c647eab73)
 # ==============================================================================
 """Main analysis pipeline: analyze(), auto-channel selection, and report generation."""
 
@@ -6335,6 +6335,18 @@ def _pkg_version(name: str) -> str:
         return importlib.metadata.version(name)
     except Exception:
         return "not-installed"
+
+
+def _pandas_major_minor() -> Tuple[int, int]:
+    """Return numeric (major, minor) of installed pandas for CSV parser compatibility."""
+    parts = pd.__version__.split(".")
+    nums: List[int] = []
+    for p in parts[:2]:
+        digits = "".join(ch for ch in p if ch.isdigit())
+        nums.append(int(digits) if digits else 0)
+    while len(nums) < 2:
+        nums.append(0)
+    return nums[0], nums[1]
 
 
 
@@ -6784,7 +6796,7 @@ def analyze(
         elif suffix == ".json":
             df = pd.read_json(path)
         else:
-            if int(pd.__version__.split(".", 1)[0]) < 3:
+            if _pandas_major_minor() < (3, 1):
                 df = pd.read_csv(path, float_precision="round_trip")
             else:
                 df = pd.read_csv(path)

@@ -23,6 +23,18 @@ def _pkg_version(name: str) -> str:
     except Exception:
         return "not-installed"
 
+
+def _pandas_major_minor() -> Tuple[int, int]:
+    """Return numeric (major, minor) of installed pandas for CSV parser compatibility."""
+    parts = pd.__version__.split(".")
+    nums: List[int] = []
+    for p in parts[:2]:
+        digits = "".join(ch for ch in p if ch.isdigit())
+        nums.append(int(digits) if digits else 0)
+    while len(nums) < 2:
+        nums.append(0)
+    return nums[0], nums[1]
+
 from .config import MODE_PRESETS, VERSION, VERSION_MASTER, UniversalConfig, log_message
 from .data import UniversalDataset, load_universal_dataset
 from .detection import (
@@ -491,7 +503,7 @@ def analyze(
         elif suffix == ".json":
             df = pd.read_json(path)
         else:
-            if int(pd.__version__.split(".", 1)[0]) < 3:
+            if _pandas_major_minor() < (3, 1):
                 df = pd.read_csv(path, float_precision="round_trip")
             else:
                 df = pd.read_csv(path)
