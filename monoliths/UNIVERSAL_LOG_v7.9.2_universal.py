@@ -12,15 +12,15 @@ Source module SHA-256 (provenance):
   config         a9cd82cfd89dfb967a7b969c7ba824473565ca172374e5934edb5850cae57319  (108 lines)
   data           71fbbff9770b72d7c05c456e20f85aa9e0c5faef192e258b8426a2838b713267  (227 lines)
   stats          9ce94324b6df62420ce95cc22a616cfc923d464aa0446bca8c01441ff36e1329  (139 lines)
-  detection      bc993b758f170da8347f40068d56e63f609e1e06788e9bc8ab374784f144c692  (1358 lines)
+  detection      3e7838b10777027b6846524c4bca9efd7bed57732a033917fd82a12819013fdb  (1383 lines)
   estimators     431e6e429b932cbc36dee57f33065359f0070f24088f199affad277e1251d430  (984 lines)
   diagnostics    147b7dc2bb340319f3c414e11fb2c98d417808973b352923dbae8629b6575430  (342 lines)
-  falsification  8d469ca17567d95630bd4c836570a3a4d9dbac31caf41fa34d6dd7d2f24d9eab  (1646 lines)
+  falsification  60f1d6c9c0804a785c59981e9ea4623897ceb773d78feb948b447fa9256f5e05  (1647 lines)
   levels         3a2a84cc75154ba816ce988c2826b2485dfb5ffdc6a8a4d514203d479f492fcf  (647 lines)
   report_html    09206536c973107a45d729358d914435b1482cbcb75e28a9db7db3d4cd33c2f4  (842 lines)
   prediction     bf3893831bd7ba69d6d786465913f1e764e5451d64991a857cd3fec0baa31c6e  (298 lines)
   pipeline       70f6cc6517bd1ce4435b7756c5e4375b1c4edb2de7d4d5ed1412feb1bbfc2f9b  (972 lines)
-  regression     7d2ec22646186713041edf70570933c0105e63d07122709bada0b62222cfb63e  (285 lines)
+  regression     9571862745a8b28bd4c6b545701ddf1546e8313af6dabad5bbe8809ff090fe16  (297 lines)
   cli            a1d89cb45d7d7dffc4b79dedb31582306ed5dea2f2ccb32ff451a7435bec8d39  (182 lines)
 """
 from __future__ import annotations
@@ -505,7 +505,7 @@ def stability_weight(values: Any) -> float:
     return float(1.0 / (1.0 + sd / m))
 
 # ==============================================================================
-# MODULE: detection.py  (sha256 bc993b758f170da8347f40068d56e63f609e1e06788e9bc8ab374784f144c692)
+# MODULE: detection.py  (sha256 3e7838b10777027b6846524c4bca9efd7bed57732a033917fd82a12819013fdb)
 # ==============================================================================
 """Threshold scanning, multi-channel structural break detection, and F1/F2 cascade."""
 
@@ -1037,8 +1037,14 @@ def _ar1_lag1(
     seg: np.ndarray,
     detrend: bool = True,
     x_seg: Optional[np.ndarray] = None,
+    ref_scale: float = 0.0,
 ) -> float:
-    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended on physical x)."""
+    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended on physical x).
+
+    Centers the segment prior to linear detrending and treats residuals whose standard deviation
+    is indistinguishable from IEEE-754 floating-point roundoff (``<= 1000 * eps * scale``) as
+    exact zero-noise segments (returning ``0.0`` without inflating autocorrelation on roundoff).
+    """
     if x_seg is not None and len(x_seg) == len(seg):
         mask = np.isfinite(seg) & np.isfinite(x_seg)
         fin = np.asarray(seg[mask], dtype=float)
@@ -1046,18 +1052,33 @@ def _ar1_lag1(
     else:
         fin = seg[np.isfinite(seg)]
         xf = None
-    if len(fin) < 12 or np.std(fin) == 0.0:
+    if len(fin) < 12:
+        return 0.0
+    fin_c = fin - float(np.mean(fin))
+    fin_std = float(np.std(fin_c))
+    eps = float(np.finfo(float).eps)
+    scale = max(float(ref_scale), fin_std, float(np.max(np.abs(fin))))
+    r_tol = max(1e3 * eps * scale, float(np.finfo(float).tiny))
+    if fin_std <= r_tol:
         return 0.0
     if detrend:
         if xf is not None and float(np.std(xf)) > 1e-18:
             t = (xf - float(np.mean(xf))) / float(np.std(xf))
         else:
-            t = np.arange(len(fin), dtype=float)
-        slope, intercept = np.polyfit(t, fin, 1)
-        r = fin - (intercept + slope * t)
+            t = np.arange(len(fin), dtype=float) - 0.5 * (len(fin) - 1)
+        denom_t = float(np.dot(t, t))
+        if denom_t > 0.0:
+            slope = float(np.dot(t, fin_c) / denom_t)
+            r = fin_c - slope * t
+        else:
+            r = fin_c
     else:
-        r = fin
-    if np.std(r) == 0.0:
+        r = fin_c
+    if (
+        float(np.std(r)) <= r_tol
+        or float(np.std(r[:-1])) <= r_tol
+        or float(np.std(r[1:])) <= r_tol
+    ):
         return 0.0
     val = float(np.corrcoef(r[:-1], r[1:])[0, 1])
     return val if math.isfinite(val) else 0.0
@@ -1086,15 +1107,18 @@ def within_regime_ar1(
     if residual_model == "continuous_hinge_x" and x_arr is not None and 2 <= idx <= n - 2:
         mask = np.isfinite(y_arr) & np.isfinite(x_arr)
         if int(np.sum(mask)) >= 12 and float(np.std(x_arr[mask])) > 1e-18:
+            y_mean = float(np.mean(y_arr[mask]))
+            y_c = y_arr - y_mean
+            y_ref_scale = max(float(np.std(y_c[mask])), float(np.max(np.abs(y_arr[mask]))))
             u_phys, _ = _normalized_control_axis(n, x_arr)
             u0 = float(u_phys[idx])
             design = np.column_stack([np.ones(n, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
-            coef, *_ = np.linalg.lstsq(design[mask], y_arr[mask], rcond=None)
-            res = y_arr - (design @ coef)
+            coef, *_ = np.linalg.lstsq(design[mask], y_c[mask], rcond=None)
+            res = y_c - (design @ coef)
             phis = []
             for seg in (res[:idx], res[idx:]):
                 if len(seg) >= 12:
-                    phis.append(_ar1_lag1(seg, detrend=False))
+                    phis.append(_ar1_lag1(seg, detrend=False, ref_scale=y_ref_scale))
             if not phis:
                 return 0.0
             return float(max(0.0, min(0.98, float(np.median(phis)))))
@@ -1255,7 +1279,8 @@ def scan_structural_channels(
             phi_s = within_regime_ar1(y, best_is, control=x)
             d_slope_equiv = float(best_ts / math.sqrt(w_s))
             # 2a. Scan-corrected residual block-permutation null under single global-line H0 on physical x
-            res_s = y - np.polyval(np.polyfit(u_phys, y, 1), u_phys)
+            y_sc = y - float(np.mean(y))
+            res_s = y_sc - np.polyval(np.polyfit(u_phys, y_sc, 1), u_phys)
             bl_s = int(max(2, min(8, w_s // 4)))
 
             def _sb_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
@@ -1282,13 +1307,13 @@ def scan_structural_channels(
             # 2b. Competing smooth quadratic curvature null H0_quad on physical x (v7.9.0):
             #     Compare 3-param smooth quadratic vs 3-param continuous hinge at best_is (+1 search df BIC penalty)
             #     and evaluate block-permuted smooth-quadratic surrogate scan p_quadratic_null.
-            yhat_q = np.polyval(np.polyfit(u_phys, y, 2), u_phys)
-            res_q = y - yhat_q
+            yhat_q = np.polyval(np.polyfit(u_phys, y_sc, 2), u_phys)
+            res_q = y_sc - yhat_q
             sse_quad = float(np.sum(res_q * res_q))
             u0 = float(u_phys[best_is])
             design_hinge = np.column_stack([np.ones(n, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
-            coef_h, *_ = np.linalg.lstsq(design_hinge, y, rcond=None)
-            res_h = y - (design_hinge @ coef_h)
+            coef_h, *_ = np.linalg.lstsq(design_hinge, y_sc, rcond=None)
+            res_h = y_sc - (design_hinge @ coef_h)
             sse_hinge = float(np.sum(res_h * res_h))
             delta_bic_hq = float(
                 n * math.log(max(sse_quad, 1e-18) / max(sse_hinge, 1e-18)) - math.log(max(n, 2))
@@ -3190,7 +3215,7 @@ def estimator_validation_suite(
     }
 
 # ==============================================================================
-# MODULE: falsification.py  (sha256 8d469ca17567d95630bd4c836570a3a4d9dbac31caf41fa34d6dd7d2f24d9eab)
+# MODULE: falsification.py  (sha256 60f1d6c9c0804a785c59981e9ea4623897ceb773d78feb948b447fa9256f5e05)
 # ==============================================================================
 """Falsification suite, walk-forward validation, and conservative evidence grading."""
 
@@ -3980,18 +4005,19 @@ def _select_prefix_detector(
             best_ts = float(ts[p_s])
             if abs(best_ts) >= 4.0:
                 u_phys, _ = _normalized_control_axis(n_tr, x_tr)
-                yhat_lin = np.polyval(np.polyfit(u_phys, y_tr, 1), u_phys)
-                res_lin = y_tr - yhat_lin
+                y_tr_c = y_tr - float(np.mean(y_tr))
+                yhat_lin = np.polyval(np.polyfit(u_phys, y_tr_c, 1), u_phys)
+                res_lin = y_tr_c - yhat_lin
                 phi_s = within_regime_ar1(y_tr, best_is, control=x_tr)
                 if phi_s < 0.45:
                     # Competing smooth quadratic null H0_quad strictly on prefix
-                    yhat_q = np.polyval(np.polyfit(u_phys, y_tr, 2), u_phys)
-                    res_q = y_tr - yhat_q
+                    yhat_q = np.polyval(np.polyfit(u_phys, y_tr_c, 2), u_phys)
+                    res_q = y_tr_c - yhat_q
                     sse_quad = float(np.sum(res_q * res_q))
                     u0 = float(u_phys[best_is])
                     design_h = np.column_stack([np.ones(n_tr, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
-                    coef_h, *_ = np.linalg.lstsq(design_h, y_tr, rcond=None)
-                    res_h = y_tr - (design_h @ coef_h)
+                    coef_h, *_ = np.linalg.lstsq(design_h, y_tr_c, rcond=None)
+                    res_h = y_tr_c - (design_h @ coef_h)
                     sse_hinge = float(np.sum(res_h * res_h))
                     delta_bic_hq = float(
                         n_tr * math.log(max(sse_quad, 1e-18) / max(sse_hinge, 1e-18)) - math.log(max(n_tr, 2))
@@ -7557,7 +7583,7 @@ def analyze(
     return result
 
 # ==============================================================================
-# MODULE: regression.py  (sha256 7d2ec22646186713041edf70570933c0105e63d07122709bada0b62222cfb63e)
+# MODULE: regression.py  (sha256 9571862745a8b28bd4c6b545701ddf1546e8313af6dabad5bbe8809ff090fe16)
 # ==============================================================================
 """Fast built-in regression test suite (--self-test)."""
 
@@ -7824,6 +7850,18 @@ def run_regression_tests() -> Dict[str, Any]:
             and r_ir_sb["grade"]["grade"] in ("A", "B")
             and r_ir_sb["structural_scans"]["slope_break"].get("phi_within_model") == "two_lines_x",
             f"det={r_ir_sb['scan']['detector']} grade={r_ir_sb['grade']['grade']} phi={r_ir_sb['structural_scans']['slope_break'].get('phi_within'):.3f}",
+        )
+        x_nl = 10.0 + 2.5 * np.arange(240, dtype=float)
+        y_nl = x_nl + np.maximum(0.0, x_nl - 310.0) + 1e6
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_nl = analyze(pd.DataFrame({"t": x_nl, "y": y_nl}), config=cfg, output_dir=f"{tmpdir}/nl_sb")
+        _check(
+            "v7.9.2 noiseless hinge + constant offset preserves exact T0=310",
+            r_nl["scan"]["detector"] == "slope_break"
+            and float(r_nl["scan"]["control_value"]) == 310.0
+            and r_nl["grade"]["grade"] == "B"
+            and float(r_nl["structural_scans"]["slope_break"].get("phi_within", 1.0)) == 0.0,
+            f"det={r_nl['scan']['detector']} T0={r_nl['scan']['control_value']} grade={r_nl['grade']['grade']} phi={r_nl['structural_scans']['slope_break'].get('phi_within')}",
         )
 
         ok_all = all(c["passed"] for c in checks)

@@ -531,8 +531,14 @@ def _ar1_lag1(
     seg: np.ndarray,
     detrend: bool = True,
     x_seg: Optional[np.ndarray] = None,
+    ref_scale: float = 0.0,
 ) -> float:
-    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended on physical x)."""
+    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended on physical x).
+
+    Centers the segment prior to linear detrending and treats residuals whose standard deviation
+    is indistinguishable from IEEE-754 floating-point roundoff (``<= 1000 * eps * scale``) as
+    exact zero-noise segments (returning ``0.0`` without inflating autocorrelation on roundoff).
+    """
     if x_seg is not None and len(x_seg) == len(seg):
         mask = np.isfinite(seg) & np.isfinite(x_seg)
         fin = np.asarray(seg[mask], dtype=float)
@@ -540,18 +546,33 @@ def _ar1_lag1(
     else:
         fin = seg[np.isfinite(seg)]
         xf = None
-    if len(fin) < 12 or np.std(fin) == 0.0:
+    if len(fin) < 12:
+        return 0.0
+    fin_c = fin - float(np.mean(fin))
+    fin_std = float(np.std(fin_c))
+    eps = float(np.finfo(float).eps)
+    scale = max(float(ref_scale), fin_std, float(np.max(np.abs(fin))))
+    r_tol = max(1e3 * eps * scale, float(np.finfo(float).tiny))
+    if fin_std <= r_tol:
         return 0.0
     if detrend:
         if xf is not None and float(np.std(xf)) > 1e-18:
             t = (xf - float(np.mean(xf))) / float(np.std(xf))
         else:
-            t = np.arange(len(fin), dtype=float)
-        slope, intercept = np.polyfit(t, fin, 1)
-        r = fin - (intercept + slope * t)
+            t = np.arange(len(fin), dtype=float) - 0.5 * (len(fin) - 1)
+        denom_t = float(np.dot(t, t))
+        if denom_t > 0.0:
+            slope = float(np.dot(t, fin_c) / denom_t)
+            r = fin_c - slope * t
+        else:
+            r = fin_c
     else:
-        r = fin
-    if np.std(r) == 0.0:
+        r = fin_c
+    if (
+        float(np.std(r)) <= r_tol
+        or float(np.std(r[:-1])) <= r_tol
+        or float(np.std(r[1:])) <= r_tol
+    ):
         return 0.0
     val = float(np.corrcoef(r[:-1], r[1:])[0, 1])
     return val if math.isfinite(val) else 0.0
@@ -580,15 +601,18 @@ def within_regime_ar1(
     if residual_model == "continuous_hinge_x" and x_arr is not None and 2 <= idx <= n - 2:
         mask = np.isfinite(y_arr) & np.isfinite(x_arr)
         if int(np.sum(mask)) >= 12 and float(np.std(x_arr[mask])) > 1e-18:
+            y_mean = float(np.mean(y_arr[mask]))
+            y_c = y_arr - y_mean
+            y_ref_scale = max(float(np.std(y_c[mask])), float(np.max(np.abs(y_arr[mask]))))
             u_phys, _ = _normalized_control_axis(n, x_arr)
             u0 = float(u_phys[idx])
             design = np.column_stack([np.ones(n, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
-            coef, *_ = np.linalg.lstsq(design[mask], y_arr[mask], rcond=None)
-            res = y_arr - (design @ coef)
+            coef, *_ = np.linalg.lstsq(design[mask], y_c[mask], rcond=None)
+            res = y_c - (design @ coef)
             phis = []
             for seg in (res[:idx], res[idx:]):
                 if len(seg) >= 12:
-                    phis.append(_ar1_lag1(seg, detrend=False))
+                    phis.append(_ar1_lag1(seg, detrend=False, ref_scale=y_ref_scale))
             if not phis:
                 return 0.0
             return float(max(0.0, min(0.98, float(np.median(phis)))))
@@ -749,7 +773,8 @@ def scan_structural_channels(
             phi_s = within_regime_ar1(y, best_is, control=x)
             d_slope_equiv = float(best_ts / math.sqrt(w_s))
             # 2a. Scan-corrected residual block-permutation null under single global-line H0 on physical x
-            res_s = y - np.polyval(np.polyfit(u_phys, y, 1), u_phys)
+            y_sc = y - float(np.mean(y))
+            res_s = y_sc - np.polyval(np.polyfit(u_phys, y_sc, 1), u_phys)
             bl_s = int(max(2, min(8, w_s // 4)))
 
             def _sb_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
@@ -776,13 +801,13 @@ def scan_structural_channels(
             # 2b. Competing smooth quadratic curvature null H0_quad on physical x (v7.9.0):
             #     Compare 3-param smooth quadratic vs 3-param continuous hinge at best_is (+1 search df BIC penalty)
             #     and evaluate block-permuted smooth-quadratic surrogate scan p_quadratic_null.
-            yhat_q = np.polyval(np.polyfit(u_phys, y, 2), u_phys)
-            res_q = y - yhat_q
+            yhat_q = np.polyval(np.polyfit(u_phys, y_sc, 2), u_phys)
+            res_q = y_sc - yhat_q
             sse_quad = float(np.sum(res_q * res_q))
             u0 = float(u_phys[best_is])
             design_hinge = np.column_stack([np.ones(n, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
-            coef_h, *_ = np.linalg.lstsq(design_hinge, y, rcond=None)
-            res_h = y - (design_hinge @ coef_h)
+            coef_h, *_ = np.linalg.lstsq(design_hinge, y_sc, rcond=None)
+            res_h = y_sc - (design_hinge @ coef_h)
             sse_hinge = float(np.sum(res_h * res_h))
             delta_bic_hq = float(
                 n * math.log(max(sse_quad, 1e-18) / max(sse_hinge, 1e-18)) - math.log(max(n, 2))

@@ -78,3 +78,47 @@ def test_v792_rejects_irregular_smooth_curves_and_cadence_lines(tmp_path):
         cfg = UniversalConfig(mode="fast", seed=42, output_dir=str(tmp_path / name), verbose=False)
         res = analyze(pd.DataFrame({"t": xc, "y": yc}), control="t", target="y", config=cfg)
         assert res["grade"]["grade"] not in ("A", "B"), f"False A/B on {name}: {res['grade']}"
+
+
+def test_v792_noiseless_piecewise_linear_and_constant_offset(tmp_path):
+    """Exact noiseless piecewise-linear hinge must not inflate phi_within via roundoff,
+    and must keep exact T0 = 310.0 after adding arbitrary constant offsets while preserving
+    phi_within on genuine small-amplitude noisy series."""
+    x = 10.0 + 2.5 * np.arange(240, dtype=float)
+    y_base = x + np.maximum(0.0, x - 310.0)
+
+    # 1. Exact user repro + constant offsets (including large positive/negative constants)
+    for label, offset in (("zero", 0.0), ("plus_100", 100.0), ("minus_5e3", -5000.0), ("plus_1e6", 1e6), ("plus_1e9", 1e9)):
+        y = y_base + offset
+        for rmodel in ("two_lines_x", "continuous_hinge_x", "row_index"):
+            phi_val = within_regime_ar1(y, 120, control=x, residual_model=rmodel)
+            assert phi_val == 0.0, f"Expected 0.0 for offset={label}, model={rmodel}, got {phi_val}"
+        cfg = UniversalConfig(mode="fast", seed=42, output_dir=str(tmp_path / f"noiseless_{label}"), verbose=False)
+        res = analyze(pd.DataFrame({"t": x, "y": y}), control="t", target="y", config=cfg)
+        assert res["scan"]["detector"] == "slope_break", f"offset={label}: got {res['scan']['detector']}"
+        assert float(res["scan"]["control_value"]) == 310.0, f"offset={label}: T0={res['scan']['control_value']}"
+        assert res["grade"]["grade"] == "B", f"offset={label}: grade={res['grade']['grade']}"
+        assert float(res["structural_scans"]["slope_break"]["phi_within"]) == 0.0
+
+    # 2. Irregular-cadence noiseless hinge + constant offset
+    x_ir = _irreg_jump_grid(220, 85, 4.0)
+    x0_ir = float(x_ir[115])
+    y_ir = 0.14 * x_ir - 0.10 * np.maximum(x_ir - x0_ir, 0.0) + 1e6
+    cfg_ir = UniversalConfig(mode="fast", seed=42, output_dir=str(tmp_path / "noiseless_irreg"), verbose=False)
+    res_ir = analyze(pd.DataFrame({"t": x_ir, "y": y_ir}), control="t", target="y", config=cfg_ir)
+    assert res_ir["scan"]["detector"] == "slope_break"
+    # On a noiseless continuous hinge at idx=115, point 115 lies on BOTH lines so idx=115 and idx=116
+    # both have exact zero SSE (within 1 local grid step dx=4.0)
+    assert abs(float(res_ir["scan"]["control_value"]) - x0_ir) <= 4.0 + 1e-6
+    assert res_ir["grade"]["grade"] == "B"
+    assert float(res_ir["structural_scans"]["slope_break"]["phi_within"]) == 0.0
+
+    # 3. Genuine small-amplitude noisy AR(1) series (scale 1e-6) must NOT be zeroed out
+    rng = np.random.default_rng(79204)
+    e = np.zeros(240, dtype=float)
+    for i in range(1, 240):
+        e[i] = 0.85 * e[i - 1] + rng.normal(0.0, 1.0)
+    y_tiny = 1e-6 * (0.02 * x + e)
+    phi_tiny = within_regime_ar1(y_tiny, 120, control=x)
+    assert phi_tiny > 0.65, f"Tiny-scale noisy AR(1) wrongly attenuated: {phi_tiny}"
+

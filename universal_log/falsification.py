@@ -805,18 +805,19 @@ def _select_prefix_detector(
             best_ts = float(ts[p_s])
             if abs(best_ts) >= 4.0:
                 u_phys, _ = _normalized_control_axis(n_tr, x_tr)
-                yhat_lin = np.polyval(np.polyfit(u_phys, y_tr, 1), u_phys)
-                res_lin = y_tr - yhat_lin
+                y_tr_c = y_tr - float(np.mean(y_tr))
+                yhat_lin = np.polyval(np.polyfit(u_phys, y_tr_c, 1), u_phys)
+                res_lin = y_tr_c - yhat_lin
                 phi_s = within_regime_ar1(y_tr, best_is, control=x_tr)
                 if phi_s < 0.45:
                     # Competing smooth quadratic null H0_quad strictly on prefix
-                    yhat_q = np.polyval(np.polyfit(u_phys, y_tr, 2), u_phys)
-                    res_q = y_tr - yhat_q
+                    yhat_q = np.polyval(np.polyfit(u_phys, y_tr_c, 2), u_phys)
+                    res_q = y_tr_c - yhat_q
                     sse_quad = float(np.sum(res_q * res_q))
                     u0 = float(u_phys[best_is])
                     design_h = np.column_stack([np.ones(n_tr, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
-                    coef_h, *_ = np.linalg.lstsq(design_h, y_tr, rcond=None)
-                    res_h = y_tr - (design_h @ coef_h)
+                    coef_h, *_ = np.linalg.lstsq(design_h, y_tr_c, rcond=None)
+                    res_h = y_tr_c - (design_h @ coef_h)
                     sse_hinge = float(np.sum(res_h * res_h))
                     delta_bic_hq = float(
                         n_tr * math.log(max(sse_quad, 1e-18) / max(sse_hinge, 1e-18)) - math.log(max(n_tr, 2))

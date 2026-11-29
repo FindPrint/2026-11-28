@@ -274,6 +274,18 @@ def run_regression_tests() -> Dict[str, Any]:
             and r_ir_sb["structural_scans"]["slope_break"].get("phi_within_model") == "two_lines_x",
             f"det={r_ir_sb['scan']['detector']} grade={r_ir_sb['grade']['grade']} phi={r_ir_sb['structural_scans']['slope_break'].get('phi_within'):.3f}",
         )
+        x_nl = 10.0 + 2.5 * np.arange(240, dtype=float)
+        y_nl = x_nl + np.maximum(0.0, x_nl - 310.0) + 1e6
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_nl = analyze(pd.DataFrame({"t": x_nl, "y": y_nl}), config=cfg, output_dir=f"{tmpdir}/nl_sb")
+        _check(
+            "v7.9.2 noiseless hinge + constant offset preserves exact T0=310",
+            r_nl["scan"]["detector"] == "slope_break"
+            and float(r_nl["scan"]["control_value"]) == 310.0
+            and r_nl["grade"]["grade"] == "B"
+            and float(r_nl["structural_scans"]["slope_break"].get("phi_within", 1.0)) == 0.0,
+            f"det={r_nl['scan']['detector']} T0={r_nl['scan']['control_value']} grade={r_nl['grade']['grade']} phi={r_nl['structural_scans']['slope_break'].get('phi_within')}",
+        )
 
         ok_all = all(c["passed"] for c in checks)
         print(

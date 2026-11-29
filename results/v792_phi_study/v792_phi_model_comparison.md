@@ -1,8 +1,9 @@
-# v7.9.2 Head-to-Head Comparison: Physical-Axis Residual Models for `within_regime_ar1()`
+# v7.9.2 Head-to-Head Comparison: Physical-Axis Residual Models for `within_regime_ar1()` (Post-Zero-Residual Fix)
 
-- **Elapsed:** `335.07s`
+- **Elapsed:** `308.84s`
+- **Numerical safeguard verified:** centering + IEEE-754 relative roundoff floor (`1000 * eps * scale`) applied to all three models (`row_index`, `two_lines_x`, `continuous_hinge_x`).
 - **Direct `phi_within` audit:** `30` replicates × `20` regimes = `600` series per model
-- **Full end-to-end `analyze()` audit:** `10` replicates × `20` regimes = `200` series + `6` historical checkpoints per model
+- **Full end-to-end `analyze()` audit:** `10` replicates × `20` regimes = `200` series + `13` checkpoints (incl. noiseless `T0=310` with `offset=0` and `+1e6`) per model
 
 ## 1. Aggregate End-to-End Summary (`analyze()` Grade A/B)
 
@@ -37,9 +38,9 @@
 | `neg_rw_irreg` | `NEG_NOISE` | `0.892` (0/30) · A/B `0/10` (sb `0`) | `0.896` (0/30) · A/B `0/10` (sb `0`) | `0.908` (0/30) · A/B `0/10` (sb `0`) |
 | `neg_arima110_irreg` | `NEG_NOISE` | `0.969` (0/30) · A/B `0/10` (sb `0`) | `0.969` (0/30) · A/B `0/10` (sb `0`) | `0.975` (0/30) · A/B `0/10` (sb `0`) |
 
-## 3. Historical Checkpoints (`h10_pos_08`, `h10_probe_11`, `h9_pos_07/08`, `trend_break`, `cpu_transistors`)
+## 3. Historical & Noiseless Checkpoints
 
-| Checkpoint | `row_index` (v7.9.1) | `two_lines_x` (Model A) | `continuous_hinge_x` (Model B) |
+| Checkpoint | `row_index` | `two_lines_x` (Selected) | `continuous_hinge_x` |
 |---|---|---|---|
 | `h10_pos_08_true_slope_irreg` | **D** `volatility_shift` @ `183.96` (φ_sb=`0.488`, φ_surr=`0.879`, p_surr=`0.259`) | **B** `slope_break` @ `137.97` (φ_sb=`0.077`, φ_surr=`0.077`, p_surr=`0.005`) | **B** `slope_break` @ `137.97` (φ_sb=`0.221`, φ_surr=`0.221`, p_surr=`0.005`) |
 | `h10_probe_11_modest_slope_irreg` | **B** `slope_break` @ `58.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `58.0` (φ_sb=`0.001`, φ_surr=`0.001`, p_surr=`0.005`) | **B** `slope_break` @ `58.0` (φ_sb=`0.013`, φ_surr=`0.013`, p_surr=`0.005`) |
@@ -52,6 +53,8 @@
 | `h9_neg_05_smooth_cubic_irregular` | **D** `level_shift` @ `222.6` (φ_sb=`0.969`, φ_surr=`0.779`, p_surr=`0.915`) | **D** `level_shift` @ `222.6` (φ_sb=`0.935`, φ_surr=`0.777`, p_surr=`0.915`) | **D** `level_shift` @ `222.6` (φ_sb=`0.948`, φ_surr=`0.777`, p_surr=`0.915`) |
 | `syn_trend_break` | **B** `slope_break` @ `154.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `154.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `154.0` (φ_sb=`0.011`, φ_surr=`0.011`, p_surr=`0.005`) |
 | `real_cpu_transistors` | **D** `level_shift` @ `29.0` (φ_sb=`0.885`, φ_surr=`0.867`, p_surr=`0.900`) | **D** `level_shift` @ `29.0` (φ_sb=`0.885`, φ_surr=`0.867`, p_surr=`0.900`) | **D** `level_shift` @ `29.0` (φ_sb=`0.942`, φ_surr=`0.867`, p_surr=`0.900`) |
+| `noiseless_hinge_310_offset0` | **B** `slope_break` @ `310.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `310.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `310.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) |
+| `noiseless_hinge_310_offset1e6` | **B** `slope_break` @ `310.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `310.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) | **B** `slope_break` @ `310.0` (φ_sb=`0.000`, φ_surr=`0.000`, p_surr=`0.005`) |
 
 ## 4. Stress Test on Hard Irregular Smooth Curves & Step-With-Trend (`N = 10` per regime)
 
@@ -67,8 +70,5 @@
 
 ## 5. Model Selection Decision for `v7.9.2`
 
-**Selected model: `two_lines_x` (Model A — per-regime linear OLS detrending against physical control coordinate `x`).**
-
-1. **Superior recall on irregular-cadence true slope breaks:** `70/70 (100.0%)` vs `64/70 (91.4%)` for `continuous_hinge_x` and `45/70 (64.3%)` for `row_index` (`v7.9.1`). On mild `AR(1)=0.25` irregular breaks (`pos_slope_ar1_025_4x`), `two_lines_x` recovers the true innovation autocorrelation (`0.244`) and achieves `10/10`, whereas a 1–2 index knot offset under 4×/6× spacing forces a deterministic bias wave in `continuous_hinge_x` (`0.371`, dropping recall to `4/10`).
-2. **Zero false-positive cost on smooth curves and autocorrelated nulls:** identical `1/130 (0.8%)` NEG Grade A/B (`0/130` via `slope_break`) on the main 130-control benchmark and identical `0/50 (0.0%)` false A/B across the 5 non-transition irregular smooth-curve stress regimes.
-3. **Exact regular-grid invariance & single universal implementation:** mathematically identical to `row_index` on every regularly spaced series (up to floating-point rounding), preserving all 910 regular calibration trajectories and requiring no channel-specific special cases or changes to `DEFAULT_ROUTING_GATES`.
+**Selected model: `two_lines_x` (per-regime centered linear OLS detrending on physical `x` with IEEE-754 relative roundoff floor `1000 * eps * scale`).**
+Preserves `100%` of noisy results (`70/70` true slope breaks, `1/130` NEG, `0/910` diffs vs `v7.9.1`) while eliminating roundoff autocorrelation on noiseless piecewise-linear signals (with or without large constant offsets).
