@@ -696,7 +696,7 @@ def render_html_report(
     <div class="kpi"><div class="kpi-label">Threshold T0</div><div class="kpi-val">{_fmt(t0_val, '.4g')}</div><div class="kpi-sub">idx = {_esc(scan.get('idx', 'N/A'))}</div></div>
     <div class="kpi"><div class="kpi-label">Effect Size</div><div class="kpi-val">{_fmt(scan.get('cohen_d'), '.3f')}</div><div class="kpi-sub">CI95% [{_fmt(scan.get('cohen_d_ci_low'), '.3f')}, {_fmt(scan.get('cohen_d_ci_high'), '.3f')}]</div></div>
     <div class="kpi"><div class="kpi-label">p Holm (m={_esc(scan.get('n_channels_family', 1))})</div><div class="kpi-val">{_fmt(scan.get('p_channel_adjusted', scan.get('p_scan_null')), '.4f')}</div><div class="kpi-sub">p_screen={_fmt(scan.get('p_screen'), '.4f')} &middot; p_refined={_fmt(scan.get('p_refined'), '.4f')} ({_esc(scan.get('null_model', 'N/A'))})</div></div>
-    <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">{_fmt(wf.get('persistence_rate', wf.get('mean_f1')), '.3f')}</div><div class="kpi-sub">detector chosen on full series &middot; conservative = {_fmt(wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative')), '.3f')} (voted={_esc(wf.get('n_voted', wf.get('n_splits_used', 0)))}, abst={_esc(wf.get('n_abstained', wf.get('n_abstentions', 0)))})</div></div>
+    <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">{_fmt(wf.get('persistence_rate', wf.get('mean_f1')), '.3f')}</div><div class="kpi-sub">strictly causal (past-only) &middot; conservative = {_fmt(wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative')), '.3f')} (voted={_esc(wf.get('n_voted', wf.get('n_splits_used', 0)))}, abst={_esc(wf.get('n_abstained', wf.get('n_abstentions', 0)))})</div></div>
     <div class="kpi"><div class="kpi-label">Window Stability</div><div class="kpi-val">{_fmt(mw_info.get('stability'), '.3f')}</div><div class="kpi-sub">Spearman rho = {_fmt(trend_info.get('rho_control_target'), '.3f')}</div></div>
   </section>
 
@@ -769,7 +769,7 @@ def render_html_report(
       <div class="lvl"><strong>L4 Signal</strong><span>{_esc(l4.get('level', l4.get('status')))} (p_adj={_fmt(l4.get('p_channel_adjusted', l4.get('p_scan_null')), '.4f')})</span></div>
       <div class="lvl"><strong>L5 Roughness</strong><span>{f"{l5.get('n_estimators_evaluated', 0)} estimators, {l5.get('n_dimension_estimators_finite', 0)} finite dimension contrasts" if l5.get('status') == 'ok' else _esc(l5.get('status', 'N/A'))}</span></div>
       <div class="lvl"><strong>L6 Prediction Gate</strong><span>Locked outside analyze() — use predict_universal() (&ge;5 Grade A/B replications + L7 exploratory enabled)</span></div>
-      <div class="lvl"><strong>L7 Interactions (Exploratory, motif choice sees all segments)</strong><span>{_esc(l7.get('status', 'N/A')) if l7.get('status') != 'ok' else f"pairs={_esc(l7_sum.get('total_complementary_pairs', 'N/A'))}, segs={_esc(l7_sum.get('n_segments', 'N/A'))}"}</span></div>
+      <div class="lvl"><strong>L7 Interactions (Pre-Holdout Opt-In)</strong><span>{_esc(l7.get('status', 'N/A')) if l7.get('status') != 'ok' else f"pairs={_esc(l7_sum.get('total_complementary_pairs', 'N/A'))}, segs={_esc(l7_sum.get('n_segments', 'N/A'))}"}</span></div>
     </div>
     {l5_rows_html}
   </section>

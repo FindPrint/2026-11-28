@@ -936,7 +936,7 @@ def analyze(
         mt_vals = ", ".join(f"{t['control_value']:.4g}" for t in multi_thresholds["thresholds"])
         lines.append(f"Multi-threshold segmentation ({multi_thresholds['n_thresholds']} breaks): [{mt_vals}]")
     lines.append(
-        f"Walk-forward persistence of detector chosen on full series (per-split refit on past only; detector selection not causal): {wf.get('persistence_rate', wf.get('mean_f1'))} "
+        f"Walk-forward persistence (strictly causal, past-only detector/window/refit): {wf.get('persistence_rate', wf.get('mean_f1'))} "
         f"(voted={wf.get('n_voted', wf.get('n_splits_used', 0))}, abstained={wf.get('n_abstained', wf.get('n_abstentions', 0))}, "
         f"conservative={wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative'))}) | "
         f"Multi-window stability: {falsif.get('multi_window', {}).get('stability')}"

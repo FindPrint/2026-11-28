@@ -245,10 +245,16 @@ def run_regression_tests() -> Dict[str, Any]:
             f"grade={r_cad['grade']['grade']} axis={r_cad['universal_contract']['axis_regularity']}",
         )
         _check(
-            "v7.9.0 walk-forward persistence_rate + scope (detector chosen on full series) present",
-            wf.get("causal_prefix_preprocessing") is True
-            and "persistence_rate" in wf
-            and wf.get("detector_selection_scope") == "full_series",
+            "v7.9.1 strictly causal walk-forward (past-only detector & window)",
+            wf.get("strictly_causal") is True
+            and wf.get("detector_selection_scope") == "past_prefix_only"
+            and wf.get("window_selection_scope") == "past_prefix_only"
+            and "persistence_rate" in wf,
+        )
+        _check(
+            "v7.9.1 pre-holdout L7 segment boundaries & candidate motif scope",
+            res_exp.get("levels", {}).get("L7_interactions", {}).get("segment_boundary_scope") == "pre_holdout_prefix_only"
+            and res_exp.get("levels", {}).get("L7_interactions", {}).get("motif_selection_scope") == "pre_holdout_segments_only",
         )
         _check(
             "v7.9.0 predict_universal refuses 5 identical copies",

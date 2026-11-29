@@ -10,6 +10,7 @@ import numpy as np
 
 from .config import UniversalConfig
 from .data import UniversalDataset
+from .detection import _scan_max_d
 from .estimators import (
     ESTIMATORS,
     UNIQUE_ESTIMATORS,
@@ -20,77 +21,147 @@ from .estimators import (
 from .stats import bootstrap_ci_cohen_d, cohen_d, stability_weight
 
 
-def compute_interactions(
+def _plan_pre_holdout_segments(
     ds: UniversalDataset,
-    cascade: Dict[str, Any],
     cfg: UniversalConfig,
-) -> Dict[str, Any]:
-    """Compute L7 convergence and divergence across a fixed grid centered on T0."""
+    win_len: int,
+) -> tuple[int, Optional[int], List[Dict[str, Any]]]:
+    """Freeze L7 segment boundaries strictly BEFORE inspecting the held-out last segment (v7.9.1).
+
+    1. Reserves ``[holdout_start, n)`` deterministically from ``n`` and ``win_len`` alone.
+    2. Scans ``train_t0_idx`` strictly inside ``[0, holdout_start)``.
+    3. Partitions ``[0, holdout_start)`` into >= 2 training segments anchored on ``train_t0_idx``
+       whenever feasible, then appends the single held-out segment ``[holdout_start, n)``.
+    """
     n = ds.n
-    t0_idx: Optional[int] = None
-    if isinstance(cascade, dict):
-        v0 = cascade.get("T0", {})
-        if isinstance(v0, dict) and v0.get("idx") is not None and math.isfinite(v0.get("idx", float("nan"))):
-            t0_idx = int(v0["idx"])
+    min_seg = win_len + 10  # >= 3 sliding windows at step=5
+    if n < 3 * min_seg:
+        min_seg = max(max(10, cfg.min_group), n // 3)
+    holdout_len = max(min_seg, n // 5)
+    holdout_start = n - holdout_len
+    if holdout_start < max(2 * min_seg, 2 * int(cfg.min_group) + 4):
+        holdout_start = max(2 * int(cfg.min_group) + 4, int(round(0.75 * n)))
+    if holdout_start >= n - max(10, cfg.min_group):
+        return 0, None, []
 
-    if t0_idx is None:
-        return {
-            "status": "insufficient_data",
-            "segments": [],
-            "per_flux": {},
-            "summary": {
-                "n_segments": 0,
-                "n_fluxes": 0,
-                "total_complementary_pairs": 0,
-                "definition": "no T0 available; L7 grid unavailable",
-            },
-        }
+    # Scan training threshold STRICTLY on [0, holdout_start) — zero peek into [holdout_start, n)
+    w_scan = max(int(cfg.min_group), min(80, holdout_start // 5))
+    _, idx_tr = _scan_max_d(
+        ds.control[:holdout_start],
+        ds.target[:holdout_start],
+        window=w_scan,
+        min_group=cfg.min_group,
+    )
+    train_t0_idx: Optional[int] = int(idx_tr) if idx_tr is not None else None
 
-    w = max(20, n // 10)
-    bidx = sorted({b for b in [t0_idx - 2 * w, t0_idx - w, t0_idx + w, t0_idx + 2 * w] if 0 < b < n})
-    min_sep = max(10, n // 20)
-    kept: List[int] = []
-    for b in bidx:
-        if not kept or (b - kept[-1] >= min_sep and n - b >= min_sep):
-            kept.append(b)
-    bounds = [0] + kept + [n]
+    eff_min_tr = min(min_seg, holdout_start // 2)
+    train_cuts: List[int] = []
+    if (
+        train_t0_idx is not None
+        and eff_min_tr <= train_t0_idx <= holdout_start - eff_min_tr
+    ):
+        left_len = train_t0_idx
+        right_len = holdout_start - train_t0_idx
+        if left_len >= 2 * eff_min_tr:
+            k_l = min(2, left_len // eff_min_tr)
+            for j in range(1, k_l):
+                train_cuts.append(int(round(j * left_len / k_l)))
+        train_cuts.append(train_t0_idx)
+        if right_len >= 2 * eff_min_tr:
+            k_r = min(2, right_len // eff_min_tr)
+            for j in range(1, k_r):
+                train_cuts.append(train_t0_idx + int(round(j * right_len / k_r)))
+    else:
+        k_tr = max(2, min(4, holdout_start // max(1, eff_min_tr)))
+        for j in range(1, k_tr):
+            train_cuts.append(int(round(j * holdout_start / k_tr)))
 
+    bounds = [0] + sorted(set(c for c in train_cuts if 0 < c < holdout_start)) + [holdout_start, n]
+    last_s = len(bounds) - 2
     segments: List[Dict[str, Any]] = []
     for s in range(len(bounds) - 1):
-        a, b = bounds[s], bounds[s + 1]
+        a, b = int(bounds[s]), int(bounds[s + 1])
         if b <= a:
             continue
-        if b <= t0_idx:
+        if train_t0_idx is None:
+            pos = "post_T0" if s == last_s else "pre_T0"
+        elif b <= train_t0_idx:
             pos = "pre_T0"
-        elif a >= t0_idx:
+        elif a >= train_t0_idx:
             pos = "post_T0"
         else:
             pos = "at_T0"
         segments.append(
             {
                 "segment": s,
-                "start_idx": int(a),
-                "end_idx": int(b),
-                "length": int(b - a),
+                "start_idx": a,
+                "end_idx": b,
+                "length": b - a,
                 "control_start": float(ds.control[a]),
                 "control_end": float(ds.control[b - 1]),
                 "position": pos,
+                "is_heldout": bool(s == last_s),
             }
         )
+    return int(holdout_start), train_t0_idx, segments
 
+
+def compute_interactions(
+    ds: UniversalDataset,
+    cascade: Dict[str, Any],
+    cfg: UniversalConfig,
+) -> Dict[str, Any]:
+    """Compute L7 convergence and divergence with strictly pre-holdout boundaries and motif selection (v7.9.1)."""
+    n = ds.n
+    if n < 3 * max(10, int(cfg.min_group)):
+        return {
+            "status": "insufficient_data",
+            "segments": [],
+            "per_flux": {},
+            "segment_boundary_scope": "pre_holdout_prefix_only",
+            "motif_selection_scope": "pre_holdout_segments_only",
+            "summary": {
+                "n_segments": 0,
+                "n_fluxes": 0,
+                "total_complementary_pairs": 0,
+                "definition": "series too short for pre-holdout L7 segmentation",
+            },
+        }
+
+    win_len = min(128, max(40, n // 12))
+    holdout_start, train_t0_idx, segments = _plan_pre_holdout_segments(ds, cfg, win_len=win_len)
+    if len(segments) < 3:
+        return {
+            "status": "insufficient_data",
+            "segments": [],
+            "per_flux": {},
+            "segment_boundary_scope": "pre_holdout_prefix_only",
+            "motif_selection_scope": "pre_holdout_segments_only",
+            "summary": {
+                "n_segments": len(segments),
+                "n_fluxes": 0,
+                "total_complementary_pairs": 0,
+                "definition": "insufficient segments for pre-holdout L7 grid",
+            },
+        }
+
+    n_segs = len(segments)
+    last_idx = n_segs - 1
     per_flux: Dict[str, Any] = {}
     total_pairs = 0
-    for fname in ds.flux_names:
-        win_vals: List[List[Dict[str, float]]] = []
-        series = ds.fluxes[fname]
-        win_len = min(128, max(40, len(series) // 12))
-        est_per_seg: List[Dict[str, float]] = []
 
-        for seg in segments:
+    for fname in ds.flux_names:
+        series = ds.fluxes[fname]
+        # Phase 1: Compute estimator windows strictly on TRAINING segments [0 .. last_idx - 1]
+        #          WITHOUT touching series[holdout_start:]!
+        train_est_per_seg: List[Dict[str, float]] = []
+        train_win_vals: List[List[Dict[str, float]]] = []
+        for s_idx in range(last_idx):
+            seg = segments[s_idx]
             seg_series = series[seg["start_idx"] : seg["end_idx"]]
             if len(seg_series) < win_len:
-                est_per_seg.append({name: float("nan") for name, _, _ in UNIQUE_ESTIMATORS})
-                win_vals.append([])
+                train_est_per_seg.append({name: float("nan") for name, _, _ in UNIQUE_ESTIMATORS})
+                train_win_vals.append([])
                 continue
             windows = [seg_series[i : i + win_len] for i in range(0, len(seg_series) - win_len + 1, 5)]
             per_win = [apply_estimators(win) for win in windows]
@@ -99,76 +170,57 @@ def compute_interactions(
                 vals = [d.get(name, float("nan")) for d in per_win]
                 vals = [v for v in vals if math.isfinite(v)]
                 med[name] = float(np.median(vals)) if vals else float("nan")
-            est_per_seg.append(med)
-            win_vals.append(per_win)
+            train_est_per_seg.append(med)
+            train_win_vals.append(per_win)
 
-        profiles: Dict[str, Any] = {}
+        # Phase 2: Compute training-only informativeness, training peaks, and candidate pairs
+        #          strictly from segments[0 .. last_idx - 1] BEFORE opening the last segment!
+        train_profiles: Dict[str, Dict[str, Any]] = {}
         for name, _, _ in UNIQUE_ESTIMATORS:
-            vals = [est_per_seg[s].get(name, float("nan")) for s in range(len(segments))]
-            finite = [v for v in vals if math.isfinite(v)]
-            if len(finite) < 2:
-                profiles[name] = {
-                    "values_per_segment": vals,
-                    "median_across_segments": float("nan"),
-                    "informativeness_per_segment": [float("nan")] * len(segments),
-                    "peak_segment": None,
-                    "peak_informativeness": float("nan"),
-                    "delta_post_minus_pre": float("nan"),
-                    "sign_post_minus_pre": "unknown",
-                }
-                continue
-
-            med_val = float(np.median(finite))
-            infos: List[float] = []
-            for s_idx in range(len(segments)):
-                seg_win = [
-                    d.get(name, float("nan"))
-                    for d in (win_vals[s_idx] if s_idx < len(win_vals) else [])
-                ]
+            tr_vals = [train_est_per_seg[s].get(name, float("nan")) for s in range(last_idx)]
+            tr_finite = [v for v in tr_vals if math.isfinite(v)]
+            train_only_infos: List[float] = []
+            for s_idx in range(last_idx):
+                seg_win = [d.get(name, float("nan")) for d in train_win_vals[s_idx]]
                 seg_win = [v for v in seg_win if math.isfinite(v)]
-                oth_win: List[float] = []
-                for o_idx in range(len(segments)):
+                oth_tr: List[float] = []
+                for o_idx in range(last_idx):
                     if o_idx == s_idx:
                         continue
-                    oth_win.extend(
-                        d.get(name, float("nan"))
-                        for d in (win_vals[o_idx] if o_idx < len(win_vals) else [])
-                    )
-                oth_win = [v for v in oth_win if math.isfinite(v)]
-                if len(seg_win) >= 3 and len(oth_win) >= 5:
-                    d_seg, lo_seg, hi_seg = bootstrap_ci_cohen_d(
-                        np.asarray(oth_win),
-                        np.asarray(seg_win),
-                        n_boot=100,
-                        seed=cfg.seed,
+                    oth_tr.extend(d.get(name, float("nan")) for d in train_win_vals[o_idx])
+                oth_tr = [v for v in oth_tr if math.isfinite(v)]
+                if len(seg_win) >= 3 and len(oth_tr) >= 5:
+                    d_tr, lo_tr, hi_tr = bootstrap_ci_cohen_d(
+                        np.asarray(oth_tr), np.asarray(seg_win), n_boot=100, seed=cfg.seed
                     )
                     if (
-                        math.isfinite(d_seg)
-                        and math.isfinite(lo_seg)
-                        and math.isfinite(hi_seg)
-                        and (lo_seg > 0.0 or hi_seg < 0.0)
+                        math.isfinite(d_tr)
+                        and math.isfinite(lo_tr)
+                        and math.isfinite(hi_tr)
+                        and (lo_tr > 0.0 or hi_tr < 0.0)
                     ):
-                        infos.append(abs(d_seg))
+                        train_only_infos.append(abs(d_tr))
                     else:
-                        infos.append(0.0)
+                        train_only_infos.append(0.0)
                 else:
-                    infos.append(float("nan"))
+                    train_only_infos.append(float("nan"))
 
-            fin_infos = [x for x in infos if math.isfinite(x)]
-            peak = (
-                int(np.nanargmax(np.asarray([x if math.isfinite(x) else -1.0 for x in infos])))
-                if fin_infos
+            fin_tr_infos = [x for x in train_only_infos if math.isfinite(x)]
+            tr_peak = (
+                int(np.nanargmax(np.asarray([x if math.isfinite(x) else -1.0 for x in train_only_infos])))
+                if fin_tr_infos
                 else None
             )
+            tr_peak_val = float(max(fin_tr_infos)) if fin_tr_infos else float("nan")
             pre_vals = [
-                vals[s]
-                for s, seg in enumerate(segments)
-                if seg["position"] == "pre_T0" and math.isfinite(vals[s])
+                tr_vals[s]
+                for s in range(last_idx)
+                if segments[s]["position"] == "pre_T0" and math.isfinite(tr_vals[s])
             ]
             post_vals = [
-                vals[s]
-                for s, seg in enumerate(segments)
-                if seg["position"] == "post_T0" and math.isfinite(vals[s])
+                tr_vals[s]
+                for s in range(last_idx)
+                if segments[s]["position"] == "post_T0" and math.isfinite(tr_vals[s])
             ]
             delta = float(np.mean(post_vals) - np.mean(pre_vals)) if pre_vals and post_vals else float("nan")
             sign = (
@@ -176,105 +228,30 @@ def compute_interactions(
                 if math.isfinite(delta)
                 else "unknown"
             )
-            # Also compute strictly isolated training-only informativeness on segments[:last]
-            # (never peeking at the held-out final segment) + held-out contrast vs training segments.
-            n_segs = len(segments)
-            last_idx = n_segs - 1
-            train_only_infos: List[float] = []
-            heldout_info = float("nan")
-            if n_segs >= 3:
-                for s_idx in range(last_idx):
-                    seg_win = [
-                        d.get(name, float("nan"))
-                        for d in (win_vals[s_idx] if s_idx < len(win_vals) else [])
-                    ]
-                    seg_win = [v for v in seg_win if math.isfinite(v)]
-                    oth_tr: List[float] = []
-                    for o_idx in range(last_idx):
-                        if o_idx == s_idx:
-                            continue
-                        oth_tr.extend(
-                            d.get(name, float("nan"))
-                            for d in (win_vals[o_idx] if o_idx < len(win_vals) else [])
-                        )
-                    oth_tr = [v for v in oth_tr if math.isfinite(v)]
-                    if len(seg_win) >= 3 and len(oth_tr) >= 5:
-                        d_tr, lo_tr, hi_tr = bootstrap_ci_cohen_d(
-                            np.asarray(oth_tr), np.asarray(seg_win), n_boot=100, seed=cfg.seed
-                        )
-                        if math.isfinite(d_tr) and math.isfinite(lo_tr) and math.isfinite(hi_tr) and (lo_tr > 0.0 or hi_tr < 0.0):
-                            train_only_infos.append(abs(d_tr))
-                        else:
-                            train_only_infos.append(0.0)
-                    else:
-                        train_only_infos.append(float("nan"))
-                # Held-out segment contrast vs training segments ONLY
-                last_win = [
-                    d.get(name, float("nan"))
-                    for d in (win_vals[last_idx] if last_idx < len(win_vals) else [])
-                ]
-                last_win = [v for v in last_win if math.isfinite(v)]
-                all_tr_win: List[float] = []
-                for o_idx in range(last_idx):
-                    all_tr_win.extend(
-                        d.get(name, float("nan"))
-                        for d in (win_vals[o_idx] if o_idx < len(win_vals) else [])
-                    )
-                all_tr_win = [v for v in all_tr_win if math.isfinite(v)]
-                if len(last_win) >= 3 and len(all_tr_win) >= 5:
-                    d_ho, lo_ho, hi_ho = bootstrap_ci_cohen_d(
-                        np.asarray(all_tr_win), np.asarray(last_win), n_boot=100, seed=cfg.seed
-                    )
-                    if math.isfinite(d_ho) and math.isfinite(lo_ho) and math.isfinite(hi_ho) and (lo_ho > 0.0 or hi_ho < 0.0):
-                        heldout_info = abs(d_ho)
-                    else:
-                        heldout_info = 0.0
-
-            profiles[name] = {
-                "values_per_segment": vals,
-                "median_across_segments": med_val,
-                "informativeness_per_segment": infos,
+            train_profiles[name] = {
+                "tr_vals": tr_vals,
+                "tr_med": float(np.median(tr_finite)) if tr_finite else float("nan"),
                 "train_only_informativeness": train_only_infos,
-                "heldout_segment_informativeness": heldout_info,
-                "peak_segment": peak,
-                "peak_informativeness": float(max(fin_infos)) if fin_infos else float("nan"),
+                "peak_segment": tr_peak,
+                "peak_informativeness": tr_peak_val,
                 "delta_post_minus_pre": delta,
                 "sign_post_minus_pre": sign,
             }
 
-        signs = [
-            pr["sign_post_minus_pre"]
-            for pr in profiles.values()
-            if pr["sign_post_minus_pre"] in ("up", "down")
-        ]
-        n_up = sum(1 for s in signs if s == "up")
-        n_down = sum(1 for s in signs if s == "down")
-        majority = "up" if (signs and n_up >= n_down) else ("down" if signs else "unknown")
-        frac_maj = (max(n_up, n_down) / len(signs)) if signs else 0.0
-
-        peaks = [pr["peak_segment"] for pr in profiles.values() if pr["peak_segment"] is not None]
-        n_distinct_peaks = len(set(peaks)) if peaks else 0
-        top_div = sorted(
-            [
-                (name, pr["peak_segment"], pr["peak_informativeness"])
-                for name, pr in profiles.items()
-                if pr["peak_segment"] is not None and math.isfinite(pr["peak_informativeness"])
-            ],
-            key=lambda x: x[2],
-            reverse=True,
-        )[:5]
-
-        pairs: List[Dict[str, Any]] = []
+        # Freeze candidate complementary pairs strictly on training segments [0 .. last_idx - 1]
         pos_map = {s: seg["position"] for s, seg in enumerate(segments)}
-        for a_name, a_pr in profiles.items():
+        pairs: List[Dict[str, Any]] = []
+        for a_name, a_pr in train_profiles.items():
             if a_pr["peak_segment"] is None:
                 continue
             if not math.isfinite(a_pr["peak_informativeness"]) or a_pr["peak_informativeness"] < 0.8:
                 continue
-            for b_name, b_pr in profiles.items():
+            for b_name, b_pr in train_profiles.items():
                 if b_name == a_name or b_pr["peak_segment"] is None:
                     continue
                 if b_pr["peak_segment"] <= a_pr["peak_segment"]:
+                    continue
+                if b_pr["peak_segment"] >= last_idx:
                     continue
                 if not math.isfinite(b_pr["peak_informativeness"]) or b_pr["peak_informativeness"] < 0.8:
                     continue
@@ -299,22 +276,101 @@ def compute_interactions(
                         "estimator_post": b_name if is_pre_post else None,
                     }
                 )
-
         pairs = sorted(pairs, key=lambda x: x["min_informativeness"], reverse=True)[:10]
         total_pairs += len(pairs)
 
+        # Phase 3: Open the held-out last segment ONCE to evaluate out-of-sample informativeness
+        ho_seg = segments[last_idx]
+        ho_series = series[ho_seg["start_idx"] : ho_seg["end_idx"]]
+        if len(ho_series) >= win_len:
+            ho_windows = [ho_series[i : i + win_len] for i in range(0, len(ho_series) - win_len + 1, 5)]
+            ho_per_win = [apply_estimators(win) for win in ho_windows]
+            ho_med: Dict[str, float] = {}
+            for name, _, _ in UNIQUE_ESTIMATORS:
+                h_vals = [d.get(name, float("nan")) for d in ho_per_win]
+                h_vals = [v for v in h_vals if math.isfinite(v)]
+                ho_med[name] = float(np.median(h_vals)) if h_vals else float("nan")
+        else:
+            ho_per_win = []
+            ho_med = {name: float("nan") for name, _, _ in UNIQUE_ESTIMATORS}
+
+        profiles: Dict[str, Any] = {}
+        for name, _, _ in UNIQUE_ESTIMATORS:
+            tp = train_profiles[name]
+            last_win = [d.get(name, float("nan")) for d in ho_per_win]
+            last_win = [v for v in last_win if math.isfinite(v)]
+            all_tr_win: List[float] = []
+            for o_idx in range(last_idx):
+                all_tr_win.extend(d.get(name, float("nan")) for d in train_win_vals[o_idx])
+            all_tr_win = [v for v in all_tr_win if math.isfinite(v)]
+
+            heldout_info = float("nan")
+            if len(last_win) >= 3 and len(all_tr_win) >= 5:
+                d_ho, lo_ho, hi_ho = bootstrap_ci_cohen_d(
+                    np.asarray(all_tr_win), np.asarray(last_win), n_boot=100, seed=cfg.seed
+                )
+                if (
+                    math.isfinite(d_ho)
+                    and math.isfinite(lo_ho)
+                    and math.isfinite(hi_ho)
+                    and (lo_ho > 0.0 or hi_ho < 0.0)
+                ):
+                    heldout_info = abs(d_ho)
+                else:
+                    heldout_info = 0.0
+
+            vals_all = list(tp["tr_vals"]) + [ho_med.get(name, float("nan"))]
+            infos_all = list(tp["train_only_informativeness"]) + [heldout_info]
+            profiles[name] = {
+                "values_per_segment": vals_all,
+                "median_across_segments": tp["tr_med"],
+                "informativeness_per_segment": infos_all,
+                "train_only_informativeness": list(tp["train_only_informativeness"]),
+                "heldout_segment_informativeness": heldout_info,
+                "peak_segment": tp["peak_segment"],
+                "peak_informativeness": tp["peak_informativeness"],
+                "delta_post_minus_pre": tp["delta_post_minus_pre"],
+                "sign_post_minus_pre": tp["sign_post_minus_pre"],
+            }
+
+        signs = [
+            pr["sign_post_minus_pre"]
+            for pr in profiles.values()
+            if pr["sign_post_minus_pre"] in ("up", "down")
+        ]
+        n_up = sum(1 for s in signs if s == "up")
+        n_down = sum(1 for s in signs if s == "down")
+        majority = "up" if (signs and n_up >= n_down) else ("down" if signs else "unknown")
+        frac_maj = (max(n_up, n_down) / len(signs)) if signs else 0.0
+
+        peaks = [pr["peak_segment"] for pr in profiles.values() if pr["peak_segment"] is not None]
+        n_distinct_peaks = len(set(peaks)) if peaks else 0
+        top_div = sorted(
+            [
+                (name, pr["peak_segment"], pr["peak_informativeness"])
+                for name, pr in profiles.items()
+                if pr["peak_segment"] is not None and math.isfinite(pr["peak_informativeness"])
+            ],
+            key=lambda x: x[2],
+            reverse=True,
+        )[:5]
+
         per_seg_top: Dict[str, List[Dict[str, Any]]] = {}
-        for s in range(len(segments)):
-            cand = sorted(
-                [
-                    (name, pr["informativeness_per_segment"][s])
+        for s in range(n_segs):
+            if s < last_idx:
+                cand_src = [
+                    (name, pr["train_only_informativeness"][s])
                     for name, pr in profiles.items()
-                    if len(pr["informativeness_per_segment"]) > s
-                    and math.isfinite(pr["informativeness_per_segment"][s])
-                ],
-                key=lambda x: x[1],
-                reverse=True,
-            )[:5]
+                    if len(pr["train_only_informativeness"]) > s
+                    and math.isfinite(pr["train_only_informativeness"][s])
+                ]
+            else:
+                cand_src = [
+                    (name, pr["heldout_segment_informativeness"])
+                    for name, pr in profiles.items()
+                    if math.isfinite(pr["heldout_segment_informativeness"])
+                ]
+            cand = sorted(cand_src, key=lambda x: x[1], reverse=True)[:5]
             per_seg_top[f"segment_{s}"] = [
                 {"estimator": nm, "informativeness": float(v)} for nm, v in cand
             ]
@@ -341,15 +397,24 @@ def compute_interactions(
 
     return {
         "status": "ok",
+        "segment_boundary_scope": "pre_holdout_prefix_only",
+        "motif_selection_scope": "pre_holdout_segments_only",
+        "holdout_start_idx": int(holdout_start),
+        "holdout_segment_idx": int(last_idx),
+        "train_t0_idx": int(train_t0_idx) if train_t0_idx is not None else None,
         "segments": segments,
         "per_flux": per_flux,
         "summary": {
             "n_segments": len(segments),
+            "n_training_segments": int(last_idx),
             "n_fluxes": len(ds.flux_names),
             "n_estimators_distinct": len(UNIQUE_ESTIMATORS),
             "n_estimator_names": len(ESTIMATORS),
             "total_complementary_pairs": int(total_pairs),
-            "definition": "convergence and divergence are complementary signals; never average distinct lenses",
+            "definition": (
+                "pre-holdout segment boundaries and candidate pairs frozen before opening "
+                "the held-out final segment; convergence and divergence are complementary lenses"
+            ),
         },
     }
 

@@ -17,6 +17,7 @@ from .detection import (
     _deseasonalize_fft_dominant,
     _local_linear_stats_batch,
     _local_linear_stats_vec,
+    _normalized_control_axis,
     _scan_max_d,
     _sliding_cohen_d_batch,
     _volatility_deviation_series,
@@ -748,60 +749,220 @@ def _causal_volatility_prefix(
     return vy_tr, vy_te
 
 
+def _select_prefix_window(train_end: int, cfg: UniversalConfig) -> int:
+    """Select walk-forward window size strictly from the past prefix length ``train_end``."""
+    max_w = max(int(cfg.min_group), int(train_end) // 3)
+    if cfg.use_relative_windows:
+        return int(max(int(cfg.min_group), min(80, max_w, max(int(cfg.min_group), int(train_end) // 5))))
+    w0 = int(cfg.window_sizes[0]) if cfg.window_sizes else 80
+    return int(max(int(cfg.min_group), min(w0, max_w)))
+
+
+def _select_prefix_detector(
+    x_tr: np.ndarray,
+    y_tr: np.ndarray,
+    w_tr: int,
+    cfg: UniversalConfig,
+    split_seed: int,
+) -> str:
+    """Select the structural break channel strictly on the past prefix ``(x_tr, y_tr)``.
+
+    Applies the exact frozen routing thresholds without ever inspecting observations
+    at or after ``train_end``.
+    """
+    if cfg.detection_mode != "auto":
+        return "level_shift"
+
+    n_tr = len(y_tr)
+    if n_tr < 2 * int(cfg.min_group) + 4 or not np.all(np.isfinite(y_tr)):
+        return "level_shift"
+
+    d_raw, idx_raw = _scan_max_d(x_tr, y_tr, window=w_tr, min_group=cfg.min_group)
+    if idx_raw is None or not math.isfinite(d_raw):
+        return "level_shift"
+
+    phi_raw = within_regime_ar1(y_tr, int(idx_raw))
+    dy = np.diff(y_tr)
+    phi_dy = 0.0
+    if len(dy) >= 10 and float(np.std(dy)) > 0.0:
+        c_dy = float(np.corrcoef(dy[:-1], dy[1:])[0, 1])
+        if math.isfinite(c_dy):
+            phi_dy = c_dy
+
+    try:
+        rho = float(pd.Series(x_tr).corr(pd.Series(y_tr), method="spearman"))
+    except Exception:
+        rho = 0.0
+
+    # 1. Monotonic piecewise slope break on physical x_tr + quadratic curvature guard
+    if math.isfinite(rho) and abs(rho) >= 0.85 and n_tr >= 2 * max(8, w_tr) + 2:
+        w_s = int(max(8, min(w_tr, n_tr // 3)))
+        idx_s, _, ts = _local_linear_stats_vec(y_tr, w_s, control=x_tr)
+        if len(ts) > 0:
+            p_s = int(np.argmax(np.abs(ts)))
+            best_is = int(idx_s[p_s])
+            best_ts = float(ts[p_s])
+            if abs(best_ts) >= 4.0:
+                u_phys, _ = _normalized_control_axis(n_tr, x_tr)
+                yhat_lin = np.polyval(np.polyfit(u_phys, y_tr, 1), u_phys)
+                res_lin = y_tr - yhat_lin
+                phi_s = within_regime_ar1(res_lin, best_is)
+                if phi_s < 0.45:
+                    # Competing smooth quadratic null H0_quad strictly on prefix
+                    yhat_q = np.polyval(np.polyfit(u_phys, y_tr, 2), u_phys)
+                    res_q = y_tr - yhat_q
+                    sse_quad = float(np.sum(res_q * res_q))
+                    u0 = float(u_phys[best_is])
+                    design_h = np.column_stack([np.ones(n_tr, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
+                    coef_h, *_ = np.linalg.lstsq(design_h, y_tr, rcond=None)
+                    res_h = y_tr - (design_h @ coef_h)
+                    sse_hinge = float(np.sum(res_h * res_h))
+                    delta_bic_hq = float(
+                        n_tr * math.log(max(sse_quad, 1e-18) / max(sse_hinge, 1e-18)) - math.log(max(n_tr, 2))
+                    )
+                    if delta_bic_hq > 0.0:
+                        bl_s = max(4, int(round(math.sqrt(n_tr) / 2.0)))
+                        rng_s = np.random.default_rng(np.random.SeedSequence([int(split_seed), 302, n_tr]))
+                        rb_lin = _block_permute_batch(res_lin, bl_s, 80, rng_s)
+                        s_vals = _local_linear_stats_batch(yhat_lin[None, :] + rb_lin, w_s, stat="slope", control=x_tr)
+                        s_vals = s_vals[np.isfinite(s_vals)]
+                        p_lin = float((1.0 + np.sum(s_vals >= abs(best_ts))) / (len(s_vals) + 1.0)) if len(s_vals) else 1.0
+                        rng_q = np.random.default_rng(np.random.SeedSequence([int(split_seed), 309, n_tr]))
+                        rb_q = _block_permute_batch(res_q, bl_s, 80, rng_q)
+                        q_vals = _local_linear_stats_batch(yhat_q[None, :] + rb_q, w_s, stat="slope", control=x_tr)
+                        q_vals = q_vals[np.isfinite(q_vals)]
+                        p_quad = float((1.0 + np.sum(q_vals >= abs(best_ts))) / (len(q_vals) + 1.0)) if len(q_vals) else 1.0
+                        if max(p_lin, p_quad) <= 0.05:
+                            return "slope_break"
+
+    # 2. Abrupt jump masked by strong oscillation / autocorrelation
+    if phi_raw >= 0.55 and phi_dy <= -0.15 and n_tr >= 2 * max(6, w_tr) + 2:
+        w_j = int(max(6, min(w_tr, n_tr // 3)))
+        idx_j, dj, _ = _local_linear_stats_vec(y_tr, w_j, control=x_tr)
+        if len(dj) > 0:
+            p_j = int(np.argmax(np.abs(dj)))
+            best_dj = float(dj[p_j])
+            best_tj = abs(best_dj) * math.sqrt(w_j / 2.0)
+            if abs(best_dj) >= 2.0 and best_tj >= 4.0:
+                u_phys, _ = _normalized_control_axis(n_tr, x_tr)
+                yhat_lin = np.polyval(np.polyfit(u_phys, y_tr, 1), u_phys)
+                res_lin = y_tr - yhat_lin
+                bl_j = max(4, int(round(math.sqrt(n_tr) / 2.0)))
+                rng_j = np.random.default_rng(np.random.SeedSequence([int(split_seed), 301, n_tr]))
+                rb_j = _block_permute_batch(res_lin, bl_j, 80, rng_j)
+                j_vals = _local_linear_stats_batch(yhat_lin[None, :] + rb_j, w_j, stat="jump", control=x_tr)
+                j_vals = j_vals[np.isfinite(j_vals)]
+                p_j_val = float((1.0 + np.sum(j_vals >= abs(best_dj))) / (len(j_vals) + 1.0)) if len(j_vals) else 1.0
+                if p_j_val <= 0.05:
+                    return "detrended_jump"
+
+    # 3. Unit-root random walk with dispersion / volatility regime shift
+    if phi_raw >= 0.70 and abs(phi_dy) <= 0.25 and n_tr >= 2 * max(8, w_tr) + 4:
+        vy_tr, _ = _causal_volatility_prefix(y_tr, y_tr[:0])
+        if len(vy_tr) >= 2 * int(cfg.min_group) + 2:
+            w_v = int(max(int(cfg.min_group), min(w_tr, len(vy_tr) // 3)))
+            d_v, idx_v = _scan_max_d(x_tr[1:], vy_tr, window=w_v, min_group=cfg.min_group)
+            if idx_v is not None and math.isfinite(d_v) and abs(d_v) >= 0.50:
+                p_v, _, _ = scan_corrected_p(
+                    x_tr[1:], vy_tr, window=w_v, min_group=cfg.min_group, n_perm=80, seed=int(split_seed) + 307
+                )
+                if math.isfinite(p_v) and p_v <= 0.05:
+                    return "volatility_shift"
+
+    # 4. Dominant periodic / seasonal cycle masking underlying shift
+    if n_tr >= 24:
+        deseas = _deseasonalize_fft_dominant(y_tr)
+        if deseas is not None:
+            y_des, dom_frac, _, _ = deseas
+            if dom_frac >= 0.50:
+                w_d = int(max(int(cfg.min_group), min(w_tr, n_tr // 3)))
+                d_des, idx_des = _scan_max_d(x_tr, y_des, window=w_d, min_group=cfg.min_group)
+                if (
+                    idx_des is not None
+                    and math.isfinite(d_des)
+                    and abs(d_des) >= max(0.80, 1.50 * abs(d_raw))
+                ):
+                    p_des, _, _ = scan_corrected_p(
+                        x_tr, y_des, window=w_d, min_group=cfg.min_group, n_perm=80, seed=int(split_seed) + 311
+                    )
+                    if math.isfinite(p_des) and p_des <= 0.05:
+                        return "deseasonalized_shift"
+
+    return "level_shift"
+
+
 def walk_forward(
     ds: UniversalDataset,
     best_scan: Dict[str, Any],
     cfg: UniversalConfig,
     n_splits: int = 5,
 ) -> Dict[str, Any]:
-    """Expanding-window temporal persistence of the detector chosen on the full series (v7.9.0).
+    """Strictly causal expanding-window persistence validation (v7.9.1).
 
-    Scope (v7.9.0, documented limitation): the detector channel and its window are
-    selected by ``analyze()`` on the COMPLETE series before this function runs, so the
-    overall walk-forward result is NOT causal. Within each split, channel preprocessing
-    (harmonic deseasonalization, volatility scaling) and the threshold are refit strictly
-    on the past prefix ``[:train_end]`` and projected onto the future block
-    ``[edges[s+1]:edges[s+2]]``. Past-only detector/window selection is planned for v7.9.1.
+    In every expanding split ``s``, the window size (``window_train``), structural
+    detector channel (``detector_train``), channel preprocessing (harmonic
+    deseasonalization or volatility scaling), and threshold are selected and fit
+    STRICTLY on the past prefix ``[:train_end]``, then projected onto the unseen
+    future block ``[test_start:test_end]``. Never reads ``best_scan['detector']``
+    or ``best_scan['window_used']`` from the full series.
 
-    Reports ``persistence_rate`` (fraction of voted splits whose future regime aligns with
-    the post-break side learned on the past prefix), while retaining ``mean_f1`` as a
-    documented backward-compatible alias.
+    Guarantee: for two series of equal length ``n`` that are identical up to index
+    ``cutoff``, mutating only observations ``>= cutoff`` leaves ``detector_train``,
+    ``window_train``, and decisions bit-for-bit identical on every split finished
+    before ``cutoff`` (and leaves training selection/fit identical on the split
+    whose ``train_end <= cutoff``).
+
+    Reports ``persistence_rate`` (fraction of voted splits whose future regime aligns
+    with the post-break side learned on the past prefix), while retaining ``mean_f1``
+    as a documented backward-compatible alias.
     """
-    if best_scan.get("status") != "ok":
+    n = ds.n
+    if n < 2 * int(cfg.min_group) + 8:
         return {"status": "no_threshold"}
 
-    detector = best_scan.get("detector", "level_shift")
-    n = ds.n
     edges = np.linspace(0, n, n_splits + 1).astype(int)
     successes, trials, abstentions = 0, 0, 0
     details: List[Dict[str, Any]] = []
-    w_primary = int(
-        best_scan.get("window_used")
-        or (cfg.window_sizes[0] if cfg.window_sizes else 80)
-    )
 
-    if detector == "slope_break":
-        for s in range(n_splits - 1):
-            train_end = int(edges[s + 1])
-            test_a, test_b = int(edges[s + 1]), int(edges[s + 2])
-            if test_b - test_a < 8 or train_end < 2 * max(8, cfg.min_group) + 4:
-                continue
-            w_tr = max(8, min(w_primary, train_end // 3))
-            idx_s, _, ts = _local_linear_stats_vec(
-                ds.target[:train_end], w_tr, control=ds.control[:train_end]
-            )
+    for s in range(n_splits - 1):
+        train_end = int(edges[s + 1])
+        test_a, test_b = int(edges[s + 1]), int(edges[s + 2])
+        if test_b - test_a < 8 or train_end < 2 * int(cfg.min_group) + 4:
+            continue
+
+        raw_ctrl_tr = np.asarray(ds.control[:train_end], dtype=float)
+        raw_ctrl_te = np.asarray(ds.control[test_a:test_b], dtype=float)
+        raw_tr = np.asarray(ds.target[:train_end], dtype=float)
+        raw_te = np.asarray(ds.target[test_a:test_b], dtype=float)
+
+        w_tr = _select_prefix_window(train_end, cfg)
+        split_seed = int(cfg.seed) + 1009 * (s + 1)
+        det_s = _select_prefix_detector(raw_ctrl_tr, raw_tr, w_tr, cfg, split_seed=split_seed)
+        base_meta = {
+            "split": int(s),
+            "train_end": int(train_end),
+            "test_start": int(test_a),
+            "test_end": int(test_b),
+            "detector_train": det_s,
+            "window_train": int(w_tr),
+        }
+
+        if det_s == "slope_break":
+            w_sb = max(8, min(w_tr, train_end // 3))
+            idx_s, _, ts = _local_linear_stats_vec(raw_tr, w_sb, control=raw_ctrl_tr)
             if len(ts) == 0:
                 continue
             pos = int(np.argmax(np.abs(ts)))
             t_max = float(ts[pos])
+            d_eq = float(t_max / math.sqrt(w_sb))
             if abs(t_max) < 3.0:
                 abstentions += 1
-                details.append({"split": s, "abstained": True, "t_train": t_max})
+                details.append({**base_meta, "abstained": True, "t_train": t_max, "d_train": d_eq})
                 continue
             cut_tr = int(idx_s[pos])
-            x_pre = np.asarray(ds.control[:cut_tr], dtype=float)
-            x_post = np.asarray(ds.control[cut_tr:train_end], dtype=float)
-            x_test = np.asarray(ds.control[test_a:test_b], dtype=float)
+            x_pre = raw_ctrl_tr[:cut_tr]
+            x_post = raw_ctrl_tr[cut_tr:train_end]
+            x_test = raw_ctrl_te
             if (
                 len(x_pre) < 4
                 or len(x_post) < 4
@@ -810,15 +971,17 @@ def walk_forward(
                 or float(np.ptp(x_test)) <= 0.0
             ):
                 continue
-            b_pre = float(np.polyfit(x_pre - float(np.mean(x_pre)), ds.target[:cut_tr], 1)[0])
-            b_post = float(np.polyfit(x_post - float(np.mean(x_post)), ds.target[cut_tr:train_end], 1)[0])
-            b_test = float(np.polyfit(x_test - float(np.mean(x_test)), ds.target[test_a:test_b], 1)[0])
+            b_pre = float(np.polyfit(x_pre - float(np.mean(x_pre)), raw_tr[:cut_tr], 1)[0])
+            b_post = float(np.polyfit(x_post - float(np.mean(x_post)), raw_tr[cut_tr:train_end], 1)[0])
+            b_test = float(np.polyfit(x_test - float(np.mean(x_test)), raw_te, 1)[0])
             ok = abs(b_test - b_post) < abs(b_test - b_pre)
             successes += int(ok)
             trials += 1
             details.append(
                 {
-                    "split": s,
+                    **base_meta,
+                    "t_train": t_max,
+                    "d_train": d_eq,
                     "b_pre": b_pre,
                     "b_post": b_post,
                     "b_test": b_test,
@@ -826,148 +989,144 @@ def walk_forward(
                     "case": "slope_continuation",
                 }
             )
-    else:
-        for s in range(n_splits - 1):
-            train_end = int(edges[s + 1])
-            test_a, test_b = int(edges[s + 1]), int(edges[s + 2])
-            if test_b - test_a < 8 or train_end < 2 * cfg.min_group + 4:
+            continue
+
+        # Strictly causal prefix preprocessing per split
+        if det_s == "volatility_shift" and len(raw_tr) >= 4:
+            train_y, test_y = _causal_volatility_prefix(raw_tr, raw_te)
+            train_ctrl = raw_ctrl_tr[1:]
+            test_ctrl = raw_ctrl_te
+        elif det_s == "deseasonalized_shift" and len(raw_tr) >= 24:
+            train_y, test_y = _causal_deseasonalize_prefix(raw_tr, raw_te, test_start_idx=test_a)
+            train_ctrl = raw_ctrl_tr
+            test_ctrl = raw_ctrl_te
+        else:
+            train_y, test_y = raw_tr, raw_te
+            train_ctrl = raw_ctrl_tr
+            test_ctrl = raw_ctrl_te
+
+        if len(train_y) < 2 * int(cfg.min_group) + 4 or len(test_y) < 8:
+            continue
+
+        if det_s == "detrended_jump":
+            w_dj = max(6, min(w_tr, len(train_y) // 3))
+            idx_j, dj, _ = _local_linear_stats_vec(train_y, w_dj, control=train_ctrl)
+            if len(dj) == 0:
+                continue
+            pos = int(np.argmax(np.abs(dj)))
+            d_train = float(dj[pos])
+            if abs(d_train) < 2.0:
+                abstentions += 1
+                details.append({**base_meta, "abstained": True, "d_train": d_train})
+                continue
+            cut_tr = int(idx_j[pos])
+            thr = float(train_ctrl[cut_tr])
+            train_scan = {"status": "ok", "control_value": thr, "cohen_d": d_train}
+        else:
+            train_scan = scan_threshold(
+                train_ctrl,
+                train_y,
+                window=w_tr,
+                min_group=cfg.min_group,
+                n_boot=20,
+                n_perm=50,
+                seed=int(cfg.seed) + s,
+                compute_scan_p=False,
+            )
+            if train_scan.get("status") != "ok":
+                continue
+            if abs(train_scan.get("cohen_d", 0.0)) < 0.5:
+                abstentions += 1
+                details.append(
+                    {
+                        **base_meta,
+                        "abstained": True,
+                        "d_train": float(train_scan.get("cohen_d", 0.0)),
+                    }
+                )
                 continue
 
-            # Strictly causal prefix preprocessing per split (zero future leakage)
-            raw_tr = np.asarray(ds.target[:train_end], dtype=float)
-            raw_te = np.asarray(ds.target[test_a:test_b], dtype=float)
-            if detector == "volatility_shift" and len(raw_tr) >= 4:
-                train_y, test_y = _causal_volatility_prefix(raw_tr, raw_te)
-                train_ctrl = np.asarray(ds.control[1:train_end], dtype=float)
-                test_ctrl = np.asarray(ds.control[test_a:test_b], dtype=float)
-            elif detector == "deseasonalized_shift" and len(raw_tr) >= 24:
-                train_y, test_y = _causal_deseasonalize_prefix(raw_tr, raw_te, test_start_idx=test_a)
-                train_ctrl = np.asarray(ds.control[:train_end], dtype=float)
-                test_ctrl = np.asarray(ds.control[test_a:test_b], dtype=float)
-            else:
-                train_y, test_y = raw_tr, raw_te
-                train_ctrl = np.asarray(ds.control[:train_end], dtype=float)
-                test_ctrl = np.asarray(ds.control[test_a:test_b], dtype=float)
+        thr = float(train_scan["control_value"])
+        d_train = float(train_scan["cohen_d"])
+        train_pre = train_y[train_ctrl <= thr]
+        train_post = train_y[train_ctrl > thr]
+        mask_post = test_ctrl > thr
 
-            if len(train_y) < 2 * cfg.min_group + 4 or len(test_y) < 8:
+        if int(np.sum(mask_post)) >= 4 and int(np.sum(~mask_post)) >= 4:
+            d_test = cohen_d(test_y[~mask_post], test_y[mask_post])
+            ok = math.isfinite(d_test) and (d_test * d_train > 0.0) and abs(d_test) > 0.5
+            successes += int(ok)
+            trials += 1
+            details.append(
+                {
+                    **base_meta,
+                    "d_train": d_train,
+                    "d_test": float(d_test),
+                    "success": bool(ok),
+                    "case": "both_sides",
+                }
+            )
+        elif int(np.sum(mask_post)) >= 4:
+            if len(train_pre) < 4 or len(train_post) < 4:
                 continue
-
-            if detector == "detrended_jump":
-                w_tr = max(6, min(w_primary, len(train_y) // 3))
-                idx_j, dj, _ = _local_linear_stats_vec(train_y, w_tr, control=train_ctrl)
-                if len(dj) == 0:
-                    continue
-                pos = int(np.argmax(np.abs(dj)))
-                d_train = float(dj[pos])
-                if abs(d_train) < 2.0:
-                    abstentions += 1
-                    details.append({"split": s, "abstained": True, "d_train": d_train})
-                    continue
-                cut_tr = int(idx_j[pos])
-                thr = float(train_ctrl[cut_tr])
-                train_scan = {"status": "ok", "control_value": thr, "cohen_d": d_train}
-            else:
-                train_scan = scan_threshold(
-                    train_ctrl,
-                    train_y,
-                    window=w_primary,
-                    min_group=cfg.min_group,
-                    n_boot=20,
-                    n_perm=50,
-                    seed=cfg.seed + s,
-                    compute_scan_p=False,
-                )
-                if train_scan.get("status") != "ok":
-                    continue
-                if abs(train_scan.get("cohen_d", 0.0)) < 0.5:
-                    abstentions += 1
-                    details.append(
-                        {
-                            "split": s,
-                            "abstained": True,
-                            "d_train": float(train_scan.get("cohen_d", 0.0)),
-                        }
-                    )
-                    continue
-
-            thr = float(train_scan["control_value"])
-            d_train = float(train_scan["cohen_d"])
-            train_pre = train_y[train_ctrl <= thr]
-            train_post = train_y[train_ctrl > thr]
-            mask_post = test_ctrl > thr
-
-            if int(np.sum(mask_post)) >= 4 and int(np.sum(~mask_post)) >= 4:
-                d_test = cohen_d(test_y[~mask_post], test_y[mask_post])
-                ok = math.isfinite(d_test) and (d_test * d_train > 0.0) and abs(d_test) > 0.5
-                successes += int(ok)
-                trials += 1
-                details.append(
-                    {
-                        "split": s,
-                        "d_train": d_train,
-                        "d_test": float(d_test),
-                        "success": bool(ok),
-                        "case": "both_sides",
-                    }
-                )
-            elif int(np.sum(mask_post)) >= 4:
-                if len(train_pre) < 4 or len(train_post) < 4:
-                    continue
-                d_vs_pre = cohen_d(train_pre, test_y)
-                d_vs_post = cohen_d(train_post, test_y)
-                ok = (
-                    math.isfinite(d_vs_pre)
-                    and math.isfinite(d_vs_post)
-                    and abs(d_vs_post) < abs(d_vs_pre)
-                    and abs(d_vs_pre) > 0.5
-                )
-                successes += int(ok)
-                trials += 1
-                details.append(
-                    {
-                        "split": s,
-                        "d_train": d_train,
-                        "d_test_future_vs_pre": float(d_vs_pre),
-                        "d_test_future_vs_post": float(d_vs_post),
-                        "success": bool(ok),
-                        "case": "future_all_post",
-                    }
-                )
-            elif int(np.sum(~mask_post)) >= 4:
-                if len(train_pre) < 4 or len(train_post) < 4:
-                    continue
-                d_vs_pre = cohen_d(train_pre, test_y)
-                d_vs_post = cohen_d(train_post, test_y)
-                ok = (
-                    math.isfinite(d_vs_pre)
-                    and math.isfinite(d_vs_post)
-                    and abs(d_vs_pre) < abs(d_vs_post)
-                    and abs(d_vs_post) > 0.5
-                )
-                successes += int(ok)
-                trials += 1
-                details.append(
-                    {
-                        "split": s,
-                        "d_train": d_train,
-                        "d_test_future_vs_pre": float(d_vs_pre),
-                        "d_test_future_vs_post": float(d_vs_post),
-                        "success": bool(ok),
-                        "case": "future_all_pre",
-                    }
-                )
+            d_vs_pre = cohen_d(train_pre, test_y)
+            d_vs_post = cohen_d(train_post, test_y)
+            ok = (
+                math.isfinite(d_vs_pre)
+                and math.isfinite(d_vs_post)
+                and abs(d_vs_post) < abs(d_vs_pre)
+                and abs(d_vs_pre) > 0.5
+            )
+            successes += int(ok)
+            trials += 1
+            details.append(
+                {
+                    **base_meta,
+                    "d_train": d_train,
+                    "d_test_future_vs_pre": float(d_vs_pre),
+                    "d_test_future_vs_post": float(d_vs_post),
+                    "success": bool(ok),
+                    "case": "future_all_post",
+                }
+            )
+        elif int(np.sum(~mask_post)) >= 4:
+            if len(train_pre) < 4 or len(train_post) < 4:
+                continue
+            d_vs_pre = cohen_d(train_pre, test_y)
+            d_vs_post = cohen_d(train_post, test_y)
+            ok = (
+                math.isfinite(d_vs_pre)
+                and math.isfinite(d_vs_post)
+                and abs(d_vs_pre) < abs(d_vs_post)
+                and abs(d_vs_post) > 0.5
+            )
+            successes += int(ok)
+            trials += 1
+            details.append(
+                {
+                    **base_meta,
+                    "d_train": d_train,
+                    "d_test_future_vs_pre": float(d_vs_pre),
+                    "d_test_future_vs_post": float(d_vs_post),
+                    "success": bool(ok),
+                    "case": "future_all_pre",
+                }
+            )
 
     total = trials + abstentions
     metric_def = (
-        "temporal persistence of the detector chosen on the full series: conditional "
-        "regime-persistence rate across voted expanding-window splits (mean_f1 retained as "
-        "backward-compatible alias; not event-matched breakpoint F1)"
+        "strictly causal expanding-window regime-persistence rate across voted splits "
+        "(window, detector, preprocessing, and threshold selected strictly on [:train_end]; "
+        "mean_f1 retained as backward-compatible alias; not event-matched breakpoint F1)"
     )
     scope_fields = {
-        "detector_selection_scope": "full_series",
+        "strictly_causal": True,
+        "detector_selection_scope": "past_prefix_only",
+        "window_selection_scope": "past_prefix_only",
+        "detectors_selected_by_split": [d.get("detector_train") for d in details],
         "causal_scope": (
-            "per-split preprocessing and threshold refit on the past prefix only; "
-            "detector channel and window selected on the full series (not causal overall)"
+            "strictly causal end-to-end: per-split window, detector channel, preprocessing, "
+            "and threshold are selected and fit strictly on the past prefix [:train_end]"
         ),
     }
     if trials == 0:

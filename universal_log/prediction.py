@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Set, Tuple
 
 
 def _motif_of_analysis(res: Dict[str, Any]) -> Set[Tuple[str, str]]:
-    """Extract complementary estimator pairs from the target flux only."""
+    """Extract strictly pre-holdout complementary estimator pairs from the target flux only."""
     target_name = None
     try:
         target_name = res.get("universal_contract", {}).get("target")
@@ -19,11 +19,19 @@ def _motif_of_analysis(res: Dict[str, Any]) -> Set[Tuple[str, str]]:
     pairs: Set[Tuple[str, str]] = set()
     try:
         inter = res.get("levels", {}).get("L7_interactions", {})
+        segs = inter.get("segments", [])
+        last_idx = len(segs) - 1 if len(segs) >= 3 else None
         per = inter.get("per_flux", {})
         if target_name and target_name in per:
             per = {target_name: per[target_name]}
         for pf in per.values():
             for pr in pf.get("complementary_pairs", []):
+                # Reject any pair whose peaks touch the held-out last segment (v7.9.1)
+                if last_idx is not None:
+                    pa = pr.get("peak_segment_a")
+                    pb = pr.get("peak_segment_b")
+                    if (pa is not None and int(pa) >= last_idx) or (pb is not None and int(pb) >= last_idx):
+                        continue
                 if pr.get("estimator_a") and pr.get("estimator_b"):
                     pairs.add((str(pr["estimator_a"]), str(pr["estimator_b"])))
                 elif pr.get("estimator_pre") and pr.get("estimator_post"):
@@ -252,6 +260,13 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
         {"estimator_a": a, "estimator_b": b, "n_analyses_sharing": int(cnt[(a, b)])}
         for a, b in common_sorted
     ]
+    all_pre_holdout = all(
+        res.get("levels", {}).get("L7_interactions", {}).get("motif_selection_scope")
+        == "pre_holdout_segments_only"
+        and res.get("levels", {}).get("L7_interactions", {}).get("segment_boundary_scope")
+        == "pre_holdout_prefix_only"
+        for res in analyses
+    )
     return {
         "status": "allowed",
         "question": question,
@@ -272,10 +287,12 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             "informative estimators, the motif prediction is falsified and rejected."
         ),
         "holdout_details": hold_details,
-        "validation_status": "exploratory",
+        "validation_status": "pre_holdout_verified" if all_pre_holdout else "exploratory",
         "motif_selection_scope": (
-            "candidate pairs chosen from peaks computed on all segments, including the held-out "
-            "last segment; the held-out check is therefore not independent of motif selection"
+            "pre_holdout_segments_only" if all_pre_holdout else "legacy_full_series"
         ),
-        "note": "Exploratory interval motif prediction only; must be verified on an unseen future segment.",
+        "segment_boundary_scope": (
+            "pre_holdout_prefix_only" if all_pre_holdout else "legacy_full_series"
+        ),
+        "note": "Interval motif prediction only; must be verified on independent unseen datasets.",
     }
