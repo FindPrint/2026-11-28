@@ -1,0 +1,24 @@
+UNIVERSAL_LOG v7.8.0-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 240 | Fluxes: 3
+Grade: C — weak evidence — do not base decisions on this threshold
+Reasons: multi-window stability=0.25 < 0.6; strong monotonic trend Spearman rho=0.99 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift
+Threshold T0 (level_shift): t = 105 | effect_d = 3.294 CI95% [2.782, 4.108] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = 4.907 | post_stat = 6.427
+Direction L1: up | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (105/135 pts, 13 dimension estimators):
+  TwoNN                   : left=2.6965  right=2.0974  delta=-0.5991
+  Katz                    : left=2.0245  right=1.6838  delta=-0.3407
+  LocalPCA                : left=3.2667  right=3.0303  delta=-0.2364
+  LevinaBickel            : left=2.0360  right=1.8224  delta=-0.2136
+  BoxCounting             : left=1.4893  right=1.4108  delta=-0.0785
+  PCA_Participation       : left=1.1158  right=1.0488  delta=-0.0670
+  DFA                     : left=1.0350  right=1.0706  delta=+0.0355
+  Higuchi                 : left=1.8830  right=1.8514  delta=-0.0316
+Evaluated channels (m=4): level=105.0 (d=3.29, p_adj=0.0020) | jump=194.0 (d=1.61, p_adj=1.0000) | slope=136.0 (t=1.10, p_adj=1.0000) | vol=80.0 (d=-0.88, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multivariate composite: t = 106 | composite_d = 3.132 | p_perm = 0.0050 | p_surr = 0.0050 | verdict = rejected_monotone_trend
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes): []
+Multi-threshold segmentation (5 breaks): [52, 106, 125, 169, 194]
+Walk-forward F1: 1.0 (conservative: 1.0) | Multi-window stability: 0.2510706989771906
+Rename invariance: True (P3)
+Manifest: sha256=8248a2eaaa3dee82... seed=42 mode=fast elapsed=0.49s
+Limits: detection + falsification only. Independent replication required before action.

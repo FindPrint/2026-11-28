@@ -6,6 +6,7 @@ Figures produced:
   2. fig2_mc_calibration.png         — Monte Carlo Null FPR (7 regimes vs SOTA) + SNR & N Power curves
   3. fig3_h0_iaaft_and_holdouts.png  — H0_UnionFind 26-series IAAFT study + 5-Holdout chronology
   4. fig4_real_case_studies.png      — 5 unseen external real-world series (CO2, GISTEMP, CH4, USGS M>=6, OWID)
+  5. fig5_multi_regime_and_multivariate.png — Multi-regime SOTA vs ruptures + v7.8.0 Multivariate Cholesky surrogate
 
 Usage:
     python tools/generate_paper_figures.py
@@ -362,6 +363,108 @@ def make_fig4_case_studies() -> Path:
     return out
 
 
+def make_fig5_multi_regime_and_multivariate() -> Path:
+    sota = json.loads((ROOT / "results/sota_multi_regime/sota_multi_regime_summary.json").read_text(encoding="utf-8"))
+    mv = json.loads((ROOT / "results/mc_multivariate/mc_multivariate_summary.json").read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.0))
+
+    # Panel (a): Multi-Regime SOTA vs ruptures (160 nulls + 80 signals)
+    ax = axes[0]
+    summ = sota["summary"]
+    labels = [
+        s["label"]
+        .replace("UNIVERSAL_LOG v7.8.0", "UNIVERSAL_LOG\nv7.8.0")
+        .replace(" (ruptures)", "\n(ruptures)")
+        for s in summ
+    ]
+    fpr_any = [100.0 * s["null_fpr_any"] for s in summ]
+    fpr_multi = [100.0 * s["null_fpr_multi"] for s in summ]
+    ex_k = [100.0 * s["signal_exact_k_rate"] for s in summ]
+    f1s = [s["signal_mean_f1"] for s in summ]
+
+    x = np.arange(len(labels))
+    w = 0.26
+    ax.axvspan(-0.46, 0.46, color="#ecfdf5", alpha=0.9, zorder=0)
+    b1 = ax.bar(x - w, fpr_any, width=w, color="#d9534f", edgecolor="#222", linewidth=0.6, label="Null FPR (>=1 break, 160 runs)", zorder=3)
+    b2 = ax.bar(x, fpr_multi, width=w, color="#f0ad4e", edgecolor="#222", linewidth=0.6, label="Null FPR (>=2 breaks)", zorder=3)
+    b3 = ax.bar(x + w, ex_k, width=w, color="#2b7bba", edgecolor="#222", linewidth=0.6, label="Signal Exact-k (80 runs)", zorder=3)
+
+    for r, v in zip(b1, fpr_any):
+        ax.text(r.get_x() + r.get_width() / 2, v + 1.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+    for r, v in zip(b2, fpr_multi):
+        ax.text(r.get_x() + r.get_width() / 2, v + 1.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.2)
+    for r, v, f1 in zip(b3, ex_k, f1s):
+        ax.text(r.get_x() + r.get_width() / 2, v + 1.6, f"{v:.0f}%\nF1={f1:.2f}", ha="center", va="bottom", fontsize=7.0, color="#0f172a")
+
+    ax.axhline(5.0, color="#666", linestyle="--", linewidth=0.9, label="Nominal α = 5%", zorder=2)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=8.4)
+    ax.set_ylim(0, 134)
+    ax.set_ylabel("Rate (%)")
+    ax.set_title("(a) Multi-Regime SOTA vs ruptures (160 Nulls, 80 Signals)")
+    ax.grid(axis="y", alpha=0.25, zorder=1)
+    ax.legend(loc="upper center", ncol=2, fontsize=7.6, frameon=True)
+
+    # Panel (b): Multivariate Cholesky Surrogate vs i.i.d. Permutation (180 correlated nulls)
+    ax2 = axes[1]
+    reg_map = {
+        "white_corr_K3_r0.7": "White\n(r=0.7)",
+        "ar1_0.50_corr_K3": "AR(1)\nφ=0.50",
+        "ar1_0.85_corr_K3": "AR(1)\nφ=0.85",
+        "ar1_0.95_corr_K3": "AR(1)\nφ=0.95",
+        "random_walk_corr_K3": "Corr.\nRW I(1)",
+        "smooth_ramp_corr_K3": "Smooth\nRamp",
+    }
+    nregs = mv["null_regimes"]
+    x2 = np.arange(len(nregs))
+    lbl2 = [reg_map.get(r["regime"], r["regime"]) for r in nregs]
+    iid_fpr = [100.0 * r["iid_perm_fpr"] for r in nregs]
+    v78_fpr = np.array([100.0 * r["v780_fpr"] for r in nregs])
+    lo2 = v78_fpr - np.array([100.0 * r["v780_ci95"][0] for r in nregs])
+    hi2 = np.array([100.0 * r["v780_ci95"][1] for r in nregs]) - v78_fpr
+
+    w2 = 0.35
+    m1 = ax2.bar(x2 - w2 / 2, iid_fpr, width=w2, color="#d9534f", edgecolor="#222", linewidth=0.6, label="Legacy i.i.d. Joint Permutation")
+    m2 = ax2.bar(x2 + w2 / 2, v78_fpr, width=w2, yerr=[lo2, hi2], capsize=2.8, color="#2e8b57", edgecolor="#222", linewidth=0.6, label="v7.8.0 Cholesky Surrogate (95% CI)")
+
+    for r, v in zip(m1, iid_fpr):
+        ax2.text(r.get_x() + r.get_width() / 2, v + 1.8, f"{v:.0f}%", ha="center", va="bottom", fontsize=7.8)
+    for r, v, hi in zip(m2, v78_fpr, hi2):
+        ax2.text(r.get_x() + r.get_width() / 2, v + hi + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#14532d")
+
+    agg = mv["aggregate_null"]
+    tot_tp = sum(s["tp"] for s in mv["signal_regimes"])
+    tot_sig = sum(s["n_runs"] for s in mv["signal_regimes"])
+    ax2.text(
+        0.985,
+        0.975,
+        f"180 correlated nulls (K=3, r=0.70):\n"
+        f"i.i.d. {100.0 * agg['iid_perm_fpr']:.1f}% -> v7.8.0 {100.0 * agg['v780_fpr']:.1f}%\n"
+        f"60 MV breaks: TPR {100.0 * tot_tp / tot_sig:.0f}%, err=0.0",
+        transform=ax2.transAxes,
+        ha="right",
+        va="top",
+        fontsize=7.6,
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#f0fdf4", edgecolor="#86efac"),
+    )
+
+    ax2.axhline(5.0, color="#666", linestyle="--", linewidth=0.9, label="Nominal α = 5%")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(lbl2, fontsize=8.4)
+    ax2.set_ylim(0, 140)
+    ax2.set_ylabel("False Positive Rate (%)")
+    ax2.set_title("(b) Multivariate Falsification: Cholesky AR(1)/ARIMA Null")
+    ax2.grid(axis="y", alpha=0.25)
+    ax2.legend(loc="upper left", ncol=1, fontsize=7.5, frameon=True)
+
+    fig.tight_layout()
+    out = FIG_DIR / "fig5_multi_regime_and_multivariate.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_ASSETS.mkdir(parents=True, exist_ok=True)
@@ -370,6 +473,7 @@ def main() -> None:
         make_fig2_mc(),
         make_fig3_h0_and_holdouts(),
         make_fig4_case_studies(),
+        make_fig5_multi_regime_and_multivariate(),
     ]
     for p in outs:
         shutil.copy2(p, DOCS_ASSETS / p.name)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.7.0 — Domain-Agnostic Threshold &amp; Multi-Regime Falsification</title>
+<title>UNIVERSAL_LOG v7.8.0 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
 <style>
   :root {
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -58,16 +58,17 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.7.0</h1>
-    <p>Domain-agnostic structural threshold and multi-regime detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, batch-vectorized NumPy kernels, calibrated falsified <code>detect_multi_regime()</code>, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.8.0</h1>
+    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(0,1,0) / ARIMA(1,1,0) / raw-to-volatility surrogates, calibrated falsified <code>detect_multi_regime()</code> (vs <code>ruptures</code>), Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG multi-regime reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
       <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
-      <a class="cta" href="https://github.com/FindPrint/2026-11-28/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
-      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
-      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/paper/UNIVERSAL_LOG_v7.7.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
+      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/01_quickstart_univariate.ipynb" target="_blank" rel="noopener">Colab 01: Quickstart</a>
+      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/02_multi_regime_and_multivariate.ipynb" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
+      <a class="cta" href="https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/03_pdac_immune_gradient_audit.ipynb" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
+      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/paper/UNIVERSAL_LOG_v7.8.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.8.0)</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
-      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
+      <a class="cta" href="https://github.com/FindPrint/2026-11-28/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
       <a class="cta" href="https://github.com/FindPrint/2026-11-28" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
   </header>
@@ -75,29 +76,33 @@
   <div class="kpi-grid">
     <div class="kpi">
       <div class="kpi-val">0.0% FPR</div>
-      <div class="kpi-lbl">External SOTA Benchmark (0/10 NEG-CTRL)</div>
-      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 (6/10 TPR A/B)</div>
+      <div class="kpi-lbl">External SOTA Single-Break (0/10 NEG-CTRL)</div>
+      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 (1.4% MC Null FPR, 95% CI [0.5%, 4.1%])</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">1.4% FPR</div>
-      <div class="kpi-lbl">Monte Carlo Single-Break (3/210 Nulls)</div>
-      <div class="kpi-sub">All 7 null regimes &lt;5% FPR, 95% CI [0.5%, 4.1%] vs 67% PELT-L2</div>
+      <div class="kpi-val">3.8% vs 45–87%</div>
+      <div class="kpi-lbl">Multi-Regime SOTA vs ruptures (240 runs)</div>
+      <div class="kpi-sub">Null FPR (&ge;1): 3.8% (&ge;2: 0.6%) vs 45.0% PELT-RBF &amp; 86.9% PELT-L2 · Signal F1 = 0.992 (96.2% exact-k)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0.0% FPR</div>
-      <div class="kpi-lbl">Multi-Regime v7.7.0 (0/240 Nulls)</div>
-      <div class="kpi-sub">0/240 false multi-regime across 8 null processes; 90%–100% exact-k recovery (med err 0.000)</div>
+      <div class="kpi-val">3.3% vs 78.3%</div>
+      <div class="kpi-lbl">Multivariate Cholesky Surrogate (v7.8.0)</div>
+      <div class="kpi-sub">23.7&times; FPR reduction on 180 correlated K=3 nulls (r=0.70) · 100.0% (60/60) true-break TPR, med err 0.0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 19</div>
+      <div class="kpi-val">0 / 23</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 6 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.7.0) + 2/2 exact multi-regime</div>
+      <div class="kpi-sub">Across 7 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.8.0) + 0/8 false multi + 0/4 false MV + 4/4 exact-k</div>
     </div>
   </div>
 
   <section>
     <h2>Publication Figures (300 DPI, Generated Directly from Verified Outputs)</h2>
     <div class="fig-grid">
+      <figure class="fig-card">
+        <img src="assets/fig5_multi_regime_and_multivariate.png" alt="Multi-Regime SOTA vs ruptures and v7.8.0 Multivariate Cholesky Calibration">
+        <figcaption><strong>Figure 5 (v7.8.0) — Multi-Regime SOTA vs <code>ruptures</code> &amp; Multivariate Cholesky Falsification:</strong> Head-to-head 240-run multi-regime comparison against PELT-RBF, Window-L2, Binseg-L2, and PELT-L2 (left) and 240-run Cholesky-coupled multivariate surrogate calibration (right).</figcaption>
+      </figure>
       <figure class="fig-card">
         <img src="assets/fig1_sota_benchmark.png" alt="SOTA Benchmark FPR and TPR comparison">
         <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
@@ -121,7 +126,7 @@
     <h2>Interactive Offline HTML5/SVG Report Explorer</h2>
     <div class="explorer">
       <div class="rep-list">
-        <button class="rep-btn active" data-href="reports/nile_flow.html" onclick="selectReport(this)"><span class="rep-top"><strong>Nile River Flow (1871–1970)</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">level_shift @ 1899</span></button><button class="rep-btn" data-href="reports/gpu_sgemm.html" onclick="selectReport(this)"><span class="rep-top"><strong>GPU SGEMM Kernel Latency</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">volatility_shift @ 212</span></button><button class="rep-btn" data-href="reports/arctic_seaice.html" onclick="selectReport(this)"><span class="rep-top"><strong>Arctic Sea Ice Extent</strong><span class="badge badge-b">Grade B</span></span><span class="rep-note">deseasonalized_shift @ 2005</span></button><button class="rep-btn" data-href="reports/mauna_loa_co2.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Mauna Loa CO2 (1958–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Keeling curve rejected (ARIMA p=0.995)</span></button><button class="rep-btn" data-href="reports/nasa_gistemp.html" onclick="selectReport(this)"><span class="rep-top"><strong>NASA GISTEMP Global Temp (1880–2025)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">level_shift @ 2001.0</span></button><button class="rep-btn" data-href="reports/noaa_ch4.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Global Methane CH4 (1983–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2021.708</span></button><button class="rep-btn" data-href="reports/usgs_eq_m6.html" onclick="selectReport(this)"><span class="rep-top"><strong>USGS Major Earthquakes M≥6.0 (2000–2025)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2022.458</span></button><button class="rep-btn" data-href="reports/owid_co2_pc.html" onclick="selectReport(this)"><span class="rep-top"><strong>OWID World CO2/Capita (1850–2024)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">volatility_shift @ 1957.0</span></button><button class="rep-btn" data-href="reports/holdout_rw999.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Pure Random Walk (n=200, s2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected strictly to D (v7.6.0)</span></button><button class="rep-btn" data-href="reports/holdout_socean.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Tasman Sea Temp (hourly)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button><button class="rep-btn" data-href="reports/pdac_tcga_cea.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: TCGA-PAAD KRAS → CEA</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Read-only v7.6.0 audit (no discrete T0)</span></button><button class="rep-btn" data-href="reports/pdac_hp35_q.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: HP35 Folding Native Q</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">Biophysical control (n=1000, T0=106)</span></button><button class="rep-btn" data-href="reports/holdout_v770_boxcar.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.7.0: 2-Break Boxcar (Multi-Regime)</strong><span class="badge badge-d">Multi k=2</span></span><span class="rep-note">Exact recovery @ [90, 190]; Single C</span></button><button class="rep-btn" data-href="reports/holdout_v770_ar1.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.7.0: AR(1) 0.90 Control</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected: Single D, Multi k=0</span></button>
+        <button class="rep-btn active" data-href="reports/nile_flow.html" onclick="selectReport(this)"><span class="rep-top"><strong>Nile River Flow (1871–1970)</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">level_shift @ 1899</span></button><button class="rep-btn" data-href="reports/gpu_sgemm.html" onclick="selectReport(this)"><span class="rep-top"><strong>GPU SGEMM Kernel Latency</strong><span class="badge badge-a">Grade A</span></span><span class="rep-note">volatility_shift @ 212</span></button><button class="rep-btn" data-href="reports/arctic_seaice.html" onclick="selectReport(this)"><span class="rep-top"><strong>Arctic Sea Ice Extent</strong><span class="badge badge-b">Grade B</span></span><span class="rep-note">deseasonalized_shift @ 2005</span></button><button class="rep-btn" data-href="reports/mauna_loa_co2.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Mauna Loa CO2 (1958–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Keeling curve rejected (ARIMA p=0.995)</span></button><button class="rep-btn" data-href="reports/nasa_gistemp.html" onclick="selectReport(this)"><span class="rep-top"><strong>NASA GISTEMP Global Temp (1880–2025)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">level_shift @ 2001.0</span></button><button class="rep-btn" data-href="reports/noaa_ch4.html" onclick="selectReport(this)"><span class="rep-top"><strong>NOAA Global Methane CH4 (1983–2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2021.708</span></button><button class="rep-btn" data-href="reports/usgs_eq_m6.html" onclick="selectReport(this)"><span class="rep-top"><strong>USGS Major Earthquakes M≥6.0 (2000–2025)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">level_shift @ 2022.458</span></button><button class="rep-btn" data-href="reports/owid_co2_pc.html" onclick="selectReport(this)"><span class="rep-top"><strong>OWID World CO2/Capita (1850–2024)</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">volatility_shift @ 1957.0</span></button><button class="rep-btn" data-href="reports/holdout_rw999.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Pure Random Walk (n=200, s2026)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected strictly to D (v7.6.0)</span></button><button class="rep-btn" data-href="reports/holdout_socean.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.6.0: Tasman Sea Temp (hourly)</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL caught by vol_arima_0_1_0</span></button><button class="rep-btn" data-href="reports/pdac_tcga_cea.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: TCGA-PAAD KRAS → CEA</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">Read-only v7.6.0 audit (no discrete T0)</span></button><button class="rep-btn" data-href="reports/pdac_hp35_q.html" onclick="selectReport(this)"><span class="rep-top"><strong>PDAC Cross-Audit: HP35 Folding Native Q</strong><span class="badge badge-c">Grade C</span></span><span class="rep-note">Biophysical control (n=1000, T0=106)</span></button><button class="rep-btn" data-href="reports/holdout_v770_boxcar.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.7.0: 2-Break Boxcar (Multi-Regime)</strong><span class="badge badge-d">Multi k=2</span></span><span class="rep-note">Exact recovery @ [90, 190]; Single C</span></button><button class="rep-btn" data-href="reports/holdout_v770_ar1.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.7.0: AR(1) 0.90 Control</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-CTRL rejected: Single D, Multi k=0</span></button><button class="rep-btn" data-href="reports/holdout_v780_mv_boxcar.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.8.0: 3-Ch 2-Break Boxcar (Multi + MV)</strong><span class="badge badge-d">Multi+MV</span></span><span class="rep-note">Shaded SVG regimes @ [90, 190] + MV confirmed</span></button><button class="rep-btn" data-href="reports/holdout_v780_mv_ar1.html" onclick="selectReport(this)"><span class="rep-top"><strong>Holdout v7.8.0: 3-Ch Correlated AR(1) 0.90</strong><span class="badge badge-d">Grade D</span></span><span class="rep-note">NEG-MV rejected: Single D, Multi k=0, MV p=0.935</span></button>
       </div>
       <div class="viewer-box">
         <div class="viewer-bar">
@@ -131,6 +136,44 @@
         <iframe id="viewer-frame" src="reports/nile_flow.html" title="UNIVERSAL_LOG interactive report"></iframe>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>Head-to-Head Multi-Regime SOTA vs <code>ruptures</code> (v7.8.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated on 160 nulls (8 regimes &times; 20, incl. AR(1), RW, ARIMA(1,1,0), sine, smooth linear ramp) + 80 signals (4 regimes &times; 20: 1–3 breaks) via <code>tests/run_sota_multi_regime.py</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Null FPR (&ge;1 break)</th>
+          <th>Null FPR (&ge;2 breaks)</th>
+          <th>Signal Exact-k</th>
+          <th>Signal Mean F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>UNIVERSAL_LOG v7.8.0</strong></td><td><code>3.8%</code> (6/160)</td><td><code>0.6%</code> (1/160)</td><td><code>96.2%</code></td><td><code>0.992</code></td></tr><tr><td><strong>PELT-RBF (ruptures)</strong></td><td><code>45.0%</code> (72/160)</td><td><code>34.4%</code> (55/160)</td><td><code>100.0%</code></td><td><code>1.000</code></td></tr><tr><td><strong>Window-L2 (ruptures)</strong></td><td><code>72.5%</code> (116/160)</td><td><code>65.0%</code> (104/160)</td><td><code>92.5%</code></td><td><code>0.935</code></td></tr><tr><td><strong>Binseg-L2 (ruptures)</strong></td><td><code>86.2%</code> (138/160)</td><td><code>83.8%</code> (134/160)</td><td><code>95.0%</code></td><td><code>0.989</code></td></tr><tr><td><strong>PELT-L2 (ruptures)</strong></td><td><code>86.9%</code> (139/160)</td><td><code>85.0%</code> (136/160)</td><td><code>95.0%</code></td><td><code>0.989</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>8th Pre-Committed SHA-256 Blind Holdout — Single + Multi-Regime + Multivariate (v7.8.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">13/13 SHA-256 hashes (7 frozen core files + 6 unseen 3-channel CSVs) verified intact prior to single-look evaluation: <strong>0/4</strong> false Grade A/B, <strong>0/4</strong> false multi-regime, <strong>0/4</strong> false multivariate confirmed (vs 4/4 naive i.i.d. permutation), <strong>2/2</strong> multivariate confirmed, and <strong>2/2</strong> exact-<code>k</code> recoveries.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series (3-ch)</th>
+          <th>Role</th>
+          <th>Single Grade</th>
+          <th>Multi-Regime</th>
+          <th>Multivariate Cholesky Surrogate (v7.8.0)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>holdout_v780_neg_mv_ar1_090_3ch</strong><br><small>Unseen 3-ch correlated AR(1) phi=0.90, r=0.72 (n=240, seed=8801)</small></td><td><code>NEG-MV</code></td><td><span class="badge badge-d">Grade D</span> <code>level_shift</code></td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td><td><code>rejected_autocorrelated_null</code> (p_perm=0.005 &rarr; p_surr=0.9353)</td></tr><tr><td><strong>holdout_v780_neg_mv_rw_3ch</strong><br><small>Unseen 3-ch correlated unit-root random walk r=0.72 (n=240, seed=8802)</small></td><td><code>NEG-MV</code></td><td><span class="badge badge-d">Grade D</span> <code>volatility_shift</code></td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td><td><code>rejected_autocorrelated_null</code> (p_perm=0.005 &rarr; p_surr=0.8358)</td></tr><tr><td><strong>holdout_v780_neg_mv_arima110_3ch</strong><br><small>Unseen 3-ch correlated ARIMA(1,1,0) phi_dy=0.65, r=0.72 (n=240, seed=8803)</small></td><td><code>NEG-MV</code></td><td><span class="badge badge-d">Grade D</span> <code>level_shift</code></td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td><td><code>rejected_autocorrelated_null</code> (p_perm=0.005 &rarr; p_surr=0.5572)</td></tr><tr><td><strong>holdout_v780_neg_mv_ramp_3ch</strong><br><small>Unseen 3-ch correlated smooth monotone trend r=0.70 (n=240, seed=8804)</small></td><td><code>NEG-MV</code></td><td><span class="badge badge-c">Grade C</span> <code>level_shift</code></td><td><code>no_multi_regime_evidence</code> (k=0 @ <code>[]</code>)</td><td><code>rejected_monotone_trend</code> (p_perm=0.005 &rarr; p_surr=0.005)</td></tr><tr><td><strong>holdout_v780_pos_mv_sync_step_3ch</strong><br><small>Unseen 3-ch correlated synchronized step +3.0s at t=120 (n=240, seed=8805)</small></td><td><code>POS-MV</code></td><td><span class="badge badge-a">Grade A</span> <code>level_shift</code></td><td><code>single_regime_confirmed</code> (k=1 @ <code>[120.0]</code>)</td><td><code>multivariate_break_confirmed</code> (p_perm=0.005 &rarr; p_surr=0.005)</td></tr><tr><td><strong>holdout_v780_pos_mv_boxcar_2break</strong><br><small>Unseen 3-ch correlated 2-break boxcar [90, 190) +3.2s (n=280, seed=8806)</small></td><td><code>POS-MULTI-MV</code></td><td><span class="badge badge-d">Grade D</span> <code>level_shift</code></td><td><code>multi_regime_confirmed</code> (k=2 @ <code>[90.0, 190.0]</code>)</td><td><code>multivariate_break_confirmed</code> (p_perm=0.005 &rarr; p_surr=0.005)</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section>

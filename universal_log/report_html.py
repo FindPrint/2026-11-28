@@ -481,6 +481,100 @@ def render_html_report(
         else "Single / none detected"
     )
 
+    # Calibrated falsified multi-regime section (v7.7.0+)
+    mr = result.get("multi_regime", {}) if isinstance(result.get("multi_regime"), dict) else {}
+    mr_verdict = str(mr.get("verdict", "disabled"))
+    mr_bps = mr.get("breakpoints", []) or []
+    mr_regs = mr.get("regimes", []) or []
+    mr_svg_html = ""
+    if mr_bps and len(ctrl_arr) >= 2:
+        # Render interactive SVG with alternating shaded regime bands + plateau means + vertical breaks
+        mr_ctrl = np.asarray(active_control if active_control is not None else ctrl_arr, dtype=float)
+        mr_vals = np.asarray(active_target if active_target is not None else tgt_arr, dtype=float)
+        mmask = np.isfinite(mr_ctrl) & np.isfinite(mr_vals)
+        if int(np.sum(mmask)) >= 2:
+            mcx = mr_ctrl[mmask]
+            mcy = mr_vals[mmask]
+            mord = np.argsort(mcx, kind="mergesort")
+            mcx, mcy = mcx[mord], mcy[mord]
+            mdx, mdy = _downsample_xy(mcx, mcy, max_points=800)
+            mw_w, mw_h = 920.0, 290.0
+            mpl, mpr, mpt, mpb = 64.0, 24.0, 28.0, 38.0
+            mpw, mph = mw_w - mpl - mpr, mw_h - mpt - mpb
+            mxmin, mxmax = float(np.min(mcx)), float(np.max(mcx))
+            if mxmax <= mxmin:
+                mxmax = mxmin + 1.0
+            mymin, mymax = float(np.min(mcy)), float(np.max(mcy))
+            if mymax <= mymin:
+                mymin -= 1.0
+                mymax += 1.0
+            mym = 0.08 * (mymax - mymin)
+            mymin -= mym
+            mymax += mym
+            msx = lambda v: mpl + (v - mxmin) / (mxmax - mxmin) * mpw
+            msy = lambda v: mpt + (mymax - v) / (mymax - mymin) * mph
+            band_colors = ["rgba(59,130,246,0.08)", "rgba(16,185,129,0.09)", "rgba(245,158,11,0.09)", "rgba(139,92,246,0.08)", "rgba(236,72,153,0.08)"]
+            bands_svg = []
+            for ri, reg in enumerate(mr_regs):
+                x0_r = max(mxmin, float(reg.get("start_control", mxmin)))
+                x1_r = min(mxmax, float(reg.get("end_control", mxmax)))
+                rx0, rx1 = msx(x0_r), msx(x1_r)
+                rmean = reg.get("mean")
+                col_b = band_colors[ri % len(band_colors)]
+                bands_svg.append(f"<rect x='{rx0:.1f}' y='{mpt:.1f}' width='{max(1.0, rx1-rx0):.1f}' height='{mph:.1f}' fill='{col_b}'/>")
+                if _is_finite(rmean):
+                    ry = msy(float(rmean))
+                    bands_svg.append(f"<line x1='{rx0:.1f}' y1='{ry:.1f}' x2='{rx1:.1f}' y2='{ry:.1f}' stroke='#0f766e' stroke-width='2' stroke-dasharray='6 3'/>")
+                    bands_svg.append(f"<text x='{(rx0+rx1)/2:.1f}' y='{max(mpt+12, ry-5):.1f}' text-anchor='middle' class='svg-cas'>R{ri+1}: {_fmt(rmean, '.3g')}</text>")
+            bp_lines = []
+            for bi, bp in enumerate(mr_bps):
+                bv = float(bp.get("control_value", mxmin))
+                bx = msx(bv)
+                bp_lines.append(
+                    f"<line x1='{bx:.1f}' y1='{mpt:.1f}' x2='{bx:.1f}' y2='{mpt+mph:.1f}' stroke='#dc2626' stroke-width='2' stroke-dasharray='4 3'/>"
+                    f"<text x='{bx:.1f}' y='{mpt-8:.1f}' text-anchor='middle' class='svg-tick-bold' fill='#dc2626'>B{bi+1}={_fmt(bv, '.4g')}</text>"
+                )
+            mpts = " ".join(f"{msx(float(x)):.2f},{msy(float(y)):.2f}" for x, y in zip(mdx, mdy))
+            mr_svg_html = (
+                f"<div class='chart-wrap'>"
+                f"<div class='chart-head'><span class='chart-title'>Calibrated Multi-Regime Segmentation ({len(mr_bps)} confirmed breaks, {len(mr_regs)} regimes)</span>"
+                f"<span class='chart-tooltip'>Marriott-Pope AR(1)/ARIMA surrogates + Holm</span></div>"
+                f"<svg id='svg_multi_regime' viewBox='0 0 {mw_w:.0f} {mw_h:.0f}' class='series-svg' style='background:#fff;border:1px solid #e2e8f0;border-radius:8px;'>"
+                f"{''.join(bands_svg)}"
+                f"<polyline fill='none' stroke='#1d4ed8' stroke-width='1.8' points='{mpts}'/>"
+                f"{''.join(bp_lines)}"
+                f"<line x1='{mpl:.1f}' y1='{mpt+mph:.1f}' x2='{mpl+mpw:.1f}' y2='{mpt+mph:.1f}' stroke='#94a3b8' stroke-width='1'/>"
+                f"<text x='{mpl:.1f}' y='{mw_h-10:.1f}' class='svg-tick'>{_fmt(mxmin, '.4g')}</text>"
+                f"<text x='{mpl+mpw:.1f}' y='{mw_h-10:.1f}' text-anchor='end' class='svg-tick'>{_fmt(mxmax, '.4g')}</text>"
+                f"</svg></div>"
+            )
+
+    if mr_bps:
+        mr_bp_rows = "".join(
+            f"<tr><td><code>B{i+1}</code></td><td><strong>{_fmt(bp.get('control_value'), '.4g')}</strong> (idx={_esc(bp.get('idx'))})</td>"
+            f"<td>{_fmt(bp.get('cohen_d'), '+.2f')}</td><td><code>{_esc(bp.get('surrogate_model'))}</code></td>"
+            f"<td>{_fmt(bp.get('p_scan_holm'), '.4f')}</td><td>{_fmt(bp.get('p_surrogate_holm'), '.4f')}</td></tr>"
+            for i, bp in enumerate(mr_bps)
+        )
+        mr_table_html = (
+            "<table><thead><tr><th>Break</th><th>Control Value</th><th>Cohen's d</th><th>Surrogate</th><th>p scan (Holm)</th><th>p surr (Holm)</th></tr></thead>"
+            f"<tbody>{mr_bp_rows}</tbody></table>"
+        )
+    else:
+        mr_table_html = (
+            f"<div class='empty-box'>Multi-regime verdict: <code>{_esc(mr_verdict)}</code> "
+            f"(proposed={_esc(mr.get('n_candidates_proposed', 0))}, pruned={_esc(mr.get('n_candidates_pruned', 0))}, confirmed=0).</div>"
+        )
+
+    mv_surr = mv.get("multivariate_surrogate_null", {}) if isinstance(mv, dict) else {}
+    mv_summary_html = (
+        f"<strong>Multivariate scan (v7.8.0):</strong> status={_esc(mv.get('status', 'N/A'))}, "
+        f"verdict=<code>{_esc(mv.get('verdict', 'N/A'))}</code>, T0={_fmt(mv.get('control_value'), '.4g')}, "
+        f"composite_d={_fmt(mv.get('composite_effect'), '.3f')}, p_perm={_fmt(mv.get('p_permutation_scan_corrected'), '.4f')}, "
+        f"p_surr={_fmt(mv.get('p_multivariate_surrogate'), '.4f')} "
+        f"(mean|r|={_fmt(mv_surr.get('mean_abs_cross_corr'), '.2f')})"
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -565,7 +659,7 @@ def render_html_report(
 <div class="container">
   <section class="hero">
     <div>
-      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.6.0'))}</code></h1>
+      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.8.0'))}</code></h1>
       <p class="subtitle">
         Control: <strong>{_esc(control_name)}</strong> &middot;
         Target: <strong>{_esc(target_name)}</strong> &middot;
@@ -625,8 +719,7 @@ def render_html_report(
         <tbody>{''.join(chan_rows)}</tbody>
       </table>
       <p class="muted" style="margin-top:10px;">
-        <strong>Multivariate scan:</strong> status={_esc(mv.get('status', 'N/A'))}, T0={_fmt(mv.get('control_value'), '.4g')},
-        composite_d={_fmt(mv.get('composite_effect'), '.3f')}, p={_fmt(mv.get('p_permutation_scan_corrected'), '.4f')}<br/>
+        {mv_summary_html}<br/>
         <strong>Multi-threshold splits:</strong> {_esc(mt_html)}
       </p>
     </div>
@@ -645,6 +738,12 @@ def render_html_report(
         post = {_fmt(scan.get('post_stat', scan.get('mean_post')), '.4g')}
       </p>
     </div>
+  </section>
+
+  <section class="card">
+    <h2>4b. Calibrated Falsified Multi-Regime Segmentation (<code>{_esc(mr_verdict)}</code>)</h2>
+    {mr_svg_html}
+    {mr_table_html}
   </section>
 
   <section class="card">
@@ -681,7 +780,7 @@ def render_html_report(
   </section>
 
   <footer>
-    Generated offline by UNIVERSAL_LOG v{_esc(result.get('version', '7.6.0'))}. Detection and falsification only; independent replication required prior to deployment.
+    Generated offline by UNIVERSAL_LOG v{_esc(str(result.get('version', '7.8.0')).lstrip('v'))}. Detection and falsification only; independent replication required prior to deployment.
   </footer>
 </div>
 <script>

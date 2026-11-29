@@ -1,0 +1,23 @@
+UNIVERSAL_LOG v7.8.0-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 240 | Fluxes: 3
+Grade: D — no evidence — do not announce a threshold
+Reasons: white-noise null achieved comparable |d| — non-specific detector; shuffled-target null produced comparable |d|; VOL_ARIMA_0_1_0 surrogate null failed (volatility_shift, phi=1.00, p_ar1=0.159 > 0.05) — break may be autocorrelation/random-walk artifact; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (volatility_shift): t = 80 | effect_d = -0.906 CI95% [-1.153, -0.667] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=5) = 0.0025
+Pre/Post (volatility_deviation_mean): pre_stat = 0.1136 | post_stat = 0.05601
+Direction L1: down | Regime L3: transition | Signal L4: moderate | p_channel_adjusted = 0.002498750624687656
+L5 roughness contrast around T0 (80/160 pts, 13 dimension estimators):
+  LocalPCA                : left=2.6457  right=3.1791  delta=+0.5334
+  TwoNN                   : left=1.8445  right=2.1415  delta=+0.2970
+  LevinaBickel            : left=2.0414  right=1.8527  delta=-0.1887
+  DFA                     : left=1.4720  right=1.2954  delta=-0.1765
+  BoxCounting             : left=1.4183  right=1.5517  delta=+0.1334
+  Katz                    : left=1.6584  right=1.7595  delta=+0.1012
+  Sevcik                  : left=1.3196  right=1.3821  delta=+0.0626
+  GrassbergerProcaccia    : left=1.9471  right=1.9092  delta=-0.0379
+Evaluated channels (m=5): level=113.0 (d=-3.42, p_adj=0.0025) | jump=199.0 (d=4.50, p_adj=0.3682) | slope=91.0 (t=11.47, p_adj=0.0070) | vol=80.0 (d=-0.91, p_adj=0.0025) | deseas=63.0 (d=-3.20, p_adj=0.0025)
+Multivariate composite: t = 189 | composite_d = 3.454 | p_perm = 0.0050 | p_surr = 0.8358 | verdict = rejected_autocorrelated_null
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes): []
+Walk-forward F1: 1.0 (conservative: 0.75) | Multi-window stability: 0.901379807365893
+Rename invariance: True (P3)
+Manifest: sha256=b391948d13ba4c91... seed=42 mode=fast elapsed=0.51s
+Limits: detection + falsification only. Independent replication required before action.

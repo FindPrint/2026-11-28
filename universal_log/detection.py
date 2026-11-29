@@ -851,12 +851,17 @@ def scan_multivariate_channels(
     window: int = 40,
     min_group: int = 4,
     n_perm: int = 200,
+    n_surrogates: int = 200,
     seed: int = 42,
 ) -> Dict[str, Any]:
-    """Composite multivariate break scan across all fluxes via P2 stability weighting.
+    """Composite multivariate break scan with Cholesky-coupled surrogate falsification (v7.8.0).
 
-    Preserves instantaneous cross-flux correlations by permuting the time index
-    jointly across all fluxes when computing the scan-corrected p-value.
+    1. Evaluates P2 stability-weighted composite sliding Cohen's d across all usable fluxes.
+    2. Computes joint-time i.i.d. permutation scan-corrected p-value (preserving instantaneous
+       cross-flux correlations).
+    3. Computes a Cholesky-coupled Marriott-Pope (1954) bias-corrected AR(1) / ARIMA(1,1,0)
+       multivariate surrogate null preserving BOTH per-channel temporal autocorrelation and
+       the instantaneous K x K cross-channel innovation covariance matrix.
     """
     x = np.asarray(control, dtype=float)
     n = len(x)
@@ -869,12 +874,13 @@ def scan_multivariate_channels(
     if len(usable) < 2:
         return {
             "status": "univariate_only",
+            "verdict": "univariate_only",
             "n_fluxes_usable": len(usable),
             "note": "at least 2 finite non-constant fluxes required for multivariate composite scan",
         }
 
     if n < 2 * min_group + 4:
-        return {"status": "insufficient_data", "n_fluxes_usable": len(usable)}
+        return {"status": "insufficient_data", "verdict": "insufficient_data", "n_fluxes_usable": len(usable)}
 
     w = int(max(min_group, min(window, max(min_group, n // 3))))
     d_curves: List[np.ndarray] = []
@@ -891,7 +897,7 @@ def scan_multivariate_channels(
         weights.append(stability_weight(np.abs(d_clean)))
 
     if idx_ref is None or len(d_curves) < 2:
-        return {"status": "insufficient_data", "n_fluxes_usable": len(usable)}
+        return {"status": "insufficient_data", "verdict": "insufficient_data", "n_fluxes_usable": len(usable)}
 
     w_arr = np.asarray(weights, dtype=float)
     w_sum = float(np.sum(w_arr))
@@ -910,20 +916,19 @@ def scan_multivariate_channels(
     rng = np.random.default_rng(seed + 404)
     k_flux = len(usable)
     raw_mat = np.vstack([arr for _, arr in usable])  # (K, n)
-    null_chunks: List[np.ndarray] = []
-    done = 0
-    total_mv = int(n_perm)
-    while done < total_mv:
-        cur = min(128, total_mv - done)
-        orders = np.argsort(rng.random((cur, n)), axis=1)  # (cur, n) joint time perm across fluxes
-        comp_sq = np.zeros((cur, len(idx_ref)), dtype=float)
-        idx_mv = np.arange(w, n - w, dtype=int)
+    idx_mv = np.arange(w, n - w, dtype=int)
+
+    def _eval_batch_composite(sim_3d: np.ndarray) -> np.ndarray:
+        """Compute max stability-weighted composite Cohen's d across (B, K, n) trajectories."""
+        b_cur = sim_3d.shape[0]
+        dp_all = np.empty((b_cur, k_flux, len(idx_mv)), dtype=float)
+        w_dyn = np.empty((b_cur, k_flux), dtype=float)
         for fk in range(k_flux):
-            yp = raw_mat[fk][orders]  # (cur, n)
+            yp = sim_3d[:, fk, :]
             xc = yp - np.mean(yp, axis=1, keepdims=True)
-            cs1 = np.zeros((cur, n + 1), dtype=float)
+            cs1 = np.zeros((b_cur, n + 1), dtype=float)
             np.cumsum(xc, axis=1, out=cs1[:, 1:])
-            cs2 = np.zeros((cur, n + 1), dtype=float)
+            cs2 = np.zeros((b_cur, n + 1), dtype=float)
             np.cumsum(xc * xc, axis=1, out=cs2[:, 1:])
             s_pre = cs1[:, idx_mv] - cs1[:, idx_mv - w]
             s_post = cs1[:, idx_mv + w] - cs1[:, idx_mv]
@@ -937,8 +942,31 @@ def scan_multivariate_channels(
             with np.errstate(divide="ignore", invalid="ignore"):
                 dp = np.where((pooled > 0.0) & np.isfinite(pooled), (m_post - m_pre) / pooled, 0.0)
             dp = np.where(np.isfinite(dp), dp, 0.0)
-            comp_sq += float(w_norm[fk]) * (dp * dp)
-        null_chunks.append(np.max(np.sqrt(comp_sq), axis=1))
+            dp_all[:, fk, :] = dp
+            abs_dp = np.abs(dp)
+            if abs_dp.shape[1] < 2:
+                w_dyn[:, fk] = 1.0
+            else:
+                md = np.mean(abs_dp, axis=1)
+                sd = np.std(abs_dp, axis=1)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    w_dyn[:, fk] = np.where(md > 0.0, 1.0 / (1.0 + sd / md), 0.5)
+        w_tot = np.sum(w_dyn, axis=1, keepdims=True)
+        w_n = np.where(w_tot > 0.0, w_dyn / w_tot, 1.0 / k_flux)
+        comp_sq = np.sum(w_n[:, :, None] * (dp_all * dp_all), axis=1)
+        return np.max(np.sqrt(comp_sq), axis=1)
+
+    # 1. Joint-time i.i.d. permutation scan-corrected p-value
+    null_chunks: List[np.ndarray] = []
+    done = 0
+    total_mv = int(n_perm)
+    while done < total_mv:
+        cur = min(64, total_mv - done)
+        orders = np.argsort(rng.random((cur, n)), axis=1)
+        sim_perm = np.empty((cur, k_flux, n), dtype=float)
+        for fk in range(k_flux):
+            sim_perm[:, fk, :] = raw_mat[fk][orders]
+        null_chunks.append(_eval_batch_composite(sim_perm))
         done += cur
 
     null_arr = np.concatenate(null_chunks) if null_chunks else np.array([], dtype=float)
@@ -948,15 +976,174 @@ def scan_multivariate_channels(
         else float("nan")
     )
 
+    # 2. Cholesky-coupled Marriott-Pope AR(1) / ARIMA(1,1,0) multivariate surrogate null (v7.8.0)
+    m_half = max(12.0, float(min(max(best_idx, 1), max(n - best_idx, 1))))
+    ch_models: List[str] = []
+    ch_phi_sim: List[float] = []
+    ch_phi_mp: List[float] = []
+    innov_list: List[np.ndarray] = []
+    rho_abs_list: List[float] = []
+    jump_abs_list: List[float] = []
+
+    for fk, (fname, arr) in enumerate(usable):
+        phi_w = within_regime_ar1(arr, best_idx)
+        phi_mp = (
+            float(min(0.99, max(phi_w, (m_half * phi_w + 2.0) / max(m_half - 4.0, 1.0))))
+            if (math.isfinite(phi_w) and phi_w > 0.0)
+            else 0.0
+        )
+        dy = np.diff(arr)
+        phi_dy = 0.0
+        if len(dy) >= 10 and float(np.std(dy)) > 0.0:
+            v_dy = float(np.corrcoef(dy[:-1], dy[1:])[0, 1])
+            if math.isfinite(v_dy):
+                phi_dy = v_dy
+        use_rw = (phi_mp >= 0.90) and (abs(phi_dy) < 0.25)
+        use_arima = (not use_rw) and (phi_mp >= 0.75) and (phi_dy >= 0.25)
+        model_k = "arima_0_1_0" if use_rw else ("arima_1_1_0" if use_arima else "ar1")
+        phi_k = (
+            1.0
+            if use_rw
+            else (
+                float(max(-0.90, min(0.90, phi_dy)))
+                if use_arima
+                else (max(phi_mp, 0.98) if (phi_mp >= 0.78 and abs(phi_dy) < 0.25) else phi_mp)
+            )
+        )
+        ch_models.append(model_k)
+        ch_phi_sim.append(phi_k)
+        ch_phi_mp.append(phi_mp)
+
+        # Innovation residuals aligned to length n - 2 across all K channels
+        if n >= 4:
+            if use_rw:
+                e_k = dy[1:]
+            elif use_arima:
+                e_k = dy[1:] - phi_k * dy[:-1]
+            else:
+                e_k = (arr[1:] - phi_k * arr[:-1])[1:]
+            e_k = e_k - float(np.mean(e_k))
+            sd_e = float(np.std(e_k))
+            innov_list.append(e_k / sd_e if sd_e > 0.0 else np.zeros_like(e_k))
+
+        # Monotone-trend continuity check per channel (rank correlation without pandas overhead)
+        rx = np.argsort(np.argsort(x)).astype(float)
+        ry = np.argsort(np.argsort(arr)).astype(float)
+        if float(np.std(rx)) > 0.0 and float(np.std(ry)) > 0.0:
+            r_k = float(np.corrcoef(rx, ry)[0, 1])
+            if math.isfinite(r_k):
+                rho_abs_list.append(abs(r_k))
+        if n >= 2 * max(6, w) + 2:
+            w_j = int(max(6, min(w, n // 3)))
+            idx_j, dj_arr, _ = _local_linear_stats_vec(arr, w_j)
+            if len(dj_arr):
+                # Evaluate local jump near best_idx
+                j_pos = int(np.argmin(np.abs(idx_j - best_idx)))
+                if math.isfinite(float(dj_arr[j_pos])):
+                    jump_abs_list.append(abs(float(dj_arr[j_pos])))
+
+    # Regularized K x K cross-channel innovation correlation matrix + Cholesky factor L
+    if len(innov_list) == k_flux and len(innov_list[0]) >= 4:
+        e_mat = np.vstack(innov_list)  # (K, n-2)
+        corr_e = np.corrcoef(e_mat)
+        corr_e = np.where(np.isfinite(corr_e), corr_e, np.eye(k_flux))
+        corr_e = 0.5 * (corr_e + corr_e.T)
+        np.fill_diagonal(corr_e, 1.0)
+        # Ensure strict positive definiteness even for collinear fluxes
+        eigvals, eigvecs = np.linalg.eigh(corr_e)
+        eigvals = np.maximum(eigvals, 1e-4)
+        corr_spd = (eigvecs * eigvals) @ eigvecs.T
+        d_inv = 1.0 / np.sqrt(np.diag(corr_spd))
+        corr_spd = corr_spd * np.outer(d_inv, d_inv)
+        np.fill_diagonal(corr_spd, 1.0)
+        chol_l = np.linalg.cholesky(0.9999 * corr_spd + 0.0001 * np.eye(k_flux))
+        off_diag = corr_spd[~np.eye(k_flux, dtype=bool)]
+        mean_abs_cross = float(np.mean(np.abs(off_diag))) if len(off_diag) else 0.0
+    else:
+        chol_l = np.eye(k_flux, dtype=float)
+        mean_abs_cross = 0.0
+
+    # Simulate coupled multivariate surrogate paths
+    rng_surr = np.random.default_rng(np.random.SeedSequence([int(seed), 7801, k_flux, n]))
+    surr_chunks: List[np.ndarray] = []
+    total_surr = int(max(50, n_surrogates))
+    burn = 50
+    tot_len = n + burn
+    done_s = 0
+    while done_s < total_surr:
+        cur = min(64, total_surr - done_s)
+        z = rng_surr.normal(0.0, 1.0, size=(cur, k_flux, tot_len))
+        e_corr = np.einsum("ij,bjt->bit", chol_l, z)
+        sim_3d = np.empty((cur, k_flux, n), dtype=float)
+        for fk in range(k_flux):
+            p_k = ch_phi_sim[fk]
+            ek = e_corr[:, fk, :].copy()
+            if ch_models[fk] == "arima_0_1_0":
+                sim_3d[:, fk, :] = np.cumsum(ek[:, burn:], axis=1)
+            elif ch_models[fk] == "arima_1_1_0":
+                ek[:, 0] = 0.0
+                if abs(p_k) >= 1e-12:
+                    for t_i in range(1, tot_len):
+                        ek[:, t_i] += p_k * ek[:, t_i - 1]
+                sim_3d[:, fk, :] = np.cumsum(ek[:, burn:], axis=1)
+            else:
+                denom_k = math.sqrt(max(1.0 - p_k * p_k, 0.05))
+                ek[:, 0] /= denom_k
+                if abs(p_k) >= 1e-12:
+                    for t_i in range(1, tot_len):
+                        ek[:, t_i] += p_k * ek[:, t_i - 1]
+                sim_3d[:, fk, :] = ek[:, burn:]
+        surr_chunks.append(_eval_batch_composite(sim_3d))
+        done_s += cur
+
+    surr_arr = np.concatenate(surr_chunks) if surr_chunks else np.array([], dtype=float)
+    surr_arr = surr_arr[np.isfinite(surr_arr)]
+    p_surr = (
+        (1.0 + float(np.sum(surr_arr >= obs_comp))) / (len(surr_arr) + 1.0)
+        if len(surr_arr)
+        else float("nan")
+    )
+    surr_p95 = float(np.percentile(surr_arr, 95)) if len(surr_arr) else float("nan")
+
+    mean_abs_rho = float(np.mean(rho_abs_list)) if rho_abs_list else 0.0
+    max_abs_jump = float(np.max(jump_abs_list)) if jump_abs_list else float("nan")
+    is_smooth_monotone = (
+        mean_abs_rho >= 0.85 and (not math.isfinite(max_abs_jump) or max_abs_jump < 2.0)
+    )
+
+    if math.isfinite(p_corr) and p_corr <= 0.05:
+        if is_smooth_monotone:
+            mv_verdict = "rejected_monotone_trend"
+        elif math.isfinite(p_surr) and p_surr <= 0.05 and obs_comp >= 1.0:
+            mv_verdict = "multivariate_break_confirmed"
+        else:
+            mv_verdict = "rejected_autocorrelated_null"
+    else:
+        mv_verdict = "no_multivariate_evidence"
+
     return {
         "status": "ok",
+        "verdict": mv_verdict,
         "idx": best_idx,
         "control_value": float(x[best_idx]),
         "composite_effect": obs_comp,
         "p_permutation_scan_corrected": float(p_corr),
+        "p_multivariate_surrogate": float(p_surr),
+        "multivariate_surrogate_null": {
+            "model": "cholesky_coupled_marriott_pope_ar1_arima110",
+            "n_surrogates": int(len(surr_arr)),
+            "p_surrogate": float(p_surr),
+            "surrogate_p95": surr_p95,
+            "mean_abs_cross_corr": mean_abs_cross,
+            "mean_abs_spearman_rho": mean_abs_rho,
+            "max_local_detrended_jump": max_abs_jump if math.isfinite(max_abs_jump) else None,
+            "per_channel_models": {usable[k][0]: ch_models[k] for k in range(k_flux)},
+            "per_channel_phi_mp": {usable[k][0]: round(ch_phi_mp[k], 4) for k in range(k_flux)},
+            "per_channel_phi_simulated": {usable[k][0]: round(ch_phi_sim[k], 4) for k in range(k_flux)},
+        },
         "window_used": w,
-        "n_fluxes": len(usable),
-        "flux_weights": {usable[k][0]: float(w_norm[k]) for k in range(len(usable))},
+        "n_fluxes": k_flux,
+        "flux_weights": {usable[k][0]: float(w_norm[k]) for k in range(k_flux)},
         "per_flux_cohen_d_at_threshold": per_flux_at_t0,
     }
 

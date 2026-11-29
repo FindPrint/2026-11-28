@@ -1,4 +1,4 @@
-# UNIVERSAL_LOG (v7.7.0)
+# UNIVERSAL_LOG (v7.8.0)
 
 [![CI/CD Pipeline](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml/badge.svg)](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/universal-log-ts.svg)](https://pypi.org/project/universal-log-ts/)
@@ -6,16 +6,27 @@
 [![Release](https://img.shields.io/github/v/release/FindPrint/2026-11-28?label=release)](https://github.com/FindPrint/2026-11-28/releases/latest)
 [![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/01_quickstart_univariate.ipynb)
 [![Live Showcase](https://img.shields.io/badge/showcase-GitHub%20Pages-0b6e4f.svg)](https://findprint.github.io/2026-11-28/)
 
-**Domain-agnostic structural threshold detection and falsification for time series and multidimensional systems.**
+**Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series.**
+
+---
+
+## Interactive Google Colab Notebooks (One-Click)
+
+| Notebook | What You Can Run in 60 Seconds | Launch |
+|---|---|---|
+| [`notebooks/01_quickstart_univariate.ipynb`](notebooks/01_quickstart_univariate.ipynb) | Univariate Step vs Random Walk vs Smooth Ramp + Inline HTML5/SVG Report | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/01_quickstart_univariate.ipynb) |
+| [`notebooks/02_multi_regime_and_multivariate.ipynb`](notebooks/02_multi_regime_and_multivariate.ipynb) | Multi-Regime (`detect_multi_regime`) + `v7.8.0` Cholesky Multivariate Falsification (`scan_multivariate_channels`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/02_multi_regime_and_multivariate.ipynb) |
+| [`notebooks/03_pdac_immune_gradient_audit.ipynb`](notebooks/03_pdac_immune_gradient_audit.ipynb) | 4-Cohort PDAC Continuous Immune Gradient vs Discrete Subtype Audit | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/03_pdac_immune_gradient_audit.ipynb) |
+| [`monoliths/UNIVERSAL_LOG_v7.8.0_universal.ipynb`](monoliths/UNIVERSAL_LOG_v7.8.0_universal.ipynb) | Self-Contained Single-File Package Monolith (Zero External Install) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.8.0_universal.ipynb) |
 
 ---
 
 ## Overview
 
-`UNIVERSAL_LOG` is a statistical instrument for detecting regime changes, abrupt jumps, slope breaks, and structural phase transitions without domain priors. It combines vectorized sliding-window effect sizes, multi-channel structural detectors, permutation-based and AR(1) falsification suites, walk-forward validation, and 29 complexity/topological estimators organized across levels **L1–L7**.
+`UNIVERSAL_LOG` is a statistical instrument for detecting regime changes, abrupt jumps, slope breaks, multi-regime transitions, and synchronized multivariate breaks without domain priors. It combines vectorized sliding-window effect sizes, multi-channel structural detectors, permutation-based and Marriott–Pope `AR(1)`/`ARIMA`/Cholesky-multivariate falsification suites, walk-forward validation, and 29 complexity/topological estimators organized across levels **L1–L7**.
 
 ### Core Design Principles (v7)
 
@@ -64,38 +75,38 @@ pip install -e ".[dev,full]"
 ```text
 11-27-2026/
 ├── LIVRE_BLANC.md                   # Master living whitepaper ("monolithe pour tous", auto-synced)
-├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.6.0)
-│   ├── __init__.py                  # Public API exports (13 symbols)
+├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.8.0)
+│   ├── __init__.py                  # Public API exports (15 symbols incl. detect_multi_regime & scan_multivariate_channels)
 │   ├── __main__.py                  # Entry point for `python -m universal_log`
 │   ├── cli.py                       # CLI argument parser & --describe-limits
 │   ├── config.py                    # UniversalConfig & mode presets
 │   ├── data.py                      # UniversalDataset loader & synthetic demos
-│   ├── stats.py                     # Cohen's d, bootstrap CI, permutation tests
+│   ├── stats.py                     # Cohen's d, bootstrap CI, vectorized permutation tests
 │   ├── estimators.py                # 29 complexity estimators (incl. autonomous H0_UnionFind) + calibrated T_log
-│   ├── detection.py                 # Vectorized scans, 5 structural channels, cascade
-│   ├── falsification.py             # Falsification suite, AR(1)/ARIMA(1,1,0)/vol_arima_0_1_0, walk-forward, grading
+│   ├── detection.py                 # Vectorized scans, 5 structural channels, Cholesky multivariate surrogate, cascade
+│   ├── falsification.py             # Falsification suite, AR(1)/ARIMA/vol surrogates, multi-regime detector, grading
 │   ├── diagnostics.py               # Optional segmented MC + Step 1-4 suite
 │   ├── levels.py                    # L1..L7 universal structural diagnostics
 │   ├── prediction.py                # Locked cross-study motif prediction
 │   ├── pipeline.py                  # analyze() orchestration & exports
-│   ├── report_html.py               # Self-contained offline HTML5/SVG report renderer
-│   └── regression.py                # Built-in non-regression self-tests
+│   ├── report_html.py               # Self-contained offline HTML5/SVG report renderer (incl. multi-regime bands)
+│   └── regression.py                # Built-in non-regression self-tests (24 checks)
 ├── tracks/                          # The analytical tracks (Voie 1, Voie 1.1, Voie 2, Voie 3 pointer)
 │   ├── README.md                    # Comparative guide & CLI invocation for all tracks
 │   ├── voie_1_holographique_v6.5.0/ # Voie 1: holographic 2-layer T_log, 3-anchor triangulation, CSD, L1-L7a/b
 │   ├── voie_1_holographique_v6.6.0/ # Voie 1.1: calibrated double-null holographic track (30-60x faster, H0_UnionFind)
 │   ├── voie_2_socle_p1_p8_v7.1.5/   # Voie 2: minimalist P1-P8 single-channel baseline + 3-cohort MC
-│   └── voie_3_instrument_calibre_v7.6.0/ # Pointer to universal_log/ & monoliths/
-├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.6.0)
+│   └── voie_3_instrument_calibre_v7.8.0/ # Pointer to universal_log/ & monoliths/
+├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.8.0)
+├── notebooks/                       # 3 one-click Google Colab notebooks + exploration.ipynb
 ├── theory/                          # Theoretical T_log corpus (original concept + calibrated v7.4/v7.5)
-├── docs/                            # Technical, testing, real-data, and canonical T_log spec
-├── tools/                           # Monolith builders, SHA-256 manifest, whitepaper sync, track comparator
-├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.6.0)
+├── docs/                            # GitHub Pages showcase, quickstart, testing, real-data, and canonical T_log spec
+├── tools/                           # Monolith builders, preprint PDF compiler, figures, SHA-256 manifest, whitepaper sync
+├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.8.0)
 ├── datasets/                        # 9 synthetic benchmark CSVs + metadata
 ├── datasets_real/                   # 19 real non-synthetic empirical CSVs (+ occupancy) + metadata
-├── datasets_holdout*/               # 6 chronological SHA-256 blind holdout cohorts (R, v731, v732, v740, v750, v760)
-├── tests/                           # Unit tests (37), SOTA benchmark, H0 IAAFT replication, holdout/showcase, ablation, viz
-├── notebooks/exploration.ipynb      # Interactive Jupyter exploration notebook
+├── datasets_holdout*/               # 8 chronological SHA-256 blind holdout cohorts (R, v731..v780)
+├── tests/                           # Unit tests (45), SOTA & multi-regime vs ruptures benchmarks, MC calibrations, holdouts
 ├── .github/workflows/ci.yml         # Automated CI/CD pipeline
 ├── MANIFEST.sha256                  # Complete SHA-256 provenance manifest
 ├── pyproject.toml                   # Package configuration

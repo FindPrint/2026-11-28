@@ -13,6 +13,7 @@ import numpy as np
 
 from .config import UniversalConfig
 from .data import demo_dataset
+from .detection import scan_multivariate_channels
 from .diagnostics import estimator_validation_suite
 from .estimators import ESTIMATORS, UNIQUE_ESTIMATORS, est_boxcount, est_lz_complexity
 from .falsification import detect_multi_regime
@@ -189,6 +190,32 @@ def run_regression_tests() -> Dict[str, Any]:
             "multi_regime rejects pure random walk",
             mr_rw.get("verdict") == "no_multi_regime_evidence" and mr_rw.get("n_breaks") == 0,
             f"verdict={mr_rw.get('verdict')} n_breaks={mr_rw.get('n_breaks')}",
+        )
+
+        # v7.8.0 multivariate Cholesky-coupled surrogate checks
+        rng_mv = np.random.default_rng(78)
+        t_mv = np.arange(240, dtype=float)
+        # Correlated 3-channel AR(1) phi=0.90 null (should be rejected by multivariate surrogate!)
+        z_mv = rng_mv.normal(0.0, 1.0, size=(3, 240))
+        common = rng_mv.normal(0.0, 1.0, size=240)
+        ar_mv = np.zeros((3, 240), dtype=float)
+        for k_i in range(3):
+            eps_k = 0.7 * common + 0.714 * z_mv[k_i]
+            for ti in range(1, 240):
+                ar_mv[k_i, ti] = 0.90 * ar_mv[k_i, ti - 1] + eps_k[ti]
+        mv_null = scan_multivariate_channels(t_mv, {f"f{k}": ar_mv[k] for k in range(3)}, window=40, seed=42)
+        _check(
+            "multivariate surrogate rejects correlated AR(1) null",
+            mv_null.get("verdict") != "multivariate_break_confirmed",
+            f"verdict={mv_null.get('verdict')} p_surr={mv_null.get('p_multivariate_surrogate')}",
+        )
+        # Synchronized 3-channel step break (should be confirmed!)
+        step_mv = {f"f{k}": rng_mv.normal(0.0, 1.0, 240) + np.where(t_mv >= 120, 2.8, 0.0) for k in range(3)}
+        mv_pos = scan_multivariate_channels(t_mv, step_mv, window=40, seed=42)
+        _check(
+            "multivariate confirms synchronized step",
+            mv_pos.get("verdict") == "multivariate_break_confirmed",
+            f"verdict={mv_pos.get('verdict')} p_surr={mv_pos.get('p_multivariate_surrogate')}",
         )
 
         ok_all = all(c["passed"] for c in checks)

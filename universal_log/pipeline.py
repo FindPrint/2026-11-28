@@ -866,7 +866,16 @@ def analyze(
         lines.append(
             f"Multivariate composite: {ds.control_name} = {multivariate_scan['control_value']:.4g} | "
             f"composite_d = {multivariate_scan['composite_effect']:.3f} | "
-            f"p = {multivariate_scan['p_permutation_scan_corrected']:.4f}"
+            f"p_perm = {multivariate_scan['p_permutation_scan_corrected']:.4f} | "
+            f"p_surr = {multivariate_scan.get('p_multivariate_surrogate', float('nan')):.4f} | "
+            f"verdict = {multivariate_scan.get('verdict', 'N/A')}"
+        )
+    if multi_regime.get("status") == "ok":
+        mr_bps = multi_regime.get("breakpoints", [])
+        mr_vals = ", ".join(f"{b['control_value']:.4g} (d={b['cohen_d']:+.2f}, p_surr={b['p_surrogate_holm']:.4f})" for b in mr_bps)
+        lines.append(
+            f"Multi-regime (v7.7.0+): {multi_regime.get('verdict')} ({multi_regime.get('n_breaks', 0)} breaks, "
+            f"{multi_regime.get('n_regimes', 1)} regimes): [{mr_vals}]"
         )
     if multi_thresholds.get("n_thresholds", 0) > 1:
         mt_vals = ", ".join(f"{t['control_value']:.4g}" for t in multi_thresholds["thresholds"])

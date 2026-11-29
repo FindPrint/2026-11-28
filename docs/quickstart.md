@@ -1,6 +1,16 @@
-# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts`)
+# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.8.0)
 
-Get from installation to your first falsified threshold & multi-regime report in under 5 minutes.
+Get from installation to your first falsified threshold, multi-regime, and multivariate report in under 5 minutes.
+
+---
+
+## 0. Try Immediately in Google Colab (Zero Local Setup)
+
+| Interactive Notebook | Topic | Launch |
+|---|---|---|
+| **01 — Quickstart Univariate** | Step vs Random Walk vs Smooth Ramp + Inline HTML5/SVG Report | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/01_quickstart_univariate.ipynb) |
+| **02 — Multi-Regime & Multivariate (`v7.8.0`)** | `detect_multi_regime()` + Cholesky Multivariate Surrogate + SVG Bands | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/02_multi_regime_and_multivariate.ipynb) |
+| **03 — PDAC Immune Gradient Audit** | Continuous Biological Gradients vs Discrete Molecular Subtypes (4 Cohorts) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/03_pdac_immune_gradient_audit.ipynb) |
 
 ---
 
@@ -86,6 +96,25 @@ print("Verdict:", mr["verdict"], "| Breaks:", mr["n_breaks"], "| Regimes:", mr["
 for bp in mr["breakpoints"]:
     print(f"  T0={bp['control_value']:.1f}  d={bp['cohen_d']:+.2f}  "
           f"surrogate={bp['surrogate_model']} (p_holm={bp['p_surrogate_holm']:.4f})")
+```
+
+### Multivariate Cholesky Surrogate Falsification (`v7.8.0`)
+
+When analyzing **multi-channel time series** (e.g., multiple correlated sensors, biomarkers, or macro indicators), naive joint-time i.i.d. permutation triggers false alarms on **78.3%** of correlated autocorrelated/random-walk controls. Use `scan_multivariate_channels()` (also automatically populated under `res["multivariate_scan"]` whenever your DataFrame has `>= 2` flux columns) to test against a Cholesky-coupled Marriott–Pope `AR(1)` / `ARIMA(0,1,0)` / `ARIMA(1,1,0)` surrogate null preserving both per-channel temporal persistence and the instantaneous $K \times K$ cross-channel innovation covariance matrix:
+
+```python
+import numpy as np
+from universal_log import scan_multivariate_channels
+
+rng = np.random.default_rng(78)
+t = np.arange(240, dtype=float)
+step = np.where(t >= 120.0, 3.0, 0.0)
+mv = scan_multivariate_channels(
+    t,
+    {"sensor_a": rng.normal(size=240) + step, "sensor_b": rng.normal(size=240) + step},
+    seed=42,
+)
+print(mv["verdict"], "@ T0 =", mv["control_value"], "| p_surr =", mv["p_multivariate_surrogate"])
 ```
 
 ---

@@ -61,7 +61,7 @@ def read_package_version() -> str:
 
 
 def verify_latest_holdout() -> Tuple[str, str, int, int]:
-    for folder in ("datasets_holdout_v770", "datasets_holdout_v760", "datasets_holdout_v750", "datasets_holdout_v740"):
+    for folder in ("datasets_holdout_v780", "datasets_holdout_v770", "datasets_holdout_v760", "datasets_holdout_v750", "datasets_holdout_v740"):
         manifest_path = ROOT / folder / "HOLDOUT_MANIFEST.sha256"
         if manifest_path.exists():
             data = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -140,7 +140,7 @@ def build_auto_sync_block() -> str:
         f"| **Outils de build & audit** | {len(tool_files)} scripts | `{', '.join(p.name for p in tool_files)}` |",
         f"| **Jeux synthétiques (`datasets/`)** | {count_csvs('datasets')} CSV | Benchmark synthétique contrôlé |",
         f"| **Jeux réels (`datasets_real/`)** | {count_csvs('datasets_real')} CSV | Corpus empirique multi-domaines (+ occupancy) |",
-        f"| **Holdouts archivés & actif** | {count_csvs('datasets_holdout')} + {count_csvs('datasets_holdout_v731')} + {count_csvs('datasets_holdout_v732')} + {count_csvs('datasets_holdout_v740')} + {count_csvs('datasets_holdout_v750')} + {count_csvs('datasets_holdout_v760')} + {count_csvs('datasets_holdout_v770')} CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` ({count_csvs('datasets_holdout_v750')}), `v760` ({count_csvs('datasets_holdout_v760')}), `v770` ({count_csvs('datasets_holdout_v770')}) |",
+        f"| **Holdouts archivés & actif** | {count_csvs('datasets_holdout')} + {count_csvs('datasets_holdout_v731')} + {count_csvs('datasets_holdout_v732')} + {count_csvs('datasets_holdout_v740')} + {count_csvs('datasets_holdout_v750')} + {count_csvs('datasets_holdout_v760')} + {count_csvs('datasets_holdout_v770')} + {count_csvs('datasets_holdout_v780')} CSV | `holdout` (8), `v731` (8), `v732` (4), `v740` (6), `v750` ({count_csvs('datasets_holdout_v750')}), `v760` ({count_csvs('datasets_holdout_v760')}), `v770` ({count_csvs('datasets_holdout_v770')}), `v780` ({count_csvs('datasets_holdout_v780')}) |",
         f"| **Intégrité gel cœur `{h_folder}`** | **{h_status}** ({h_ok}/{h_tot} fichiers cœur) | `{h_folder}/HOLDOUT_MANIFEST.sha256` |",
         f"| **Documents théoriques (`theory/`)** | {len(theory_files)} fichiers | `{', '.join(theory_files)}` |",
         f"| **Documentation (`docs/`)** | {len(doc_files)} fichiers | `{', '.join(doc_files)}` |",

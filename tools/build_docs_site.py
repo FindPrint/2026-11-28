@@ -43,6 +43,8 @@ def copy_curated_reports() -> List[Dict[str, str]]:
         ("pdac_hp35_q", "PDAC Cross-Audit: HP35 Folding Native Q", "Grade C", "Biophysical control (n=1000, T0=106)", "results/pdac_v760_audit/hp35_biophysics_native_q/voie_3_v7.6.0/report.html"),
         ("holdout_v770_boxcar", "Holdout v7.7.0: 2-Break Boxcar (Multi-Regime)", "Multi k=2", "Exact recovery @ [90, 190]; Single C", "results/holdout_v770/holdout_v770_pos_boxcar_2break/report.html"),
         ("holdout_v770_ar1", "Holdout v7.7.0: AR(1) 0.90 Control", "Grade D", "NEG-CTRL rejected: Single D, Multi k=0", "results/holdout_v770/holdout_v770_neg_ar1_090_n240/report.html"),
+        ("holdout_v780_mv_boxcar", "Holdout v7.8.0: 3-Ch 2-Break Boxcar (Multi + MV)", "Multi+MV", "Shaded SVG regimes @ [90, 190] + MV confirmed", "results/holdout_v780/holdout_v780_pos_mv_boxcar_2break/report.html"),
+        ("holdout_v780_mv_ar1", "Holdout v7.8.0: 3-Ch Correlated AR(1) 0.90", "Grade D", "NEG-MV rejected: Single D, Multi k=0, MV p=0.935", "results/holdout_v780/holdout_v780_neg_mv_ar1_090_3ch/report.html"),
     ]
     # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
     cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
@@ -83,6 +85,12 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     mr_mc = json.loads(mr_mc_path.read_text(encoding="utf-8")) if mr_mc_path.exists() else {}
     h770_path = ROOT / "results/holdout_v770/holdout_v770_summary.json"
     h770 = json.loads(h770_path.read_text(encoding="utf-8")) if h770_path.exists() else {}
+    h780_path = ROOT / "results/holdout_v780/holdout_v780_summary.json"
+    h780 = json.loads(h780_path.read_text(encoding="utf-8")) if h780_path.exists() else {}
+    sota_mr_path = ROOT / "results/sota_multi_regime/sota_multi_regime_summary.json"
+    sota_mr = json.loads(sota_mr_path.read_text(encoding="utf-8")) if sota_mr_path.exists() else {}
+    mv_mc_path = ROOT / "results/mc_multivariate/mc_multivariate_summary.json"
+    mv_mc = json.loads(mv_mc_path.read_text(encoding="utf-8")) if mv_mc_path.exists() else {}
     ft_path = ROOT / "results/pypi_live_field_test/field_test_summary.json"
     ft = json.loads(ft_path.read_text(encoding="utf-8")) if ft_path.exists() else {}
 
@@ -162,16 +170,47 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"</tr>"
         )
 
+    h780_rows = []
+    for r in h780.get("results", []):
+        sg = str(r["single_grade"])
+        h780_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(r['id'])}</strong><br><small>{_esc(r['description'])}</small></td>"
+            f"<td><code>{_esc(r['role'])}</code></td>"
+            f'<td><span class="badge badge-{sg.lower()}">Grade {_esc(sg)}</span> <code>{_esc(r["single_detector"])}</code></td>'
+            f"<td><code>{_esc(r['multi_verdict'])}</code> (k={_esc(r['multi_n_breaks'])} @ <code>{_esc(r['multi_breaks'])}</code>)</td>"
+            f"<td><code>{_esc(r['mv_verdict'])}</code> (p_perm={_esc(r['mv_p_perm'])} &rarr; p_surr={_esc(r['mv_p_surr'])})</td>"
+            f"</tr>"
+        )
+
+    sota_mr_rows = []
+    for m in sota_mr.get("summary", []):
+        sota_mr_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(m['label'])}</strong></td>"
+            f"<td><code>{100.0 * m['null_fpr_any']:.1f}%</code> ({m['null_fp_any']}/{m['null_n']})</td>"
+            f"<td><code>{100.0 * m['null_fpr_multi']:.1f}%</code> ({m['null_fp_multi']}/{m['null_n']})</td>"
+            f"<td><code>{100.0 * m['signal_exact_k_rate']:.1f}%</code></td>"
+            f"<td><code>{m['signal_mean_f1']:.3f}</code></td>"
+            f"</tr>"
+        )
+
+    mv_agg = mv_mc.get("aggregate_null", {})
+    mv_v780_fpr = 100.0 * float(mv_agg.get("v780_fpr", 0.0333))
+    mv_iid_fpr = 100.0 * float(mv_agg.get("iid_perm_fpr", 0.7833))
+
     first_href = reports[0]["href"] if reports else ""
     repo = "https://github.com/FindPrint/2026-11-28"
-    colab = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.7.0_universal.ipynb"
+    colab1 = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/01_quickstart_univariate.ipynb"
+    colab2 = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/02_multi_regime_and_multivariate.ipynb"
+    colab3 = "https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/03_pdac_immune_gradient_audit.ipynb"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.7.0 — Domain-Agnostic Threshold &amp; Multi-Regime Falsification</title>
+<title>UNIVERSAL_LOG v7.8.0 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
 <style>
   :root {{
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -226,16 +265,17 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.7.0</h1>
-    <p>Domain-agnostic structural threshold and multi-regime detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(1,1,0) / raw-to-volatility surrogates, batch-vectorized NumPy kernels, calibrated falsified <code>detect_multi_regime()</code>, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.8.0</h1>
+    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(0,1,0) / ARIMA(1,1,0) / raw-to-volatility surrogates, calibrated falsified <code>detect_multi_regime()</code> (vs <code>ruptures</code>), Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG multi-regime reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
       <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
-      <a class="cta" href="{repo}/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
-      <a class="cta" href="{colab}" target="_blank" rel="noopener">Open Monolith in Google Colab</a>
-      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.7.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (JOSS/arXiv)</a>
+      <a class="cta" href="{colab1}" target="_blank" rel="noopener">Colab 01: Quickstart</a>
+      <a class="cta" href="{colab2}" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
+      <a class="cta" href="{colab3}" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
+      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.8.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.8.0)</a>
       <a class="cta" href="{repo}/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
-      <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper (LIVRE_BLANC.md)</a>
+      <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
       <a class="cta" href="{repo}" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
   </header>
@@ -243,29 +283,33 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   <div class="kpi-grid">
     <div class="kpi">
       <div class="kpi-val">{100*ul_sota['FPR']:.1f}% FPR</div>
-      <div class="kpi-lbl">External SOTA Benchmark ({ul_sota['FP']}/{ul_sota['N_neg']} NEG-CTRL)</div>
-      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({ul_sota['TP']}/{ul_sota['N_pos']} TPR A/B)</div>
+      <div class="kpi-lbl">External SOTA Single-Break ({ul_sota['FP']}/{ul_sota['N_neg']} NEG-CTRL)</div>
+      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%])</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">{mc_fpr_pct:.1f}% FPR</div>
-      <div class="kpi-lbl">Monte Carlo Single-Break ({agg_null['ul_v750_fp_AB']}/{agg_null['total_null_runs']} Nulls)</div>
-      <div class="kpi-sub">All 7 null regimes &lt;5% FPR, 95% CI [{100*mc_ci[0]:.1f}%, {100*mc_ci[1]:.1f}%] vs {100*agg_null['sota_null_fpr']['pelt_l2']:.0f}% PELT-L2</div>
+      <div class="kpi-val">3.8% vs 45–87%</div>
+      <div class="kpi-lbl">Multi-Regime SOTA vs ruptures (240 runs)</div>
+      <div class="kpi-sub">Null FPR (&ge;1): 3.8% (&ge;2: 0.6%) vs 45.0% PELT-RBF &amp; 86.9% PELT-L2 · Signal F1 = 0.992 (96.2% exact-k)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0.0% FPR</div>
-      <div class="kpi-lbl">Multi-Regime v7.7.0 ({mr_mc.get('aggregate_null', {}).get('fp_multi_break', 0)}/{mr_mc.get('aggregate_null', {}).get('total_null_runs', 240)} Nulls)</div>
-      <div class="kpi-sub">0/240 false multi-regime across 8 null processes; 90%–100% exact-k recovery (med err 0.000)</div>
+      <div class="kpi-val">{mv_v780_fpr:.1f}% vs {mv_iid_fpr:.1f}%</div>
+      <div class="kpi-lbl">Multivariate Cholesky Surrogate (v7.8.0)</div>
+      <div class="kpi-sub">23.7&times; FPR reduction on 180 correlated K=3 nulls (r=0.70) · 100.0% (60/60) true-break TPR, med err 0.0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 19</div>
+      <div class="kpi-val">0 / 23</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 6 out-of-sample negative-control holdout cohorts (v7.3.1 → v7.7.0) + 2/2 exact multi-regime</div>
+      <div class="kpi-sub">Across 7 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.8.0) + 0/8 false multi + 0/4 false MV + 4/4 exact-k</div>
     </div>
   </div>
 
   <section>
     <h2>Publication Figures (300 DPI, Generated Directly from Verified Outputs)</h2>
     <div class="fig-grid">
+      <figure class="fig-card">
+        <img src="assets/fig5_multi_regime_and_multivariate.png" alt="Multi-Regime SOTA vs ruptures and v7.8.0 Multivariate Cholesky Calibration">
+        <figcaption><strong>Figure 5 (v7.8.0) — Multi-Regime SOTA vs <code>ruptures</code> &amp; Multivariate Cholesky Falsification:</strong> Head-to-head 240-run multi-regime comparison against PELT-RBF, Window-L2, Binseg-L2, and PELT-L2 (left) and 240-run Cholesky-coupled multivariate surrogate calibration (right).</figcaption>
+      </figure>
       <figure class="fig-card">
         <img src="assets/fig1_sota_benchmark.png" alt="SOTA Benchmark FPR and TPR comparison">
         <figcaption><strong>Figure 1 — External SOTA Benchmark (20 series):</strong> UNIVERSAL_LOG achieves 0/10 (0.0%) FPR across white noise, AR(1), pure random walk, yeast, cortical BOLD, and hourly weather controls.</figcaption>
@@ -299,6 +343,44 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
         <iframe id="viewer-frame" src="{_esc(first_href)}" title="UNIVERSAL_LOG interactive report"></iframe>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>Head-to-Head Multi-Regime SOTA vs <code>ruptures</code> (v7.8.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated on 160 nulls (8 regimes &times; 20, incl. AR(1), RW, ARIMA(1,1,0), sine, smooth linear ramp) + 80 signals (4 regimes &times; 20: 1–3 breaks) via <code>tests/run_sota_multi_regime.py</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Null FPR (&ge;1 break)</th>
+          <th>Null FPR (&ge;2 breaks)</th>
+          <th>Signal Exact-k</th>
+          <th>Signal Mean F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(sota_mr_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>8th Pre-Committed SHA-256 Blind Holdout — Single + Multi-Regime + Multivariate (v7.8.0)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">13/13 SHA-256 hashes (7 frozen core files + 6 unseen 3-channel CSVs) verified intact prior to single-look evaluation: <strong>0/4</strong> false Grade A/B, <strong>0/4</strong> false multi-regime, <strong>0/4</strong> false multivariate confirmed (vs 4/4 naive i.i.d. permutation), <strong>2/2</strong> multivariate confirmed, and <strong>2/2</strong> exact-<code>k</code> recoveries.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series (3-ch)</th>
+          <th>Role</th>
+          <th>Single Grade</th>
+          <th>Multi-Regime</th>
+          <th>Multivariate Cholesky Surrogate (v7.8.0)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(h780_rows)}
+      </tbody>
+    </table>
   </section>
 
   <section>

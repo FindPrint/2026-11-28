@@ -1,0 +1,24 @@
+UNIVERSAL_LOG v7.8.0-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 240 | Fluxes: 3
+Grade: D — no evidence — do not announce a threshold
+Reasons: multi-window stability=0.07 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.63, p_ar1=0.154 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): t = 85 | effect_d = 6.019 CI95% [4.766, 8.263] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (mean): pre_stat = -24.27 | post_stat = 0.6487
+Direction L1: up | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (85/155 pts, 13 dimension estimators):
+  TwoNN                   : left=2.4567  right=1.7219  delta=-0.7348
+  GrassbergerProcaccia    : left=1.7052  right=1.0829  delta=-0.6223
+  LocalPCA                : left=2.3597  right=1.7404  delta=-0.6194
+  LevinaBickel            : left=1.9613  right=1.7520  delta=-0.2094
+  CorrelationD2           : left=0.9528  right=0.7954  delta=-0.1573
+  DFA                     : left=1.8689  right=1.8107  delta=-0.0582
+  Katz                    : left=1.2863  right=1.3380  delta=+0.0517
+  PCA_Participation       : left=1.0357  right=1.0067  delta=-0.0290
+Evaluated channels (m=4): level=85.0 (d=6.02, p_adj=0.0020) | jump=86.0 (d=5.98, p_adj=0.3831) | slope=90.0 (t=-16.40, p_adj=0.0020) | vol=160.0 (d=-0.54, p_adj=0.0230) | deseas=N/A (d=nan, p_adj=nan)
+Multivariate composite: t = 85 | composite_d = 4.424 | p_perm = 0.0050 | p_surr = 0.5572 | verdict = rejected_autocorrelated_null
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes): []
+Multi-threshold segmentation (5 breaks): [55, 85, 125, 143, 191]
+Walk-forward F1: 0.75 (conservative: 0.75) | Multi-window stability: 0.07129306473715535
+Rename invariance: True (P3)
+Manifest: sha256=0df6a93df03ea86d... seed=42 mode=fast elapsed=0.55s
+Limits: detection + falsification only. Independent replication required before action.
