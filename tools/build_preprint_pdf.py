@@ -269,7 +269,7 @@ def main() -> None:
   <div class="title-block">
     <div class="kicker">Technical Software Preprint · UNIVERSAL_LOG v{html.escape(ver)} · MIT Open-Source Release</div>
     <h1>{html.escape(meta['title'])}</h1>
-    <div class="meta"><strong>Zackary Drasse-Ménard (FindPrint / ZivotPrint)</strong> · {html.escape(meta['date'])} · <strong>Concept DOI:</strong> https://doi.org/10.5281/zenodo.24637051<br><strong>PyPI:</strong> <code>pip install universal-log-ts</code> · <strong>Repo:</strong> https://github.com/FindPrint/2026-11-28 · <strong>Showcase:</strong> https://findprint.github.io/2026-11-28/</div>
+    <div class="meta"><strong>Zackary Drasse-Ménard</strong> (ORCID: 0009-0001-0166-6264 · FindPrint / ZivotPrint) · {html.escape(meta['date'])} · <strong>Concept DOI:</strong> https://doi.org/10.5281/zenodo.24637051<br><strong>PyPI:</strong> <code>pip install universal-log-ts</code> · <strong>Repo:</strong> https://github.com/FindPrint/2026-11-28 · <strong>Showcase:</strong> https://findprint.github.io/2026-11-28/</div>
   </div>
   {body_html}
   <h2>References</h2>

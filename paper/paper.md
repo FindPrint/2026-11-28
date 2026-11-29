@@ -8,10 +8,12 @@ tags:
   - surrogate testing
   - persistent homology
 authors:
-  - name: Zackary Drasse-Ménard (FindPrint / ZivotPrint)
+  - name: Zackary Drasse-Ménard
+    orcid: 0009-0001-0166-6264
+    corresponding: true
     affiliation: 1
 affiliations:
-  - name: Independent Research Project, Repository FindPrint/2026-11-28
+  - name: Independent Researcher (FindPrint / ZivotPrint), Repository FindPrint/2026-11-28
     index: 1
 date: 28 November 2026
 bibliography: paper.bib

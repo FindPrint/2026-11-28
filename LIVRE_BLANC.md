@@ -473,6 +473,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-11-29 12:58 UTC` | `v7.7.0` | Ajout ORCID officiel (0009-0001-0166-6264) dans paper/paper.md (format JOSS), CITATION.cff, .zenodo.json et preprint PDF v7.7.0. |
 | `2026-11-29 00:49 UTC` | `v7.7.0` | Release v7.7.0 (Options 1+2+3) : vectorisation par lots NumPy/lfilter (parite <1e-10), packaging SPDX license=MIT, detect_multi_regime() avec surrogates Marriott-Pope (1954) & Holm (0/240 FPR multi-regimes nul, 90-100% exact-k), 7e holdout SHA-256 (0/4 faux A/B, 0/4 faux multi, 2/2 exact-k), kit JOSS/arXiv/OSF complet et vitrine v7.7.0. |
 | `2026-11-28 22:22 UTC` | `v7.6.0` | Preprint v7.6.0 (DOI 10.5281/zenodo.24637051 + PyPI universal-log-ts), profil GitHub FindPrint/FindPrint publie, et banc d'essai PyPI en direct sur 7 series externes (Finance FRED FEDFUNDS/VIX, Industrie INDPRO/UNRATE, Climat NOAA AMO/ONI, Bio/Sante OWID Life Expectancy : 0/7 faux Grade A/B, 2 Grade C, 5 Grade D). |
 | `2026-11-28 21:53 UTC` | `v7.6.0` | Publication publique PyPI & DOI Zenodo (v7.6.0.post1) : universal-log-ts==7.6.0 publie sur PyPI via OIDC Trusted Publishing (pip install universal-log-ts verifie en venv isole, 20/20 --self-test), archive Zenodo publiee avec Version DOI 10.5281/zenodo.24637052 et Concept DOI 10.5281/zenodo.24637051, badges ajoutes a README.md, CITATION.cff et docs/index.html. |
