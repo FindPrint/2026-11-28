@@ -260,6 +260,20 @@ def run_regression_tests() -> Dict[str, Any]:
             "v7.9.0 predict_universal refuses 5 identical copies",
             predict_universal([res_exp] * 5, "duplicate check").get("status") == "refused",
         )
+        rng_ir_sb = np.random.default_rng(79299)
+        dx_ir = np.ones(219, dtype=float)
+        dx_ir[85:] = 4.0
+        x_ir_sb = np.concatenate([[0.0], np.cumsum(dx_ir)])
+        y_ir_sb = 0.14 * x_ir_sb - 0.10 * np.maximum(x_ir_sb - x_ir_sb[115], 0.0) + rng_ir_sb.normal(0.0, 0.25, 220)
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_ir_sb = analyze(pd.DataFrame({"t": x_ir_sb, "y": y_ir_sb}), config=cfg, output_dir=f"{tmpdir}/ir_sb")
+        _check(
+            "v7.9.2 physical-axis within_regime_ar1 recovers irregular slope break",
+            r_ir_sb["scan"]["detector"] == "slope_break"
+            and r_ir_sb["grade"]["grade"] in ("A", "B")
+            and r_ir_sb["structural_scans"]["slope_break"].get("phi_within_model") == "two_lines_x",
+            f"det={r_ir_sb['scan']['detector']} grade={r_ir_sb['grade']['grade']} phi={r_ir_sb['structural_scans']['slope_break'].get('phi_within'):.3f}",
+        )
 
         ok_all = all(c["passed"] for c in checks)
         print(

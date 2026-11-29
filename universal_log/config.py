@@ -18,8 +18,8 @@ import math
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List
 
-VERSION = "v7.9.1-universal"
-VERSION_MASTER = "v7.9.1-universal-modular-calibrated"
+VERSION = "v7.9.2-universal"
+VERSION_MASTER = "v7.9.2-universal-modular-calibrated"
 RANDOM_SEED = 42
 
 # Mathematical constants retained solely for optional harmonic ablation tests (P4).

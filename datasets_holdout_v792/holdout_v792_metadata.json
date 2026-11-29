@@ -1,0 +1,153 @@
+{
+  "protocol_version": "v7.9.2",
+  "package_version_at_freeze": "7.9.2",
+  "frozen_utc": "2026-11-29T20:32:04.559713+00:00",
+  "n_csvs": 12,
+  "selected_phi_within_model": "two_lines_x",
+  "entries": [
+    {
+      "id": "h11_neg_01_cadence_5x_line",
+      "role": "NEG-CADENCE",
+      "seed": 99201,
+      "criterion": "neg_cadence_irreg",
+      "expected": "Grade C or D (NOT A/B) & axis_regularity=irregular",
+      "description": "Unseen constant-slope line with 5x cadence jump at idx=100 (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_neg_01_cadence_5x_line.csv"
+    },
+    {
+      "id": "h11_neg_02_parabola_irreg4x",
+      "role": "NEG-CURVATURE",
+      "seed": 99202,
+      "criterion": "neg_not_ab",
+      "expected": "Grade C or D (NOT A/B)",
+      "description": "Unseen 4x irregular-cadence smooth parabola (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_neg_02_parabola_irreg4x.csv"
+    },
+    {
+      "id": "h11_neg_03_power15_exp_grid",
+      "role": "NEG-CURVATURE",
+      "seed": 99203,
+      "criterion": "neg_not_ab",
+      "expected": "Grade C or D (NOT A/B)",
+      "description": "Unseen random exponential-spacing smooth u^1.5 curve (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_neg_03_power15_exp_grid.csv"
+    },
+    {
+      "id": "h11_neg_04_log_irreg4x",
+      "role": "NEG-CURVATURE",
+      "seed": 99204,
+      "criterion": "neg_not_ab",
+      "expected": "Grade C or D (NOT A/B)",
+      "description": "Unseen 4x irregular-cadence smooth concave log(x) curve (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_neg_04_log_irreg4x.csv"
+    },
+    {
+      "id": "h11_neg_05_ar1_085_drift_irreg",
+      "role": "NEG-AUTOCORR",
+      "seed": 99205,
+      "criterion": "neg_not_ab",
+      "expected": "Grade C or D (NOT A/B)",
+      "description": "Unseen 4x irregular-cadence linear drift + stationary AR(1) phi=0.85 (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_neg_05_ar1_085_drift_irreg.csv"
+    },
+    {
+      "id": "h11_neg_06_rw_corr_3ch_irreg",
+      "role": "NEG-MV",
+      "seed": 99206,
+      "criterion": "neg_mv",
+      "expected": "Single NOT A/B, Multi k=0, MV rejected",
+      "description": "Unseen 4x irregular-cadence 3-channel correlated random walk r=0.70 (n=240)",
+      "control": "t",
+      "target": "c1",
+      "csv": "datasets_holdout_v792/h11_neg_06_rw_corr_3ch_irreg.csv"
+    },
+    {
+      "id": "h11_pos_07_slope_flatten_irreg4x",
+      "role": "POS-SLOPE-IRREG",
+      "seed": 99207,
+      "criterion": "pos_slope_irreg",
+      "true_t0": 220.0,
+      "tol": 63.6,
+      "expected": "Grade A/B, detector=slope_break, phi_within_model=two_lines_x, |T0 - 220.0| <= 63.6",
+      "description": "Unseen 4x irregular-cadence flattening slope break 0.15->0.04 (jump=80, knot=115, n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_pos_07_slope_flatten_irreg4x.csv"
+    },
+    {
+      "id": "h11_pos_08_slope_steepen_irreg6x",
+      "role": "POS-SLOPE-IRREG",
+      "seed": 99208,
+      "criterion": "pos_slope_irreg",
+      "true_t0": 240.0,
+      "tol": 86.4,
+      "expected": "Grade A/B, detector=slope_break, phi_within_model=two_lines_x, |T0 - 240.0| <= 86.4",
+      "description": "Unseen 6x irregular-cadence steepening slope break 0.03->0.11 (jump=90, knot=115, n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_pos_08_slope_steepen_irreg6x.csv"
+    },
+    {
+      "id": "h11_pos_09_slope_ar1_025_irreg4x",
+      "role": "POS-SLOPE-IRREG",
+      "seed": 99209,
+      "criterion": "pos_slope_irreg",
+      "true_t0": 175.0,
+      "tol": 59.1,
+      "expected": "Grade A/B, detector=slope_break, phi_within_model=two_lines_x, |T0 - 175.0| <= 59.1",
+      "description": "Unseen 4x irregular-cadence slope break 0.04->0.13 + mild AR(1) phi=0.25 noise (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_pos_09_slope_ar1_025_irreg4x.csv"
+    },
+    {
+      "id": "h11_pos_10_slope_exp_grid",
+      "role": "POS-SLOPE-IRREG",
+      "seed": 99210,
+      "criterion": "pos_slope_irreg",
+      "true_t0": 125.7356,
+      "tol": 24.65,
+      "expected": "Grade A/B, detector=slope_break, phi_within_model=two_lines_x, |T0 - 125.7| <= 24.7",
+      "description": "Unseen random exponential-spacing true slope break 0.05->0.16 (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_pos_10_slope_exp_grid.csv"
+    },
+    {
+      "id": "h11_pos_11_sync_3ch_step_irreg",
+      "role": "POS-MV",
+      "seed": 99211,
+      "criterion": "pos_mv",
+      "true_t0": 190.0,
+      "tol": 54.7,
+      "expected": "Single Grade A/B, Multi k=1, MV multivariate_break_confirmed",
+      "description": "Unseen 3x irregular-cadence 3-channel synchronized step +2.6 sigma at idx=120 (n=240)",
+      "control": "t",
+      "target": "c1",
+      "csv": "datasets_holdout_v792/h11_pos_11_sync_3ch_step_irreg.csv"
+    },
+    {
+      "id": "h11_probe_12_weak_slope_ar1_030_irreg",
+      "role": "POS-BOUNDARY",
+      "seed": 99212,
+      "criterion": "boundary_probe",
+      "true_t0": 175.0,
+      "tol": 70.92,
+      "expected": "Grade A/B, slope_break (hard irregular modest slope + AR(1)=0.30 probe; miss kept transparently)",
+      "description": "Hard boundary probe: 4x irregular modest slope 0.04->0.08 + AR(1) phi=0.30 noise (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v792/h11_probe_12_weak_slope_ar1_030_irreg.csv"
+    }
+  ]
+}

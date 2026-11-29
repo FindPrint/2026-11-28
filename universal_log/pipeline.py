@@ -99,7 +99,7 @@ def _auto_select_primary_scan(
     x = ds.control
     n = ds.n
     idx_raw = int(level_scan["idx"])
-    phi_raw = within_regime_ar1(y, idx_raw)
+    phi_raw = within_regime_ar1(y, idx_raw, control=x)
 
     dy = np.diff(y)
     phi_dy = 0.0

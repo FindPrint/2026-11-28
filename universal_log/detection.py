@@ -527,13 +527,26 @@ def scan_threshold(
     }
 
 
-def _ar1_lag1(seg: np.ndarray, detrend: bool = True) -> float:
-    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended)."""
-    fin = seg[np.isfinite(seg)]
+def _ar1_lag1(
+    seg: np.ndarray,
+    detrend: bool = True,
+    x_seg: Optional[np.ndarray] = None,
+) -> float:
+    """Estimate lag-1 autocorrelation inside a segment (optionally linearly detrended on physical x)."""
+    if x_seg is not None and len(x_seg) == len(seg):
+        mask = np.isfinite(seg) & np.isfinite(x_seg)
+        fin = np.asarray(seg[mask], dtype=float)
+        xf: Optional[np.ndarray] = np.asarray(x_seg[mask], dtype=float)
+    else:
+        fin = seg[np.isfinite(seg)]
+        xf = None
     if len(fin) < 12 or np.std(fin) == 0.0:
         return 0.0
     if detrend:
-        t = np.arange(len(fin), dtype=float)
+        if xf is not None and float(np.std(xf)) > 1e-18:
+            t = (xf - float(np.mean(xf))) / float(np.std(xf))
+        else:
+            t = np.arange(len(fin), dtype=float)
         slope, intercept = np.polyfit(t, fin, 1)
         r = fin - (intercept + slope * t)
     else:
@@ -544,12 +557,50 @@ def _ar1_lag1(seg: np.ndarray, detrend: bool = True) -> float:
     return val if math.isfinite(val) else 0.0
 
 
-def within_regime_ar1(y: np.ndarray, idx: int) -> float:
-    """Maximum-clamped median lag-1 residual autocorrelation inside pre and post regimes."""
+def within_regime_ar1(
+    y: np.ndarray,
+    idx: int,
+    control: Optional[np.ndarray] = None,
+    residual_model: str = "two_lines_x",
+) -> float:
+    """Maximum-clamped median lag-1 residual autocorrelation inside pre and post regimes.
+
+    Since v7.9.2, when physical ``control`` coordinates are supplied, ``residual_model="two_lines_x"``
+    (default) detrends each side separately against physical ``control`` (mathematically identical to
+    row-index detrending on regular grids while avoiding spurious cadence-jump autocorrelation on
+    irregular grids). ``"continuous_hinge_x"`` and ``"row_index"`` remain available for ablations.
+    """
+    y_arr = np.asarray(y, dtype=float)
+    n = len(y_arr)
+    x_arr = (
+        np.asarray(control, dtype=float)
+        if (control is not None and len(control) == n and residual_model != "row_index")
+        else None
+    )
+    if residual_model == "continuous_hinge_x" and x_arr is not None and 2 <= idx <= n - 2:
+        mask = np.isfinite(y_arr) & np.isfinite(x_arr)
+        if int(np.sum(mask)) >= 12 and float(np.std(x_arr[mask])) > 1e-18:
+            u_phys, _ = _normalized_control_axis(n, x_arr)
+            u0 = float(u_phys[idx])
+            design = np.column_stack([np.ones(n, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
+            coef, *_ = np.linalg.lstsq(design[mask], y_arr[mask], rcond=None)
+            res = y_arr - (design @ coef)
+            phis = []
+            for seg in (res[:idx], res[idx:]):
+                if len(seg) >= 12:
+                    phis.append(_ar1_lag1(seg, detrend=False))
+            if not phis:
+                return 0.0
+            return float(max(0.0, min(0.98, float(np.median(phis)))))
     phis = []
-    for seg in (y[:idx], y[idx:]):
-        if len(seg) >= 12:
-            phis.append(_ar1_lag1(seg, detrend=True))
+    if x_arr is not None:
+        for xs, ys in ((x_arr[:idx], y_arr[:idx]), (x_arr[idx:], y_arr[idx:])):
+            if len(ys) >= 12:
+                phis.append(_ar1_lag1(ys, detrend=True, x_seg=xs))
+    else:
+        for seg in (y_arr[:idx], y_arr[idx:]):
+            if len(seg) >= 12:
+                phis.append(_ar1_lag1(seg, detrend=True))
     if not phis:
         return 0.0
     return float(max(0.0, min(0.98, float(np.median(phis)))))
@@ -638,7 +689,7 @@ def scan_structural_channels(
             best_i = int(idx_j[pos_j])
             best_dj = float(dj[pos_j])
             t_jump = float(abs(best_dj) / math.sqrt(8.0 / w_j))
-            phi_j = within_regime_ar1(y, best_i)
+            phi_j = within_regime_ar1(y, best_i, control=x)
             # Scan-corrected residual block-permutation null reconstructing base_j + permuted residual blocks
             deg_j = min(3, max(1, n // 30))
             base_j = np.polyval(np.polyfit(u_phys, y, deg_j), u_phys)
@@ -695,7 +746,7 @@ def scan_structural_channels(
             pos_s = int(np.argmax(np.abs(ts)))
             best_is = int(idx_s[pos_s])
             best_ts = float(ts[pos_s])
-            phi_s = within_regime_ar1(y, best_is)
+            phi_s = within_regime_ar1(y, best_is, control=x)
             d_slope_equiv = float(best_ts / math.sqrt(w_s))
             # 2a. Scan-corrected residual block-permutation null under single global-line H0 on physical x
             res_s = y - np.polyval(np.polyfit(u_phys, y, 1), u_phys)
@@ -764,6 +815,7 @@ def scan_structural_channels(
                 "cohen_d_equiv": d_slope_equiv,
                 "window_used": w_s,
                 "phi_within": phi_s,
+                "phi_within_model": "two_lines_x",
                 "p_residual_block_perm_scan": float(p_s),
                 "p_quadratic_null": p_quad_null,
                 "delta_bic_hinge_vs_quad": round(delta_bic_hq, 4),
@@ -1069,7 +1121,7 @@ def scan_multivariate_channels(
     jump_abs_list: List[float] = []
 
     for fk, (fname, arr) in enumerate(usable):
-        phi_w = within_regime_ar1(arr, best_idx)
+        phi_w = within_regime_ar1(arr, best_idx, control=x)
         phi_mp = (
             float(min(0.99, max(phi_w, (m_half * phi_w + 2.0) / max(m_half - 4.0, 1.0))))
             if (math.isfinite(phi_w) and phi_w > 0.0)

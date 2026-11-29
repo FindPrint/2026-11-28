@@ -436,7 +436,7 @@ def falsification_suite(
             # unit-root check (volatility breaks have no mean-step inflation of global phi).
             raw_y = np.asarray(ds.target, dtype=float)
             raw_cut = int(max(2, min(len(raw_y) - 2, int(active_idx) + 1)))
-            phi_within = within_regime_ar1(raw_y, raw_cut)
+            phi_within = within_regime_ar1(raw_y, raw_cut, control=np.asarray(ds.control, dtype=float))
             phi_corr = _kendall_bias_corrected_phi(phi_within, raw_cut, len(raw_y))
             phi_raw_global = (
                 float(np.corrcoef(raw_y[:-1], raw_y[1:])[0, 1])
@@ -472,7 +472,7 @@ def falsification_suite(
             vals_vol = _sliding_cohen_d_batch(sim_vol_mat, w_vol)
             ar_max = vals_vol[np.isfinite(vals_vol)].tolist()
         else:
-            phi_within = within_regime_ar1(active_target, int(active_idx))
+            phi_within = within_regime_ar1(active_target, int(active_idx), control=active_control)
             phi_corr = _kendall_bias_corrected_phi(phi_within, int(active_idx), len(active_target))
             dy = np.diff(active_target)
             phi_dy = 0.0
@@ -508,6 +508,7 @@ def falsification_suite(
         )
         out["ar1_surrogate_null"] = {
             "phi_within": float(phi_within),
+            "phi_within_model": "two_lines_x",
             "phi_within_kendall": float(phi_corr),
             "phi_diff1": float(phi_dy),
             "phi_simulated": float(phi_sim),
@@ -781,7 +782,7 @@ def _select_prefix_detector(
     if idx_raw is None or not math.isfinite(d_raw):
         return "level_shift"
 
-    phi_raw = within_regime_ar1(y_tr, int(idx_raw))
+    phi_raw = within_regime_ar1(y_tr, int(idx_raw), control=x_tr)
     dy = np.diff(y_tr)
     phi_dy = 0.0
     if len(dy) >= 10 and float(np.std(dy)) > 0.0:
@@ -806,7 +807,7 @@ def _select_prefix_detector(
                 u_phys, _ = _normalized_control_axis(n_tr, x_tr)
                 yhat_lin = np.polyval(np.polyfit(u_phys, y_tr, 1), u_phys)
                 res_lin = y_tr - yhat_lin
-                phi_s = within_regime_ar1(res_lin, best_is)
+                phi_s = within_regime_ar1(y_tr, best_is, control=x_tr)
                 if phi_s < 0.45:
                     # Competing smooth quadratic null H0_quad strictly on prefix
                     yhat_q = np.polyval(np.polyfit(u_phys, y_tr, 2), u_phys)
@@ -1501,7 +1502,7 @@ def detect_multi_regime(
             )
 
             # Local Marriott-Pope (1954) detrended bias-corrected AR(1) / ARIMA(1,1,0) surrogate
-            phi_w = within_regime_ar1(y_span, cut_local)
+            phi_w = within_regime_ar1(y_span, cut_local, control=x_span)
             phi_corr = _marriott_pope_detrend_phi(phi_w, cut_local, m_span)
             dy_span = np.diff(y_span)
             phi_dy = 0.0
