@@ -38,7 +38,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -160,11 +160,14 @@ def _eval_one_task(task: Tuple[Dict[str, Any], int, bool]) -> Dict[str, Any]:
     }
 
     if run_sota_baselines:
-        row["pelt_l2"] = bool(run_pelt(x, y, "l2").get("detected"))
-        row["pelt_rbf"] = bool(run_pelt(x, y, "rbf").get("detected"))
-        row["pettitt"] = bool(run_pettitt(x, y).get("detected"))
-        row["cusum"] = bool(run_cusum(x, y).get("detected"))
-        row["supf"] = bool(run_andrews_supf(x, y).get("detected"))
+        def _opt_bool(val: Any) -> Optional[bool]:
+            return None if val is None else bool(val)
+
+        row["pelt_l2"] = _opt_bool(run_pelt(x, y, "l2").get("detected"))
+        row["pelt_rbf"] = _opt_bool(run_pelt(x, y, "rbf").get("detected"))
+        row["pettitt"] = _opt_bool(run_pettitt(x, y).get("detected"))
+        row["cusum"] = _opt_bool(run_cusum(x, y).get("detected"))
+        row["supf"] = _opt_bool(run_andrews_supf(x, y).get("detected"))
 
     return row
 
@@ -276,7 +279,8 @@ def main() -> None:
         }
         if str(sub["group"].iloc[0]) == "NULL":
             for col in ("pelt_l2", "pelt_rbf", "pettitt", "cusum", "supf"):
-                rec[f"fpr_{col}"] = round(float(sub[col].mean()), 4)
+                valid = sub[col].dropna()
+                rec[f"fpr_{col}"] = round(float(valid.astype(bool).mean()), 4) if len(valid) else None
         summary_rows.append(rec)
 
     df_sum = pd.DataFrame(summary_rows)
@@ -293,7 +297,11 @@ def main() -> None:
         "ul_v750_fpr_ci95": [round(lo_all, 4), round(hi_all, 4)],
         "ul_v750_grade_counts": {g: int((null_df["grade"] == g).sum()) for g in ("A", "B", "C", "D")},
         "sota_null_fpr": {
-            col: round(float(null_df[col].mean()), 4)
+            col: (
+                round(float(null_df[col].dropna().astype(bool).mean()), 4)
+                if len(null_df[col].dropna())
+                else None
+            )
             for col in ("pelt_l2", "pelt_rbf", "pettitt", "cusum", "supf")
         },
     }

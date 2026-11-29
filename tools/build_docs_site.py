@@ -210,7 +210,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.8.0 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
+<title>UNIVERSAL_LOG v7.8.1 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
 <style>
   :root {{
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -265,7 +265,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.8.0</h1>
+    <h1>UNIVERSAL_LOG v7.8.1</h1>
     <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with 5 structural channels, Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(0,1,0) / ARIMA(1,1,0) / raw-to-volatility surrogates, calibrated falsified <code>detect_multi_regime()</code> (vs <code>ruptures</code>), Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG multi-regime reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
@@ -273,7 +273,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       <a class="cta" href="{colab1}" target="_blank" rel="noopener">Colab 01: Quickstart</a>
       <a class="cta" href="{colab2}" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
       <a class="cta" href="{colab3}" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
-      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.8.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.8.0)</a>
+      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.8.1_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.8.1)</a>
+      <a class="cta" href="{repo}/blob/main/docs/audits/2026-11-29_audit_v7.8.0_d02275d.md" target="_blank" rel="noopener">External Audit (v7.8.0)</a>
       <a class="cta" href="{repo}/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
       <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
       <a class="cta" href="{repo}" target="_blank" rel="noopener">GitHub Repository</a>

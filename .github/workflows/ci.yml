@@ -45,9 +45,12 @@ jobs:
       run: |
         python -m universal_log --self-test
         python -m universal_log --describe-limits
+        universal-log --describe-limits
+        universal-log --demo step --mode fast --output /tmp/ul_cli_smoke --quiet
         python tools/build_monolith.py --check
         python tools/build_notebook.py --check
         python tools/sync_whitepaper.py --check
+        python tools/check_docs_links.py
 
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v5

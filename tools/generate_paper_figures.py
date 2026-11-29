@@ -216,28 +216,72 @@ def make_fig3_h0_and_holdouts() -> Path:
     ax.grid(axis="y", alpha=0.25)
     ax.legend(loc="upper right", fontsize=8.5)
 
-    # Right: Chronology of 5 Out-of-Sample Negative-Control Holdouts (v7.3.1 -> v7.6.0)
+    # Right: Dynamically load ALL post-v7.3.1 pre-committed SHA-256 negative-control holdout cohorts
     ax2 = axes[1]
-    cohorts = ["v7.3.1\n(2 NEG)", "v7.3.2\n(2 NEG)", "v7.4.0\n(3 NEG)", "v7.5.0\n(4 NEG)", "v7.6.0\n(4 NEG)"]
-    pct_d = [50.0, 0.0, 100.0, 75.0, 100.0]       # Strictly Grade D
-    pct_c = [50.0, 100.0, 0.0, 25.0, 0.0]         # Partial-failure Grade C (still no false A/B)
-    pct_ab = [0.0, 0.0, 0.0, 0.0, 0.0]            # False Grade A/B = 0% across all 5!
+    cohort_specs = [
+        ("v7.3.1", ROOT / "results/holdout_v731/holdout_blind_results.csv", "csv"),
+        ("v7.3.2", ROOT / "results/holdout_v732/holdout_blind_results.csv", "csv"),
+        ("v7.4.0", ROOT / "results/holdout_v740/holdout_blind_results.csv", "csv"),
+        ("v7.5.0", ROOT / "results/holdout_v750/holdout_blind_results.csv", "csv"),
+        ("v7.6.0", ROOT / "results/holdout_v760/holdout_blind_results.csv", "csv"),
+        ("v7.7.0", ROOT / "results/holdout_v770/holdout_v770_summary.json", "json"),
+        ("v7.8.0", ROOT / "results/holdout_v780/holdout_v780_summary.json", "json"),
+    ]
+    cohorts: List[str] = []
+    pct_d: List[float] = []
+    pct_c: List[float] = []
+    pct_ab: List[float] = []
+    total_neg = 0
+    total_ab = 0
+    for label, path, kind in cohort_specs:
+        if not path.exists():
+            continue
+        grades: List[str] = []
+        if kind == "csv":
+            df_h = pd.read_csv(path)
+            neg_mask = df_h["expected_negative_control"].astype(str).str.lower().isin(("true", "1", "yes"))
+            grades = [str(g).strip().upper() for g in df_h.loc[neg_mask, "grade"]]
+        else:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            for r in payload.get("results", []):
+                if str(r.get("role", "")).upper().startswith("NEG"):
+                    grades.append(str(r.get("single_grade", "")).strip().upper())
+        n_neg = len(grades)
+        if n_neg == 0:
+            continue
+        n_d = sum(1 for g in grades if g == "D")
+        n_c = sum(1 for g in grades if g == "C")
+        n_ab = sum(1 for g in grades if g in ("A", "B"))
+        total_neg += n_neg
+        total_ab += n_ab
+        cohorts.append(f"{label}\n({n_neg} NEG)")
+        pct_d.append(100.0 * n_d / n_neg)
+        pct_c.append(100.0 * n_c / n_neg)
+        pct_ab.append(100.0 * n_ab / n_neg)
+
     x2 = np.arange(len(cohorts))
-    ax2.bar(x2, pct_d, width=0.52, color="#2e8b57", edgecolor="#222", linewidth=0.7, label="Rejected strictly to Grade D")
-    ax2.bar(x2, pct_c, bottom=pct_d, width=0.52, color="#f0ad4e", edgecolor="#222", linewidth=0.7, label="Partial-failure Grade C (no false A/B)")
-    ax2.bar(x2, pct_ab, bottom=np.array(pct_d) + np.array(pct_c), width=0.52, color="#d9534f", label="False Grade A/B (0/15 across all 5 cohorts!)")
+    ax2.bar(x2, pct_d, width=0.56, color="#2e8b57", edgecolor="#222", linewidth=0.7, label="Rejected strictly to Grade D")
+    ax2.bar(x2, pct_c, bottom=pct_d, width=0.56, color="#f0ad4e", edgecolor="#222", linewidth=0.7, label="Partial-failure Grade C (no false A/B)")
+    ax2.bar(
+        x2,
+        pct_ab,
+        bottom=np.array(pct_d) + np.array(pct_c),
+        width=0.56,
+        color="#d9534f",
+        label=f"False Grade A/B ({total_ab}/{total_neg} across all {len(cohorts)} cohorts!)",
+    )
     for i, (d, c) in enumerate(zip(pct_d, pct_c)):
-        if d > 0:
-            ax2.text(i, d / 2, f"{d:.0f}% D", ha="center", va="center", color="white", fontweight="bold", fontsize=8.6)
-        if c > 0:
-            ax2.text(i, d + c / 2, f"{c:.0f}% C", ha="center", va="center", color="#222", fontweight="bold", fontsize=8.6)
+        if d >= 18:
+            ax2.text(i, d / 2, f"{d:.0f}% D", ha="center", va="center", color="white", fontweight="bold", fontsize=7.6)
+        if c >= 18:
+            ax2.text(i, d + c / 2, f"{c:.0f}% C", ha="center", va="center", color="#222", fontweight="bold", fontsize=7.6)
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(cohorts, fontsize=8.6)
-    ax2.set_ylim(0, 125)
+    ax2.set_xticklabels(cohorts, fontsize=7.8)
+    ax2.set_ylim(0, 128)
     ax2.set_ylabel("Negative Control Outcome Share (%)")
-    ax2.set_title("(b) Pre-Committed SHA-256 Holdout Chronology (0/15 False A/B)")
+    ax2.set_title(f"(b) Pre-Committed SHA-256 Holdout Chronology ({total_ab}/{total_neg} False A/B)")
     ax2.grid(axis="y", alpha=0.25)
-    ax2.legend(loc="upper center", ncol=1, fontsize=7.8, frameon=True)
+    ax2.legend(loc="upper center", ncol=1, fontsize=7.6, frameon=True)
 
     fig.tight_layout()
     out = FIG_DIR / "fig3_h0_iaaft_and_holdouts.png"

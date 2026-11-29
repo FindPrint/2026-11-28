@@ -1,6 +1,6 @@
 [project]
 name = "universal-log-ts"
-version = "7.8.0"
+version = "7.8.1"
 description = "UNIVERSAL_LOG — Domain-agnostic threshold detection, multi-channel structural breaks, and falsification"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -40,6 +40,10 @@ viz = [
 full = [
     "ripser>=0.6.0",
 ]
+bench = [
+    "ruptures>=1.1.9",
+    "pyarrow>=14.0.0",
+]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=3.0.0",
@@ -49,7 +53,7 @@ dev = [
 ]
 
 [project.scripts]
-universal-log = "universal_log.cli:main"
+universal-log = "universal_log.cli:cli_entry"
 
 [build-system]
 requires = ["setuptools>=77.0.0", "wheel"]

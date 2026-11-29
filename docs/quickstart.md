@@ -1,6 +1,7 @@
-# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.8.0)
+# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.8.1)
 
 Get from installation to your first falsified threshold, multi-regime, and multivariate report in under 5 minutes.
+*(Parquet input files require `pyarrow` or `fastparquet`; install `pip install "universal-log-ts[bench]"` to include both `pyarrow` and `ruptures` for benchmark reproduction.)*
 
 ---
 

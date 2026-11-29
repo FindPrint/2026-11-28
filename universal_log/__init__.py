@@ -12,7 +12,7 @@ from .prediction import predict_universal
 from .regression import run_regression_tests
 from .report_html import render_html_report
 
-__version__ = "7.8.0"
+__version__ = "7.8.1"
 
 __all__ = [
     "VERSION",

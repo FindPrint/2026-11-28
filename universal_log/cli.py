@@ -169,3 +169,13 @@ def main(argv: Optional[List[str]] = None) -> Any:
         config=cfg,
         output_dir=args.output,
     )
+
+
+def cli_entry(argv: Optional[List[str]] = None) -> int:
+    """Console-script entry point returning an integer exit code (0 on success).
+
+    Preserves ``main()`` returning the Python result dictionary for API callers while
+    ensuring ``universal-log`` installed via ``pyproject.toml`` exits with status 0.
+    """
+    main(argv)
+    return 0

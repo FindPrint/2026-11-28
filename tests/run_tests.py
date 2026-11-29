@@ -244,12 +244,42 @@ class TestRunner:
         return json_path, txt_path, csv_path
 
 
-def main() -> None:
-    project_root = Path(__file__).parent.parent
-    runner = TestRunner(project_root)
+def _check_synthetic_sanity(results: List[Dict[str, Any]]) -> List[str]:
+    """Verify minimum expected grades on canonical labeled synthetic datasets."""
+    errors: List[str] = []
+    by_name = {r["dataset"]: r for r in results}
+    if "demo_step.csv" in by_name and by_name["demo_step.csv"]["success"]:
+        g = (by_name["demo_step.csv"].get("result_json") or {}).get("grade", {}).get("grade")
+        if g not in ("A", "B"):
+            errors.append(f"demo_step.csv expected Grade A/B, got {g!r}")
+    if "null_data.csv" in by_name and by_name["null_data.csv"]["success"]:
+        g = (by_name["null_data.csv"].get("result_json") or {}).get("grade", {}).get("grade")
+        if g != "D":
+            errors.append(f"null_data.csv expected Grade D, got {g!r}")
+    return errors
+
+
+def main(project_root: Path | None = None) -> int:
+    root = Path(project_root) if project_root is not None else Path(__file__).parent.parent
+    runner = TestRunner(root)
     runner.run_all_tests(modes=["fast"])
+    if not runner.results:
+        print("FAIL: No datasets found in integration corpus.", file=sys.stderr)
+        return 1
     runner.generate_report()
+    n_failed = sum(1 for r in runner.results if not r["success"])
+    sanity_errors = _check_synthetic_sanity(runner.results)
+    for err in sanity_errors:
+        print(f"FAIL [sanity]: {err}", file=sys.stderr)
+    if n_failed > 0 or sanity_errors:
+        print(
+            f"FAIL: Integration suite failed ({n_failed} execution failure(s), "
+            f"{len(sanity_errors)} sanity assertion failure(s)).",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

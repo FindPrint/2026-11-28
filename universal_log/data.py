@@ -74,25 +74,29 @@ def load_universal_dataset(
 
     if control is not None and control not in df.columns:
         raise ValueError(f"Control column '{control}' not found. Available: {list(df.columns)}")
+    if target is not None and target not in df.columns:
+        raise ValueError(f"Target column '{target}' not found. Available: {list(df.columns)}")
 
     control_name = control
+    control_source = "explicit" if control is not None else "synthetic_index"
     if control_name is None:
+        # Never infer an explicitly requested target column as its own control axis.
+        control_candidates = [c for c in numeric if target is None or c != target]
         mono = [
             c
-            for c in numeric
+            for c in control_candidates
             if len(_finite(df[c].values)) >= 2
             and bool(np.all(np.diff(_finite(df[c].values)) > 0))
         ]
-        control_name = mono[0] if mono else None
+        if mono:
+            control_name = mono[0]
+            control_source = "inferred_monotone_column"
 
     if control_name is None:
         control_name = "__index__"
         control_values = np.arange(len(df), dtype=float)
     else:
         control_values = pd.to_numeric(df[control_name], errors="coerce").to_numpy(dtype=float)
-
-    if target is not None and target not in df.columns:
-        raise ValueError(f"Target column '{target}' not found. Available: {list(df.columns)}")
 
     if target is not None:
         target_name = target
@@ -149,6 +153,10 @@ def load_universal_dataset(
         source_hash=source_hash,
         source_name=source_name,
         dropped_rows=n_drop,
+        metadata={
+            "control_inferred": bool(control is None),
+            "control_source": control_source,
+        },
     )
 
 

@@ -373,12 +373,40 @@ def main() -> None:
     summary = []
     print("\n=== AGGREGATE SOTA COMPARISON (10 NEG-CTRL, 10 POSITIVE) ===")
     for label, col in methods:
-        fp = int(neg[col].sum())
-        tp = int(pos[col].sum())
-        fpr = fp / len(neg)
-        tpr = tp / len(pos)
-        summary.append({"method": label, "FP": fp, "N_neg": len(neg), "FPR": round(fpr, 3), "TP": tp, "N_pos": len(pos), "TPR": round(tpr, 3)})
-        print(f"  {label:40s} | FPR = {fp:2d}/{len(neg)} ({fpr:5.1%}) | TPR = {tp:2d}/{len(pos)} ({tpr:5.1%})")
+        neg_valid = neg[col].dropna()
+        pos_valid = pos[col].dropna()
+        if len(neg_valid) == 0 or len(pos_valid) == 0:
+            summary.append(
+                {
+                    "method": label,
+                    "status": "unavailable",
+                    "FP": None,
+                    "N_neg": 0,
+                    "FPR": None,
+                    "TP": None,
+                    "N_pos": 0,
+                    "TPR": None,
+                }
+            )
+            print(f"  {label:40s} | UNAVAILABLE (optional dependency missing)")
+            continue
+        fp = int(neg_valid.astype(bool).sum())
+        tp = int(pos_valid.astype(bool).sum())
+        fpr = fp / len(neg_valid)
+        tpr = tp / len(pos_valid)
+        summary.append(
+            {
+                "method": label,
+                "status": "ok",
+                "FP": fp,
+                "N_neg": len(neg_valid),
+                "FPR": round(fpr, 3),
+                "TP": tp,
+                "N_pos": len(pos_valid),
+                "TPR": round(tpr, 3),
+            }
+        )
+        print(f"  {label:40s} | FPR = {fp:2d}/{len(neg_valid)} ({fpr:5.1%}) | TPR = {tp:2d}/{len(pos_valid)} ({tpr:5.1%})")
 
     (out_dir / "sota_summary.json").write_text(
         json.dumps({"summary": summary, "rows": rows}, indent=2, default=str),
