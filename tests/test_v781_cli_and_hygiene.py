@@ -13,6 +13,10 @@ import pandas as pd
 from universal_log.cli import cli_entry
 from universal_log.data import load_universal_dataset
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 
 def test_cli_entry_returns_zero_exit_code_and_writes_outputs(tmp_path: Path) -> None:
     """Console entry point returns integer 0 on valid CSV and writes all 4 outputs."""
