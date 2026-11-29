@@ -48,11 +48,11 @@ python tools/build_preprint_pdf.py
 1. **JOSS (`joss.theoj.org`):**
    - Portal: https://joss.theoj.org/papers/new
    - Repository URL: `https://github.com/FindPrint/2026-11-28`
-   - Software Version: `v7.9.1`
+   - Software Version: `v7.9.2`
    - Suggested Track / Subject: *Statistics, Data Science, & Time-Series Analysis*
 2. **OSF Preprints (zero endorsement barrier, immediate public preprint DOI):**
    - Portal: https://osf.io/preprints/
-   - Upload: `paper/UNIVERSAL_LOG_v7.9.1_preprint.pdf`
+   - Upload: `paper/UNIVERSAL_LOG_v7.9.2_preprint.pdf`
    - Link Zenodo Software DOI: `10.5281/zenodo.24637051` and PyPI `https://pypi.org/project/universal-log-ts/`
 3. **arXiv (`stat.CO` — Computation, cross-list `stat.ME` — Methodology):**
    - Portal: https://arxiv.org/submit

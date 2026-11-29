@@ -1,4 +1,4 @@
-# Technical Documentation — UNIVERSAL_LOG (v7.9.1)
+# Technical Documentation — UNIVERSAL_LOG (v7.9.2)
 
 ## Table of Contents
 
@@ -157,9 +157,9 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
 
 `walk_forward(ds, best_scan, cfg, n_splits=5)` performs **strictly past-only** expanding-window validation (`detector_selection_scope = "past_prefix_only"`, `strictly_causal = True`). Within each expanding split `[:train_end]`, prefix window sizing (`_select_prefix_window`), structural channel selection via frozen `DEFAULT_ROUTING_GATES` (`_select_prefix_detector`), channel preprocessing (harmonic deseasonalization, volatility scaling), and threshold fitting run strictly on the past prefix before evaluating the future slice `[edges[s+1]:edges[s+2]]` (ignoring the full-series detector and full-series window). **Missing-data boundary condition:** because `load_universal_dataset()` drops non-finite rows upfront and `walk_forward()` partitions the retained observations via `edges = np.linspace(0, n, n_splits + 1)`, strict past-only causality holds **for a fixed retained-observation count and fixed split boundaries**—mutating future finite values leaves all finished splits bit-for-bit identical, whereas turning future observations into dropped `NaN`s shrinks `n` and shifts earlier split edges. Reports `persistence_rate` (with `mean_f1` retained as a backward-compatible alias; not event-matched breakpoint F1) and tracks abstentions explicitly in `persistence_rate_conservative = successes / (trials + abstentions)`.
 
-### Irregular-Cadence `phi_within` Note (`v7.9.2` Roadmap)
+### Physical-Axis `within_regime_ar1()` & Numerical Safeguards (`v7.9.2`)
 
-In `universal_log/detection.py`, `within_regime_ar1()` detrends each side of a candidate split separately with a linear fit on the **observation row index** rather than the physical control coordinate `x`. On strongly irregular grids (e.g., 4× cadence jump in `h10_pos_08_true_slope_irreg`), row-index detrending inflates residual lag-1 autocorrelation (`0.488 > 0.45`, skipping `slope_break` in favor of `volatility_shift` → Grade D, identically in `v7.9.0` and `v7.9.1`), whereas detrending against physical `x` yields `0.077` (two separate lines) or `0.221` (continuous hinge). Head-to-head evaluation of both physical-axis residual models across true breaks, smooth curves, and autocorrelated noise + an 11th blind holdout is scheduled for `v7.9.2`.
+Since `v7.9.2`, `within_regime_ar1(y, idx, control=x, residual_model="two_lines_x")` detrends each side of a candidate split separately against the physical control coordinate `x` (selected over `continuous_hinge_x` and `row_index` in `results/v792_phi_study/v792_phi_model_comparison.md`: `70/70` vs `64/70` vs `45/70` on regular/irregular true slope breaks with identical `1/130` negative rate and `0/910` diffs vs `v7.9.1`). Each segment is centered prior to OLS detrending, and residuals with standard deviation `<= 1000 * eps * scale` (relative to segment/signal IEEE-754 float64 scale) are treated as exact zero-noise (`0.0`) so noiseless piecewise-linear hinges (with or without large constant offsets) never trigger spurious roundoff autocorrelation while genuine small-amplitude noisy signals remain intact. Hardening `detect_multi_regime()` on volatility-transformed integrated series and smooth curves is scheduled for `v7.9.3`.
 
 ---
 

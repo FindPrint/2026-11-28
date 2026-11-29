@@ -105,6 +105,7 @@ def render_inline(text: str, bib: Dict[str, Dict[str, str]], cited: List[str]) -
             (r"\hat{\phi}_{\text{global}}", "φ̂<sub>global</sub>"),
             (r"\hat{\phi}", "φ̂"),
             (r"\phi_{\text{within}}", "φ<sub>within</sub>"),
+            (r"\phi_{\text{sb}}", "φ<sub>sb</sub>"),
             (r"\phi_{\Delta y}", "φ<sub>Δy</sub>"), (r"\phi", "φ"),
             (r"\rho_{\text{active}}", "ρ<sub>active</sub>"), (r"\rho", "ρ"),
             (r"\sigma_y", "σ<sub>y</sub>"), (r"\sigma", "σ"),

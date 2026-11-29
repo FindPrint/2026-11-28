@@ -1,4 +1,4 @@
-# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.9.1)
+# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.9.2)
 
 Get from installation to your first falsified threshold, multi-regime, and multivariate report in under 5 minutes.
 *(Parquet input files require `pyarrow` or `fastparquet`; install `pip install "universal-log-ts[bench]"` to include both `pyarrow` and `ruptures` for benchmark reproduction.)*
@@ -131,10 +131,11 @@ print(mv["verdict"], "@ T0 =", mv["control_value"], "| p_surr =", mv["p_multivar
 
 ---
 
-## 5. Scientific Non-Claims & Known Scope (`v7.9.1`)
+## 5. Scientific Non-Claims & Known Scope (`v7.9.2`)
 
 `UNIVERSAL_LOG` is strictly a statistical detection and falsification instrument. It is **not** causal proof, **not** a medical diagnostic tool, and **not** financial advice. Even a Grade A detection requires independent replication before any decision or claim.
 
-- **Walk-forward scope (`v7.9.1`):** `walk_forward()` performs strictly past-only window sizing, detector selection, preprocessing, and threshold refitting on each prefix (`detector_selection_scope = "past_prefix_only"`). Because non-finite rows are dropped upfront and split boundaries are indexed by retained observation count (`edges = np.linspace(0, n, n_splits + 1)`), strict past-only invariance holds **for a fixed retained-observation count and split boundaries** (mutating future finite values leaves finished splits bit-for-bit identical; introducing future `NaN`s shrinks `n` and shifts earlier split boundaries).
-- **Pre-holdout L7 motifs (`v7.9.1`):** `L7` complementary estimator motifs in `predict_universal()` freeze segment boundaries and candidate pairs strictly on pre-holdout segments before opening the last segment (`segment_boundary_scope = "pre_holdout_prefix_only"`, `motif_selection_scope = "pre_holdout_segments_only"`), while remaining gated behind `--complexity-diagnostics` and `>= 5` distinct Grade A/B replications.
-- **Irregular-cadence `phi_within` gating (`v7.9.2` roadmap):** `within_regime_ar1()` currently detrends each side of a split on the **row index** rather than physical `x`; on strongly irregular grids this can inflate `phi_within` above `0.45` and skip `slope_break` (documented transparently in `results/holdout_v791/holdout_v791_report.md` and scheduled for physical-axis evaluation in `v7.9.2`).
+- **Physical-axis `within_regime_ar1()` (`v7.9.2`):** Detrends each regime separately against physical `x` (`two_lines_x`) with centering and an IEEE-754 relative roundoff floor (`1000 * eps * scale`), eliminating cadence-jump autocorrelation artifacts and noiseless constant-offset roundoff while preserving small-amplitude noisy signals.
+- **Walk-forward scope (`v7.9.1+`):** `walk_forward()` performs strictly past-only window sizing, detector selection, preprocessing, and threshold refitting on each prefix (`detector_selection_scope = "past_prefix_only"`). Because non-finite rows are dropped upfront and split boundaries are indexed by retained observation count (`edges = np.linspace(0, n, n_splits + 1)`), strict past-only invariance holds **for a fixed retained-observation count and split boundaries** (mutating future finite values leaves finished splits bit-for-bit identical; introducing future `NaN`s shrinks `n` and shifts earlier split boundaries).
+- **Pre-holdout L7 motifs (`v7.9.1+`):** `L7` complementary estimator motifs in `predict_universal()` freeze segment boundaries and candidate pairs strictly on pre-holdout segments before opening the last segment (`segment_boundary_scope = "pre_holdout_prefix_only"`, `motif_selection_scope = "pre_holdout_segments_only"`), while remaining gated behind `--complexity-diagnostics` and `>= 5` distinct Grade A/B replications.
+- **Multi-regime scope on `volatility_shift` & smooth curves (`v7.9.3` roadmap):** Hardening `detect_multi_regime()` when invoked on volatility-transformed integrated series or smooth irregular curves is scheduled for `v7.9.3`.

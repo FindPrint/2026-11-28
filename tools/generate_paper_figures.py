@@ -185,7 +185,7 @@ def make_fig3_h0_and_holdouts() -> Path:
     h0 = json.loads((ROOT / "results/h0_replication/h0_replication_summary.json").read_text(encoding="utf-8"))
     agg = h0["aggregate"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.5))
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.6))
 
     # Left: H0_UnionFind 26-series blind replication vs Permutation, AR(1), IAAFT
     ax = axes[0]
@@ -228,6 +228,8 @@ def make_fig3_h0_and_holdouts() -> Path:
         ("v7.8.0", ROOT / "results/holdout_v780/holdout_v780_summary.json", "json"),
         ("v7.9.0", ROOT / "results/holdout_v790/holdout_v790_summary.json", "json"),
         ("v7.9.1", ROOT / "results/holdout_v791/holdout_v791_summary.json", "json"),
+        ("v7.9.2a", ROOT / "results/holdout_v792/holdout_v792_summary.json", "json"),
+        ("v7.9.2b", ROOT / "results/holdout_v792b/holdout_v792b_summary.json", "json"),
     ]
     cohorts: List[str] = []
     pct_d: List[float] = []
@@ -274,11 +276,11 @@ def make_fig3_h0_and_holdouts() -> Path:
     )
     for i, (d, c) in enumerate(zip(pct_d, pct_c)):
         if d >= 18:
-            ax2.text(i, d / 2, f"{d:.0f}%\nD", ha="center", va="center", color="white", fontweight="bold", fontsize=7.0, linespacing=0.95)
+            ax2.text(i, d / 2, f"{d:.0f}%\nD", ha="center", va="center", color="white", fontweight="bold", fontsize=6.4, linespacing=0.92)
         if c >= 18:
-            ax2.text(i, d + c / 2, f"{c:.0f}%\nC", ha="center", va="center", color="#222", fontweight="bold", fontsize=7.0, linespacing=0.95)
+            ax2.text(i, d + c / 2, f"{c:.0f}%\nC", ha="center", va="center", color="#222", fontweight="bold", fontsize=6.4, linespacing=0.92)
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(cohorts, fontsize=7.5)
+    ax2.set_xticklabels(cohorts, fontsize=6.6)
     ax2.set_ylim(0, 128)
     ax2.set_ylabel("Negative Control Outcome Share (%)")
     ax2.set_title(f"(b) Pre-Committed SHA-256 Holdout Chronology ({total_ab}/{total_neg} False A/B)")

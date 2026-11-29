@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>UNIVERSAL_LOG Report — y vs t (Grade B)</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0;
+    --text: #0f172a; --muted: #64748b; --accent: #1d4ed8;
+    --grade-fg: #0369a1; --grade-bg: #e0f2fe; --grade-bd: #7dd3fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .hero {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .hero h1 { margin: 0 0 4px 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .grade-box {
+    display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 12px;
+    background: var(--grade-bg); border: 1.5px solid var(--grade-bd); color: var(--grade-fg);
+  }
+  .grade-letter { font-size: 2.1rem; font-weight: 800; line-height: 1; }
+  .grade-meta { font-size: 0.85rem; max-width: 340px; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi-val { font-size: 1.18rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+  }
+  .card h2 { margin: 0 0 12px 0; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 16px; }
+  .chart-wrap { margin-bottom: 14px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.88rem; }
+  .chart-title { font-weight: 600; }
+  .chart-tooltip { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; color: var(--muted); }
+  .series-svg, .bar-svg { width: 100%; height: auto; display: block; }
+  .svg-tick { font-size: 10.5px; fill: #475569; font-family: ui-monospace, monospace; }
+  .svg-tick-bold { font-size: 10.5px; fill: #0f172a; font-weight: 700; font-family: ui-monospace, monospace; }
+  .svg-axis { font-size: 11px; fill: #334155; font-weight: 600; }
+  .svg-cas { font-size: 10px; fill: #475569; font-weight: 700; }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .chk { font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+  .chk-ok { background: #dcfce7; color: #166534; }
+  .chk-fail { background: #fee2e2; color: #991b1b; }
+  .ok-msg { color: #166534; font-weight: 600; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+  .row-active { background: #eff6ff; }
+  .pill-primary { background: #1d4ed8; color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 0.82rem; }
+  .levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .lvl { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fcfdff; }
+  .lvl strong { display: block; font-size: 0.84rem; margin-bottom: 4px; color: #1e293b; }
+  .lvl span { font-size: 0.82rem; color: #475569; }
+  .est-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; }
+  .est-item { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 4px 8px; background: #f8fafc; border-radius: 6px; }
+  .est-k { color: #334155; }
+  .est-v { font-family: ui-monospace, monospace; font-weight: 600; }
+  .empty-box { padding: 16px; background: #f1f5f9; border-radius: 8px; color: var(--muted); font-size: 0.86rem; }
+  .warn-banner { padding: 11px 16px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; color: #92400e; font-size: 0.86rem; }
+  code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.84em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 8px 0 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <section class="hero">
+    <div>
+      <h1>UNIVERSAL_LOG <code>vv7.9.2-universal</code></h1>
+      <p class="subtitle">
+        Control: <strong>t</strong> &middot;
+        Target: <strong>y</strong> &middot;
+        n = <strong>220</strong> &middot;
+        Fluxes: <strong>1</strong> &middot;
+        Mode: <strong>fast</strong>
+      </p>
+    </div>
+    <div class="grade-box">
+      <div class="grade-letter">B</div>
+      <div class="grade-meta">
+        <strong>Evidence Grade B</strong><br/>
+        moderate evidence<br/>
+        Checks passed: 5/5
+      </div>
+    </div>
+  </section>
+  
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Primary Detector</div><div class="kpi-val">slope_break</div><div class="kpi-sub">status: ok &middot; slope_per_control_unit</div></div>
+    <div class="kpi"><div class="kpi-label">Threshold T0</div><div class="kpi-val">183</div><div class="kpi-sub">idx = 117</div></div>
+    <div class="kpi"><div class="kpi-label">Effect Size</div><div class="kpi-val">15.039</div><div class="kpi-sub">CI95% [13.613, 17.116]</div></div>
+    <div class="kpi"><div class="kpi-label">p Holm (m=4)</div><div class="kpi-val">0.0100</div><div class="kpi-sub">p_screen=0.0050 &middot; p_refined=0.0005 (residual_block_permutation_scan_with_quadratic_guard)</div></div>
+    <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">1.000</div><div class="kpi-sub">strictly causal (past-only) &middot; conservative = 1.000 (voted=4, abst=0)</div></div>
+    <div class="kpi"><div class="kpi-label">Window Stability</div><div class="kpi-val">1.000</div><div class="kpi-sub">Spearman rho = 0.998</div></div>
+  </section>
+
+  <section class="card">
+    <h2>1. Series, Central Threshold T0 &amp; 5-Point Cascade</h2>
+    
+<div class="chart-wrap">
+  <div class="chart-head">
+    <span class="chart-title">Raw Series: y vs t</span>
+    <span class="chart-tooltip" id="raw_chart_tip">Hover over chart to inspect values</span>
+  </div>
+  <svg id="raw_chart" viewBox="0 0 920 310" class="series-svg"
+       data-xmin="0.0" data-xmax="591.0" data-padl="64.0" data-pw="832.0"
+       data-pts='[[0.0,0.0],[1.0,0.070631],[2.0,0.280833],[3.0,-0.100491],[4.0,0.043369],[5.0,-0.121883],[6.0,0.567439],[7.0,0.229986],[8.0,0.586626],[9.0,0.614687],[10.0,0.462939],[11.0,0.599771],[12.0,0.428192],[13.0,0.278485],[14.0,0.467399],[15.0,0.307111],[16.0,0.674262],[17.0,0.6439],[18.0,0.642844],[19.0,0.787844],[20.0,0.713294],[21.0,1.139101],[22.0,1.18952],[23.0,1.292688],[24.0,1.119171],[25.0,1.39776],[26.0,1.039387],[27.0,1.168095],[28.0,1.021542],[29.0,0.983462],[30.0,0.95504],[31.0,1.233778],[32.0,0.988935],[33.0,0.910618],[34.0,1.308331],[35.0,1.03534],[36.0,1.10111],[37.0,1.353576],[38.0,1.299833],[39.0,1.433276],[40.0,1.685001],[41.0,1.525036],[42.0,1.429504],[43.0,1.393716],[44.0,1.705147],[45.0,1.881738],[46.0,1.724861],[47.0,2.196916],[48.0,2.097589],[49.0,1.808832],[50.0,1.85904],[51.0,2.329561],[52.0,2.389035],[53.0,2.426367],[54.0,1.842703],[55.0,2.234584],[56.0,2.499569],[57.0,2.259754],[58.0,2.339074],[59.0,2.086719],[60.0,2.21963],[61.0,2.290782],[62.0,2.203436],[63.0,2.517444],[64.0,2.239272],[65.0,2.158489],[66.0,2.297233],[67.0,2.994604],[68.0,2.7897],[69.0,2.809405],[70.0,2.985585],[71.0,2.831645],[72.0,3.182355],[73.0,2.991469],[74.0,3.037564],[75.0,2.838137],[76.0,2.820342],[77.0,2.982982],[78.0,3.112615],[79.0,3.191817],[80.0,3.044455],[81.0,3.324014],[82.0,2.977214],[83.0,3.334461],[84.0,3.402144],[85.0,3.415564],[86.0,3.037529],[87.0,3.472121],[88.0,3.466387],[89.0,3.736791],[90.0,3.410347],[91.0,3.433375],[92.0,3.501598],[93.0,3.321965],[94.0,3.434364],[95.0,3.739609],[99.0,3.981275],[103.0,4.094578],[107.0,4.449151],[111.0,4.400778],[115.0,4.483619],[119.0,5.000865],[123.0,4.978942],[127.0,5.194176],[131.0,4.776484],[135.0,5.236897],[139.0,5.686089],[143.0,5.388723],[147.0,5.623876],[151.0,6.165182],[155.0,5.985968],[159.0,6.502073],[163.0,6.399195],[167.0,6.633153],[171.0,6.745484],[175.0,6.782165],[179.0,7.202842],[183.0,7.916244],[187.0,8.554936],[191.0,9.142678],[195.0,9.977591],[199.0,10.069661],[203.0,10.8198],[207.0,11.531583],[211.0,11.666404],[215.0,12.37297],[219.0,12.619693],[223.0,12.881573],[227.0,13.908668],[231.0,14.186658],[235.0,15.08925],[239.0,15.314184],[243.0,15.82761],[247.0,16.103157],[251.0,16.560259],[255.0,17.220465],[259.0,18.041381],[263.0,18.60103],[267.0,18.774652],[271.0,19.834031],[275.0,19.994494],[279.0,20.537978],[283.0,21.032258],[287.0,21.328362],[291.0,21.899954],[295.0,22.483446],[299.0,22.930911],[303.0,23.440756],[307.0,23.823525],[311.0,24.699167],[315.0,25.243077],[319.0,25.860806],[323.0,26.50296],[327.0,26.428423],[331.0,27.233483],[335.0,27.801458],[339.0,28.446886],[343.0,28.772461],[347.0,29.365454],[351.0,29.547186],[355.0,30.208347],[359.0,31.016119],[363.0,31.6281],[367.0,32.050785],[371.0,32.461332],[375.0,33.303181],[379.0,33.300018],[383.0,34.187915],[387.0,34.555462],[391.0,35.089258],[395.0,35.551789],[399.0,35.491135],[403.0,36.603243],[407.0,36.980799],[411.0,37.861539],[415.0,38.251047],[419.0,38.847681],[423.0,39.639255],[427.0,39.733131],[431.0,40.248058],[435.0,40.498436],[439.0,41.474227],[443.0,41.678538],[447.0,42.245098],[451.0,42.880424],[455.0,43.309475],[459.0,43.956838],[463.0,44.561306],[467.0,45.420534],[471.0,45.688523],[475.0,45.973708],[479.0,46.64361],[483.0,46.990847],[487.0,47.3906],[491.0,47.888319],[495.0,48.562202],[499.0,48.975583],[503.0,49.794785],[507.0,49.775692],[511.0,50.78988],[515.0,51.392461],[519.0,52.018242],[523.0,52.509855],[527.0,52.503341],[531.0,53.491712],[535.0,53.951158],[539.0,54.358039],[543.0,54.708052],[547.0,55.063362],[551.0,56.00089],[555.0,56.283429],[559.0,56.867034],[563.0,57.513642],[567.0,58.025163],[571.0,58.345491],[575.0,58.681961],[579.0,59.582779],[583.0,60.144069],[587.0,59.987081],[591.0,60.89357]]'>
+    <defs>
+      <linearGradient id="raw_chart_grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.01"/>
+      </linearGradient>
+    </defs>
+    <rect x="64.0" y="28.0" width="832.0" height="242.0" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1='64.0' y1='28.0' x2='896.0' y2='28.0' stroke='#e2e8f0' stroke-width='1'/><text x='56.0' y='32.0' text-anchor='end' class='svg-tick'>65.8</text><line x1='64.0' y1='88.5' x2='896.0' y2='88.5' stroke='#e2e8f0' stroke-width='1'/><text x='56.0' y='92.5' text-anchor='end' class='svg-tick'>48.1</text><line x1='64.0' y1='149.0' x2='896.0' y2='149.0' stroke='#e2e8f0' stroke-width='1'/><text x='56.0' y='153.0' text-anchor='end' class='svg-tick'>30.4</text><line x1='64.0' y1='209.5' x2='896.0' y2='209.5' stroke='#e2e8f0' stroke-width='1'/><text x='56.0' y='213.5' text-anchor='end' class='svg-tick'>12.7</text><line x1='64.0' y1='270.0' x2='896.0' y2='270.0' stroke='#e2e8f0' stroke-width='1'/><text x='56.0' y='274.0' text-anchor='end' class='svg-tick'>-5</text><line x1='64.0' y1='28.0' x2='64.0' y2='270.0' stroke='#f1f5f9' stroke-width='1'/><text x='64.0' y='286.0' text-anchor='middle' class='svg-tick'>0</text><line x1='230.4' y1='28.0' x2='230.4' y2='270.0' stroke='#f1f5f9' stroke-width='1'/><text x='230.4' y='286.0' text-anchor='middle' class='svg-tick'>118.2</text><line x1='396.8' y1='28.0' x2='396.8' y2='270.0' stroke='#f1f5f9' stroke-width='1'/><text x='396.8' y='286.0' text-anchor='middle' class='svg-tick'>236.4</text><line x1='563.2' y1='28.0' x2='563.2' y2='270.0' stroke='#f1f5f9' stroke-width='1'/><text x='563.2' y='286.0' text-anchor='middle' class='svg-tick'>354.6</text><line x1='729.6' y1='28.0' x2='729.6' y2='270.0' stroke='#f1f5f9' stroke-width='1'/><text x='729.6' y='286.0' text-anchor='middle' class='svg-tick'>472.8</text><line x1='896.0' y1='28.0' x2='896.0' y2='270.0' stroke='#f1f5f9' stroke-width='1'/><text x='896.0' y='286.0' text-anchor='middle' class='svg-tick'>591</text>
+    <polygon points="64.00,270.00 64.00,252.89 65.41,252.65 66.82,251.93 68.22,253.24 69.63,252.75 71.04,253.31 72.45,250.95 73.85,252.11 75.26,250.89 76.67,250.79 78.08,251.31 79.49,250.84 80.89,251.43 82.30,251.94 83.71,251.30 85.12,251.84 86.52,250.59 87.93,250.69 89.34,250.70 90.75,250.20 92.16,250.45 93.56,249.00 94.97,248.83 96.38,248.47 97.79,249.07 99.19,248.11 100.60,249.34 102.01,248.90 103.42,249.40 104.83,249.53 106.23,249.63 107.64,248.68 109.05,249.51 110.46,249.78 111.86,248.42 113.27,249.35 114.68,249.13 116.09,248.27 117.50,248.45 118.90,247.99 120.31,247.13 121.72,247.68 123.13,248.01 124.53,248.13 125.94,247.06 127.35,246.46 128.76,247.00 130.17,245.38 131.57,245.72 132.98,246.71 134.39,246.54 135.80,244.93 137.20,244.73 138.61,244.60 140.02,246.59 141.43,245.25 142.84,244.35 144.24,245.17 145.65,244.90 147.06,245.76 148.47,245.30 149.87,245.06 151.28,245.36 152.69,244.29 154.10,245.24 155.51,245.51 156.91,245.04 158.32,242.65 159.73,243.36 161.14,243.29 162.54,242.69 163.95,243.21 165.36,242.01 166.77,242.67 168.18,242.51 169.58,243.19 170.99,243.25 172.40,242.69 173.81,242.25 175.21,241.98 176.62,242.48 178.03,241.53 179.44,242.71 180.85,241.49 182.25,241.26 183.66,241.22 185.07,242.51 186.48,241.02 187.88,241.04 189.29,240.12 190.70,241.23 192.11,241.15 193.52,240.92 194.92,241.54 196.33,241.15 197.74,240.11 203.37,239.28 209.00,238.89 214.63,237.68 220.26,237.85 225.90,237.56 231.53,235.79 237.16,235.87 242.79,235.13 248.42,236.56 254.05,234.99 259.68,233.45 265.31,234.47 270.94,233.66 276.58,231.81 282.21,232.43 287.84,230.66 293.47,231.01 299.10,230.21 304.73,229.83 310.36,229.70 315.99,228.27 321.62,225.83 327.26,223.64 332.89,221.63 338.52,218.78 344.15,218.46 349.78,215.90 355.41,213.47 361.04,213.00 366.67,210.59 372.30,209.75 377.94,208.85 383.57,205.34 389.20,204.39 394.83,201.30 400.46,200.53 406.09,198.78 411.72,197.83 417.35,196.27 422.98,194.01 428.62,191.21 434.25,189.29 439.88,188.70 445.51,185.08 451.14,184.53 456.77,182.67 462.40,180.98 468.03,179.97 473.66,178.01 479.30,176.02 484.93,174.49 490.56,172.75 496.19,171.44 501.82,168.44 507.45,166.58 513.08,164.47 518.71,162.28 524.35,162.53 529.98,159.78 535.61,157.84 541.24,155.63 546.87,154.52 552.50,152.49 558.13,151.87 563.76,149.61 569.39,146.84 575.03,144.75 580.66,143.31 586.29,141.90 591.92,139.03 597.55,139.04 603.18,136.00 608.81,134.74 614.44,132.92 620.07,131.34 625.71,131.54 631.34,127.74 636.97,126.45 642.60,123.44 648.23,122.11 653.86,120.07 659.49,117.36 665.12,117.04 670.75,115.28 676.39,114.42 682.02,111.09 687.65,110.39 693.28,108.45 698.91,106.28 704.54,104.81 710.17,102.60 715.80,100.53 721.43,97.59 727.07,96.68 732.70,95.70 738.33,93.41 743.96,92.23 749.59,90.86 755.22,89.16 760.85,86.85 766.48,85.44 772.12,82.64 777.75,82.70 783.38,79.24 789.01,77.18 794.64,75.04 800.27,73.35 805.90,73.38 811.53,70.00 817.16,68.43 822.80,67.04 828.43,65.84 834.06,64.62 839.69,61.42 845.32,60.45 850.95,58.46 856.58,56.25 862.21,54.50 867.84,53.40 873.48,52.25 879.11,49.17 884.74,47.25 890.37,47.79 896.00,44.69 896.00,270.00" fill="url(#raw_chart_grad)"/>
+    <polyline fill="none" stroke="#1d4ed8" stroke-width="1.8" points="64.00,252.89 65.41,252.65 66.82,251.93 68.22,253.24 69.63,252.75 71.04,253.31 72.45,250.95 73.85,252.11 75.26,250.89 76.67,250.79 78.08,251.31 79.49,250.84 80.89,251.43 82.30,251.94 83.71,251.30 85.12,251.84 86.52,250.59 87.93,250.69 89.34,250.70 90.75,250.20 92.16,250.45 93.56,249.00 94.97,248.83 96.38,248.47 97.79,249.07 99.19,248.11 100.60,249.34 102.01,248.90 103.42,249.40 104.83,249.53 106.23,249.63 107.64,248.68 109.05,249.51 110.46,249.78 111.86,248.42 113.27,249.35 114.68,249.13 116.09,248.27 117.50,248.45 118.90,247.99 120.31,247.13 121.72,247.68 123.13,248.01 124.53,248.13 125.94,247.06 127.35,246.46 128.76,247.00 130.17,245.38 131.57,245.72 132.98,246.71 134.39,246.54 135.80,244.93 137.20,244.73 138.61,244.60 140.02,246.59 141.43,245.25 142.84,244.35 144.24,245.17 145.65,244.90 147.06,245.76 148.47,245.30 149.87,245.06 151.28,245.36 152.69,244.29 154.10,245.24 155.51,245.51 156.91,245.04 158.32,242.65 159.73,243.36 161.14,243.29 162.54,242.69 163.95,243.21 165.36,242.01 166.77,242.67 168.18,242.51 169.58,243.19 170.99,243.25 172.40,242.69 173.81,242.25 175.21,241.98 176.62,242.48 178.03,241.53 179.44,242.71 180.85,241.49 182.25,241.26 183.66,241.22 185.07,242.51 186.48,241.02 187.88,241.04 189.29,240.12 190.70,241.23 192.11,241.15 193.52,240.92 194.92,241.54 196.33,241.15 197.74,240.11 203.37,239.28 209.00,238.89 214.63,237.68 220.26,237.85 225.90,237.56 231.53,235.79 237.16,235.87 242.79,235.13 248.42,236.56 254.05,234.99 259.68,233.45 265.31,234.47 270.94,233.66 276.58,231.81 282.21,232.43 287.84,230.66 293.47,231.01 299.10,230.21 304.73,229.83 310.36,229.70 315.99,228.27 321.62,225.83 327.26,223.64 332.89,221.63 338.52,218.78 344.15,218.46 349.78,215.90 355.41,213.47 361.04,213.00 366.67,210.59 372.30,209.75 377.94,208.85 383.57,205.34 389.20,204.39 394.83,201.30 400.46,200.53 406.09,198.78 411.72,197.83 417.35,196.27 422.98,194.01 428.62,191.21 434.25,189.29 439.88,188.70 445.51,185.08 451.14,184.53 456.77,182.67 462.40,180.98 468.03,179.97 473.66,178.01 479.30,176.02 484.93,174.49 490.56,172.75 496.19,171.44 501.82,168.44 507.45,166.58 513.08,164.47 518.71,162.28 524.35,162.53 529.98,159.78 535.61,157.84 541.24,155.63 546.87,154.52 552.50,152.49 558.13,151.87 563.76,149.61 569.39,146.84 575.03,144.75 580.66,143.31 586.29,141.90 591.92,139.03 597.55,139.04 603.18,136.00 608.81,134.74 614.44,132.92 620.07,131.34 625.71,131.54 631.34,127.74 636.97,126.45 642.60,123.44 648.23,122.11 653.86,120.07 659.49,117.36 665.12,117.04 670.75,115.28 676.39,114.42 682.02,111.09 687.65,110.39 693.28,108.45 698.91,106.28 704.54,104.81 710.17,102.60 715.80,100.53 721.43,97.59 727.07,96.68 732.70,95.70 738.33,93.41 743.96,92.23 749.59,90.86 755.22,89.16 760.85,86.85 766.48,85.44 772.12,82.64 777.75,82.70 783.38,79.24 789.01,77.18 794.64,75.04 800.27,73.35 805.90,73.38 811.53,70.00 817.16,68.43 822.80,67.04 828.43,65.84 834.06,64.62 839.69,61.42 845.32,60.45 850.95,58.46 856.58,56.25 862.21,54.50 867.84,53.40 873.48,52.25 879.11,49.17 884.74,47.25 890.37,47.79 896.00,44.69"/>
+    
+    <line x1='194.9' y1='28.0' x2='194.9' y2='270.0' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><text x='197.9' y='40.0' class='svg-cas'>T-2</text><line x1='197.7' y1='28.0' x2='197.7' y2='270.0' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><text x='200.7' y='52.0' class='svg-cas'>T-1</text><line x1='642.6' y1='28.0' x2='642.6' y2='270.0' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><text x='645.6' y='52.0' class='svg-cas'>T+1</text><line x1='879.1' y1='28.0' x2='879.1' y2='270.0' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='3,3'/><text x='882.1' y='40.0' class='svg-cas'>T+2</text>
+    <line x1='321.6' y1='24.0' x2='321.6' y2='270.0' stroke='#dc2626' stroke-width='2.3'/><rect x='275.6' y='4' width='92' height='19' rx='4' fill='#dc2626'/><text x='321.6' y='17' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='700'>T0=183</text>
+    <line id="raw_chart_cross" x1="0" y1="28.0" x2="0" y2="270.0"
+          stroke="#0f172a" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>
+    <text x="480.0" y="305.0" text-anchor="middle" class="svg-axis">t</text>
+    <text x="16" y="149.0" text-anchor="middle" transform="rotate(-90 16 149.0)" class="svg-axis">y</text>
+  </svg>
+</div>
+
+    
+  </section>
+
+  <section class="card">
+    <h2>2. Falsification &amp; Grading Diagnostics</h2>
+    <ul><li>strong monotonic trend Spearman rho=1.00 (detector=slope_break) — break threshold may reflect smooth trend rather than discrete shift</li></ul>
+    <div class="checks"><span class='chk chk-ok'>&#10003; cohen_d_ok</span><span class='chk chk-ok'>&#10003; p_perm_ok</span><span class='chk chk-ok'>&#10003; stability_ok</span><span class='chk chk-ok'>&#10003; walkforward_ok</span><span class='chk chk-ok'>&#10003; white_null_ok</span><span class='chk chk-ok'>&#10003; perm_control_ok</span><span class='chk chk-ok'>&#10003; shuffled_null_ok</span><span class='chk chk-ok'>&#10003; ar1_surrogate_ok</span><span class='chk chk-ok'>&#10003; split_half_consistent</span></div>
+    <div class="two-col" style="margin-top:12px;">
+      <div>
+        <h3 style="font-size:0.9rem;margin:0 0 6px;">Null Models vs Observed |d|</h3>
+        <svg viewBox='0 0 440 195' class='bar-svg'><text x='144.0' y='30.0' text-anchor='end' class='svg-tick'>Observed |d|</text><rect x='152.0' y='17.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='17.0' width='207.1' height='18' rx='4' fill='#1d4ed8'/><text x='365.1' y='30.0' class='svg-tick-bold'>15.039</text><text x='144.0' y='64.0' text-anchor='end' class='svg-tick'>AR(1) Null p95 |d|</text><rect x='152.0' y='51.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='51.0' width='47.4' height='18' rx='4' fill='#64748b'/><text x='205.4' y='64.0' class='svg-tick-bold'>3.441</text><text x='144.0' y='98.0' text-anchor='end' class='svg-tick'>White-Noise Null |d|</text><rect x='152.0' y='85.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='85.0' width='3.0' height='18' rx='4' fill='#64748b'/><text x='161.0' y='98.0' class='svg-tick-bold'>0.214</text><text x='144.0' y='132.0' text-anchor='end' class='svg-tick'>Shuffled Null |d|</text><rect x='152.0' y='119.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='119.0' width='3.2' height='18' rx='4' fill='#64748b'/><text x='161.2' y='132.0' class='svg-tick-bold'>0.231</text><text x='144.0' y='166.0' text-anchor='end' class='svg-tick'>Permuted Cut Med |d|</text><rect x='152.0' y='153.0' width='232.0' height='18' rx='4' fill='#f1f5f9'/><rect x='152.0' y='153.0' width='2.0' height='18' rx='4' fill='#94a3b8'/><text x='160.0' y='166.0' class='svg-tick-bold'>0.081</text><line x1='255.6' y1='14.0' x2='255.6' y2='181.0' stroke='#dc2626' stroke-width='1.3' stroke-dasharray='4,3'/><text x='255.6' y='193.0' text-anchor='middle' fill='#dc2626' font-size='10'>0.5 * |d_obs|</text></svg>
+        <p class="muted">AR(1) within-regime phi=0.164, simulated phi=0.179, p_ar1=0.0050</p>
+      </div>
+      <div>
+        <h3 style="font-size:0.9rem;margin:0 0 6px;">Multi-Window Threshold Consistency</h3>
+        <svg viewBox='0 0 440 120' class='bar-svg'><line x1='28.0' y1='96' x2='412.0' y2='96' stroke='#94a3b8' stroke-width='2'/><text x='28.0' y='112' class='svg-tick'>0</text><text x='412.0' y='112' text-anchor='end' class='svg-tick'>591</text><circle cx='146.9' cy='34.0' r='5.5' fill='#0284c7'/><text x='155.9' y='38.0' class='svg-tick'>w#1: 183</text><circle cx='146.9' cy='52.0' r='5.5' fill='#0284c7'/><text x='155.9' y='56.0' class='svg-tick'>w#2: 183</text><circle cx='146.9' cy='70.0' r='5.5' fill='#0284c7'/><text x='155.9' y='74.0' class='svg-tick'>w#3: 183</text></svg>
+        <p class="muted">Windows evaluated: 3 &middot; std=0</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card">
+      <h2>3. Structural Detection Channels (m=4)</h2>
+      <table>
+        <thead><tr><th>Channel</th><th>Status</th><th>T0 Value</th><th>Statistic</th><th>p screen</th><th>p refined</th><th>p Holm</th><th>Null Model / Notes</th></tr></thead>
+        <tbody><tr class=''><td><code>level_shift</code> </td><td>ok</td><td>44</td><td><code>cohen_d</code>=4.083</td><td>0.0050</td><td>0.0005</td><td>0.0020</td><td class='muted'>target_permutation_scan</td></tr><tr class=''><td><code>detrended_jump</code> </td><td>ok</td><td>187</td><td><code>effect_d</code>=5.273</td><td>0.1493</td><td>N/A</td><td>0.1493</td><td class='muted'>residual_block_permutation_scan</td></tr><tr class='row-active'><td><code>slope_break</code> <span class='pill-primary'>PRIMARY</span></td><td>ok</td><td>183</td><td><code>t_stat</code>=128.490</td><td>0.0050</td><td>0.0005</td><td>0.0100</td><td class='muted'>residual_block_permutation_scan_with_quadratic_guard</td></tr><tr class=''><td><code>volatility_shift</code> </td><td>ok</td><td>299</td><td><code>cohen_d</code>=-0.808</td><td>0.0050</td><td>0.0005</td><td>0.0020</td><td class='muted'>target_permutation_scan</td></tr><tr class=''><td><code>deseasonalized_shift</code> </td><td>not_strongly_periodic</td><td>N/A</td><td><code>cohen_d</code>=N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td class='muted'></td></tr></tbody>
+      </table>
+      <p class="muted" style="margin-top:10px;">
+        <strong>Multivariate scan (v7.8.0):</strong> status=univariate_only, verdict=<code>univariate_only</code>, T0=N/A, composite_d=N/A, p_perm=N/A, p_surr=N/A (mean|r|=N/A)<br/>
+        <strong>Multi-threshold splits:</strong> 21 (d=3.73), 67 (d=3.73), 195 (d=3.73), 259 (d=3.67), 515 (d=3.47)
+      </p>
+    </div>
+    <div class="card">
+      <h2>4. 5-Point Threshold Cascade</h2>
+      <table>
+        <thead><tr><th>Point</th><th>Control Value</th><th>Index</th></tr></thead>
+        <tbody>
+          <tr class="row-active"><td><code>T0_central</code></td><td>183</td><td>117</td></tr>
+          <tr><td><code>T_minus2</code></td><td>93</td><td>93</td></tr><tr><td><code>T_minus1</code></td><td>95</td><td>95</td></tr><tr><td><code>T_plus1</code></td><td>411</td><td>174</td></tr><tr><td><code>T_plus2</code></td><td>579</td><td>216</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:10px;">
+        <strong>Slope (per_unit_t):</strong>
+        pre = 0.03926 &middot;
+        post = 0.1301 &middot;
+        <strong>Axis:</strong> irregular (dt_cv=0.551)
+      </p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4b. Calibrated Falsified Multi-Regime Segmentation (<code>no_multi_regime_evidence</code>)</h2>
+    
+    <div class='empty-box'>Multi-regime verdict: <code>no_multi_regime_evidence</code> (proposed=2, pruned=2, confirmed=0).</div>
+  </section>
+
+  <section class="card">
+    <h2>5. Universal Levels L1–L4 &amp; L5 Roughness Contrast</h2>
+    <div class="levels-grid">
+      <div class="lvl"><strong>L1 Direction</strong><span>up (d=15.039)</span></div>
+      <div class="lvl"><strong>L2 Magnitude</strong><span>|d|=15.039 &middot; rel=6.572</span></div>
+      <div class="lvl"><strong>L3 Regime</strong><span>transition (post=0.46)</span></div>
+      <div class="lvl"><strong>L4 Signal</strong><span>strong (p_adj=0.0100)</span></div>
+      <div class="lvl"><strong>L5 Roughness</strong><span>13 estimators, 13 finite dimension contrasts</span></div>
+      <div class="lvl"><strong>L6 Prediction Gate</strong><span>Locked outside analyze() — use predict_universal() (&ge;5 Grade A/B replications + L7 exploratory enabled)</span></div>
+      <div class="lvl"><strong>L7 Interactions (Pre-Holdout Opt-In)</strong><span>disabled_by_default</span></div>
+    </div>
+    <table class='tbl'><tr><th>Estimator</th><th>Left of T₀</th><th>Right of T₀</th><th>Δ</th></tr><tr><td>TwoNN</td><td>1.6416</td><td>3.8662</td><td style='color:var(--up)'>+2.2246</td></tr><tr><td>LocalPCA</td><td>2.0019</td><td>1.0060</td><td style='color:var(--dn)'>-0.9959</td></tr><tr><td>DFA</td><td>1.4016</td><td>2.0288</td><td style='color:var(--up)'>+0.6271</td></tr><tr><td>Higuchi</td><td>1.5136</td><td>1.0046</td><td style='color:var(--dn)'>-0.5090</td></tr><tr><td>LevinaBickel</td><td>1.7523</td><td>1.2777</td><td style='color:var(--dn)'>-0.4746</td></tr><tr><td>Katz</td><td>1.3443</td><td>1.0026</td><td style='color:var(--dn)'>-0.3417</td></tr><tr><td>GrassbergerProcaccia</td><td>1.3361</td><td>1.0547</td><td style='color:var(--dn)'>-0.2814</td></tr><tr><td>Sevcik</td><td>1.2342</td><td>1.0725</td><td style='color:var(--dn)'>-0.1617</td></tr><tr><td>BoxCounting</td><td>1.2417</td><td>1.1207</td><td style='color:var(--dn)'>-0.1210</td></tr><tr><td>InformationD1</td><td>1.0991</td><td>1.0492</td><td style='color:var(--dn)'>-0.0499</td></tr><tr><td>Petrosian</td><td>1.0510</td><td>1.0099</td><td style='color:var(--dn)'>-0.0410</td></tr><tr><td>PCA_Participation</td><td>1.0151</td><td>1.0002</td><td style='color:var(--dn)'>-0.0149</td></tr><tr><td>CorrelationD2</td><td>0.9364</td><td>0.9237</td><td style='color:var(--dn)'>-0.0127</td></tr></table><p class='muted'>Single-pass roughness description (117/103 pts). Does not vote in grade.</p>
+  </section>
+
+  <section class="card">
+    <h2>6. Target Flux Complexity Estimators (Exploratory: 0)</h2>
+    <div class='empty-box'>Full 29 complexity estimators disabled on default path (enable with <code>run_complexity_diagnostics=True</code> or <code>--complexity-diagnostics</code>).</div>
+  </section>
+
+  <section class="card">
+    <h2>7. Reproducibility Manifest &amp; Invariance</h2>
+    <p class="muted" style="margin:0;">
+      <strong>Source:</strong> <code>C:\Users\citys\Desktop\11-27-2026\datasets_holdout_v792b\h12_pos_10_slope_ar1_020_irreg4x.csv</code> &middot;
+      <strong>File SHA-256:</strong> <code>7ad809e764cc08a65fa45e2615ea048e6230d927ea7ca9e8377f93c4ec852899</code><br/>
+      <strong>Values SHA-256 (P3):</strong> <code>94906ef79536ee072db1cfffa2c4bcb56dce8e0b2b831668d1eab7608b5cc549</code><br/>
+      <strong>Seed:</strong> 42 &middot;
+      <strong>Elapsed:</strong> 0.69s &middot;
+      <strong>Rename Invariance (P3):</strong> True &middot;
+      <strong>Python:</strong> 3.11.9 &middot;
+      <strong>NumPy:</strong> 2.4.6 &middot;
+      <strong>Pandas:</strong> 3.1.1 &middot;
+      <strong>SciPy:</strong> 1.17.1
+    </p>
+  </section>
+
+  <footer>
+    Generated offline by UNIVERSAL_LOG v7.9.2-universal. Detection and falsification only; independent replication required prior to deployment.
+  </footer>
+</div>
+<script>
+(function() {
+  document.querySelectorAll("svg.series-svg").forEach(function(svg) {
+    var pts = JSON.parse(svg.getAttribute("data-pts") || "[]");
+    if (!pts.length) return;
+    var xmin = parseFloat(svg.getAttribute("data-xmin"));
+    var xmax = parseFloat(svg.getAttribute("data-xmax"));
+    var padl = parseFloat(svg.getAttribute("data-padl"));
+    var pw = parseFloat(svg.getAttribute("data-pw"));
+    var tip = document.getElementById(svg.id + "_tip");
+    var cross = document.getElementById(svg.id + "_cross");
+    svg.addEventListener("mousemove", function(e) {
+      var rect = svg.getBoundingClientRect();
+      var svgX = ((e.clientX - rect.left) / rect.width) * 920.0;
+      var frac = Math.max(0, Math.min(1, (svgX - padl) / pw));
+      var xTarget = xmin + frac * (xmax - xmin);
+      var best = pts[0], bestDist = Math.abs(pts[0][0] - xTarget);
+      for (var i = 1; i < pts.length; i++) {
+        var d = Math.abs(pts[i][0] - xTarget);
+        if (d < bestDist) { bestDist = d; best = pts[i]; }
+      }
+      var cx = padl + ((best[0] - xmin) / (xmax - xmin || 1)) * pw;
+      if (cross) {
+        cross.setAttribute("x1", cx.toFixed(1));
+        cross.setAttribute("x2", cx.toFixed(1));
+        cross.setAttribute("visibility", "visible");
+      }
+      if (tip) {
+        tip.textContent = "x=" + best[0].toPrecision(5) + " | y=" + best[1].toPrecision(5);
+      }
+    });
+    svg.addEventListener("mouseleave", function() {
+      if (cross) cross.setAttribute("visibility", "hidden");
+      if (tip) tip.textContent = "Hover over chart to inspect values";
+    });
+  });
+})();
+</script>
+</body>
+</html>
