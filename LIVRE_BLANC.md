@@ -31,12 +31,12 @@
 
 | Composant | Quantité / Métrique | Détail / Empreinte SHA-256 (12 hex) |
 |---|---|---|
-| **Version canonique (Voie 3)** | `v7.9.0` | `universal_log/` (15 modules, 7742 lignes) |
+| **Version canonique (Voie 3)** | `v7.9.0` | `universal_log/` (15 modules, 7745 lignes) |
 | **Voie 1 (`v6.5.0` holographique origine)** | 13 101 lignes (612.9 Ko) | `tracks/voie_1_holographique_v6.5.0/universal_v6.5.0_cohen.py` · `983ec65dc607` |
 | **Voie 1.1 (`v6.6.0` holographique calibrée)** | 699 lignes (29.0 Ko) | `tracks/voie_1_holographique_v6.6.0/universal_v6.6.0_calibrated.py` · `08f880d76563` |
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
-| **Voie 3 — Monolithe `.py`** | 7 692 lignes (317.1 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.0_universal.py` · `e0f1557eb2c4` |
-| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (391.9 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.0_universal.ipynb` · `259292220cd0` |
+| **Voie 3 — Monolithe `.py`** | 7 695 lignes (317.2 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.0_universal.py` · `9669d31f9e10` |
+| **Voie 3 — Monolithe `.ipynb`** | notebook JSON (392.1 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.0_universal.ipynb` · `3d3b74da1389` |
 | **Suite de tests & benchmarks** | 32 scripts (9 fichiers `pytest`) | `tests/` |
 | **Outils de build & audit** | 9 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, check_docs_links.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |

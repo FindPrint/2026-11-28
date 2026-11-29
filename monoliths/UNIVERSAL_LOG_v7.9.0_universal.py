@@ -19,7 +19,7 @@ Source module SHA-256 (provenance):
   levels         e1345fd6aa9049b8979fd26aa95a750533a41f172d1772ad15ba8860130e8a63  (582 lines)
   report_html    8991cd1bba3ed139e46dbe4f119833dc1f02b41677820b4106c0d30e00aad6e9  (842 lines)
   prediction     ab3339d6ae988d648d63fdcc3feb8035f7936746d74099c1a79d8b37ae537122  (281 lines)
-  pipeline       3839fa0f7c197a7b0367aba2294fdfb9040bae4f63fa98ac5ce00194f5f93a0f  (957 lines)
+  pipeline       756411a667791348593e9c2c6c86d74690a47638f5c1b9cd98e1c8bd19708b07  (960 lines)
   regression     34adb36c0cc3feae66bf374e5b24ec1a194c1ad2cf6e99cdb9fdc57abba13bd0  (265 lines)
   cli            3b0e3d7fc3c5c43633d230b509c3cbf0ed9c0b201c09744afb384684eb35e653  (183 lines)
 """
@@ -6311,7 +6311,7 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
     }
 
 # ==============================================================================
-# MODULE: pipeline.py  (sha256 3839fa0f7c197a7b0367aba2294fdfb9040bae4f63fa98ac5ce00194f5f93a0f)
+# MODULE: pipeline.py  (sha256 756411a667791348593e9c2c6c86d74690a47638f5c1b9cd98e1c8bd19708b07)
 # ==============================================================================
 """Main analysis pipeline: analyze(), auto-channel selection, and report generation."""
 
@@ -6784,7 +6784,10 @@ def analyze(
         elif suffix == ".json":
             df = pd.read_json(path)
         else:
-            df = pd.read_csv(path)
+            if int(pd.__version__.split(".", 1)[0]) < 3:
+                df = pd.read_csv(path, float_precision="round_trip")
+            else:
+                df = pd.read_csv(path)
     else:
         df = df_or_path
         src_hash = hashlib.sha256(

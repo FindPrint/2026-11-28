@@ -491,7 +491,10 @@ def analyze(
         elif suffix == ".json":
             df = pd.read_json(path)
         else:
-            df = pd.read_csv(path)
+            if int(pd.__version__.split(".", 1)[0]) < 3:
+                df = pd.read_csv(path, float_precision="round_trip")
+            else:
+                df = pd.read_csv(path)
     else:
         df = df_or_path
         src_hash = hashlib.sha256(
