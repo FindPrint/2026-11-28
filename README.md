@@ -1,4 +1,4 @@
-# UNIVERSAL_LOG (v7.9.0)
+# UNIVERSAL_LOG (v7.9.1)
 
 [![CI/CD Pipeline](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml/badge.svg)](https://github.com/FindPrint/2026-11-28/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/universal-log-ts.svg)](https://pypi.org/project/universal-log-ts/)
@@ -20,7 +20,7 @@
 | [`notebooks/01_quickstart_univariate.ipynb`](notebooks/01_quickstart_univariate.ipynb) | Univariate Step vs Random Walk vs Smooth Ramp + Inline HTML5/SVG Report | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/01_quickstart_univariate.ipynb) |
 | [`notebooks/02_multi_regime_and_multivariate.ipynb`](notebooks/02_multi_regime_and_multivariate.ipynb) | Multi-Regime (`detect_multi_regime`) + `v7.8.0` Cholesky Multivariate Falsification (`scan_multivariate_channels`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/02_multi_regime_and_multivariate.ipynb) |
 | [`notebooks/03_pdac_immune_gradient_audit.ipynb`](notebooks/03_pdac_immune_gradient_audit.ipynb) | 4-Cohort PDAC Continuous Immune Gradient vs Discrete Subtype Audit | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/notebooks/03_pdac_immune_gradient_audit.ipynb) |
-| [`monoliths/UNIVERSAL_LOG_v7.9.0_universal.ipynb`](monoliths/UNIVERSAL_LOG_v7.9.0_universal.ipynb) | Self-Contained Single-File Package Monolith (Zero External Install) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.9.0_universal.ipynb) |
+| [`monoliths/UNIVERSAL_LOG_v7.9.1_universal.ipynb`](monoliths/UNIVERSAL_LOG_v7.9.1_universal.ipynb) | Self-Contained Single-File Package Monolith (Zero External Install) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FindPrint/2026-11-28/blob/main/monoliths/UNIVERSAL_LOG_v7.9.1_universal.ipynb) |
 
 ---
 
@@ -75,7 +75,7 @@ pip install -e ".[dev,full]"
 ```text
 11-27-2026/
 ├── LIVRE_BLANC.md                   # Master living whitepaper ("monolithe pour tous", auto-synced)
-├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.9.0)
+├── universal_log/                   # Voie 3 (canonical): modular Python package (v7.9.1)
 │   ├── __init__.py                  # Public API exports (15 symbols incl. detect_multi_regime & scan_multivariate_channels)
 │   ├── __main__.py                  # Entry point for `python -m universal_log`
 │   ├── cli.py                       # CLI argument parser & --describe-limits
@@ -84,29 +84,29 @@ pip install -e ".[dev,full]"
 │   ├── stats.py                     # Cohen's d, bootstrap CI, vectorized permutation tests
 │   ├── estimators.py                # 29 complexity estimators (incl. autonomous H0_UnionFind) + calibrated T_log
 │   ├── detection.py                 # Vectorized scans, 5 structural channels (physical-axis OLS + H0_quad), Cholesky MV surrogate
-│   ├── falsification.py             # Falsification suite (B=100 nulls), AR(1)/ARIMA/vol surrogates, multi-regime, walk-forward, grading
+│   ├── falsification.py             # Falsification suite (B=100 nulls), AR(1)/ARIMA/vol surrogates, multi-regime, causal walk-forward, grading
 │   ├── diagnostics.py               # Optional segmented MC + Step 1-4 suite
-│   ├── levels.py                    # L1..L7 universal structural diagnostics (L7 motifs exploratory)
-│   ├── prediction.py                # Locked cross-study motif prediction (deduplicated replications)
+│   ├── levels.py                    # L1..L7 universal structural diagnostics (pre-holdout L7 boundaries & motifs)
+│   ├── prediction.py                # Locked cross-study motif prediction (deduplicated replications, pre-holdout verified)
 │   ├── pipeline.py                  # analyze() orchestration & exports
 │   ├── report_html.py               # Self-contained offline HTML5/SVG report renderer (incl. multi-regime bands)
-│   └── regression.py                # Built-in non-regression self-tests (28 checks)
+│   └── regression.py                # Built-in non-regression self-tests (29 checks)
 ├── tracks/                          # The analytical tracks (Voie 1, Voie 1.1, Voie 2, Voie 3 pointer)
 │   ├── README.md                    # Comparative guide & CLI invocation for all tracks
 │   ├── voie_1_holographique_v6.5.0/ # Voie 1: holographic 2-layer T_log, 3-anchor triangulation, CSD, L1-L7a/b
 │   ├── voie_1_holographique_v6.6.0/ # Voie 1.1: calibrated double-null holographic track (30-60x faster, H0_UnionFind)
 │   ├── voie_2_socle_p1_p8_v7.1.5/   # Voie 2: minimalist P1-P8 single-channel baseline + 3-cohort MC
 │   └── voie_3_instrument_calibre_v7.8.0/ # Pointer to universal_log/ & monoliths/
-├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.9.0)
+├── monoliths/                       # Generated single-file Voie 3 monoliths (.py & .ipynb, v7.9.1)
 ├── notebooks/                       # 3 one-click Google Colab notebooks + exploration.ipynb
 ├── theory/                          # Theoretical T_log corpus (original concept + calibrated v7.4/v7.5)
 ├── docs/                            # GitHub Pages showcase, quickstart, testing, real-data, audits, and canonical T_log spec
 ├── tools/                           # Monolith builders, preprint PDF compiler, figures, SHA-256 manifest, whitepaper sync
-├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.9.0)
+├── UNIVERSAL_LOG_v7.1.5_universal.py # Backward-compatible CLI/import shim (delegates to v7.9.1)
 ├── datasets/                        # 9 synthetic benchmark CSVs + metadata
 ├── datasets_real/                   # 19 real non-synthetic empirical CSVs (+ occupancy) + metadata
-├── datasets_holdout*/               # 9 chronological SHA-256 blind holdout cohorts (R, v731..v790)
-├── tests/                           # Unit tests (55), SOTA & multi-regime vs ruptures benchmarks, MC calibrations, holdouts
+├── datasets_holdout*/               # 10 chronological SHA-256 blind holdout cohorts (R, v731..v791)
+├── tests/                           # Unit tests (58), SOTA & multi-regime vs ruptures benchmarks, MC calibrations, holdouts
 ├── .github/workflows/ci.yml         # Automated CI/CD pipeline
 ├── MANIFEST.sha256                  # Complete SHA-256 provenance manifest
 ├── pyproject.toml                   # Package configuration
@@ -233,14 +233,15 @@ Each `analyze()` run writes four files into `--output`:
 
 ---
 
-## Disclaimer & Known Methodological Scope (`v7.9.0`)
+## Disclaimer & Known Methodological Scope (`v7.9.1`)
 
 **STATUS:** Threshold detection and falsification instrument.
 - **NOT** scientific proof of a causal theory.
 - **NOT** a medical diagnosis.
 - **NOT** financial advice.
-- **Walk-forward scope (`v7.9.0`):** `walk_forward()` measures the **temporal persistence of the detector chosen on the full series** (`detector_selection_scope = "full_series"`). Within each expanding split, preprocessing (harmonic deseasonalization, volatility scaling) and the threshold are refit strictly on the past prefix, but the detector channel and window are selected by `analyze()` on the complete series beforehand—so the end-to-end walk-forward check is **not strictly causal** (past-only detector/window selection is scheduled for `v7.9.1`).
-- **L7 motif validation (`v7.9.0`):** `L7` complementary estimator motifs remain **exploratory** (`validation_status = "exploratory"`). While `train_only_informativeness` excludes the last segment and `predict_universal()` strictly refuses duplicate replications, candidate complementary pairs are still identified from peaks computed across **all** segments, so the held-out last segment can influence the motif it subsequently verifies (pre-holdout motif selection is scheduled for `v7.9.1`).
+- **Walk-forward causal scope (`v7.9.1`, condition on missing data):** `walk_forward()` selects each split's window, detector channel, preprocessing, and threshold strictly on the past prefix `[:train_end]` (`strictly_causal = True`, `detector_selection_scope = "past_prefix_only"`). **Important condition for incomplete series:** because non-finite (`NaN`) rows are dropped upfront and expanding splits are computed by observation count (`edges = np.linspace(0, n, n_splits + 1)`), strict past invariance holds **for fixed retained-observation count and split boundaries** (mutating future finite values leaves finished splits bit-for-bit identical; turning future observations into missing `NaN` rows reduces `n` and shifts earlier split boundaries accordingly).
+- **Pre-holdout L7 motifs (`v7.9.1`):** `L7` freezes segment boundaries, training threshold `train_t0_idx`, training informativeness, and candidate complementary pairs strictly before opening the held-out last segment (`segment_boundary_scope = "pre_holdout_prefix_only"`, `motif_selection_scope = "pre_holdout_segments_only"`), and `predict_universal()` rejects any pair peaking in the held-out segment or containing duplicate replications.
+- **Known `slope_break` routing limitation on irregular cadence (scheduled for `v7.9.2`):** `within_regime_ar1()` detrends each half separately by **observation row index** rather than physical control coordinate `x`. On sharp low-noise slope breaks under highly irregular spacing (observed in `h10_pos_08_true_slope_irreg`), row-index detrending can inflate `phi_within` above the frozen gate `0.45` (`0.488` vs `0.077` with two physical-axis lines or `0.221` with a continuous physical-axis hinge), diverting routing away from `slope_break`. Head-to-head comparison of both physical-axis residual models across true breaks, smooth curves, and autocorrelated noise is scheduled for `v7.9.2`.
 
 All detected thresholds (even Grade A) must be interpreted cautiously and replicated on independent data.
 
@@ -250,8 +251,8 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 
 - [**5-Minute Quickstart (`docs/quickstart.md`)**](docs/quickstart.md) — `pip install universal-log-ts`, CLI, Python API, `detect_multi_regime()`, `scan_multivariate_channels()`, and grading rules (install `pip install "universal-log-ts[bench]"` for `ruptures` & Parquet `pyarrow`)
 - [**Interactive GitHub Pages Showcase**](https://findprint.github.io/2026-11-28/) (`docs/index.html`) — 300 DPI figures + embedded interactive HTML5/SVG reports
-- [**Preprint PDF (`paper/UNIVERSAL_LOG_v7.9.0_preprint.pdf`)**](paper/UNIVERSAL_LOG_v7.9.0_preprint.pdf) · [`paper/paper.md`](paper/paper.md) · [`paper/paper.bib`](paper/paper.bib) · [`paper/JOSS_CHECKLIST.md`](paper/JOSS_CHECKLIST.md) — JOSS/arXiv/OSF paper + 300 DPI figures + [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json)
-- [**v7.9.0 Before/After Attribution (`v7.8.1 → v7.9.0`, 910 Trajectories)**](results/v790_ablation/v790_before_after_report.md) · [**9th Pre-Committed Blind Holdout (`v7.9.0`)**](results/holdout_v790/holdout_v790_report.md) · [**Corrected PDAC 40-Permutation Study**](results/pdac_immune_replication/pdac_immune_report.md)
+- [**Preprint PDF (`paper/UNIVERSAL_LOG_v7.9.1_preprint.pdf`)**](paper/UNIVERSAL_LOG_v7.9.1_preprint.pdf) · [`paper/paper.md`](paper/paper.md) · [`paper/paper.bib`](paper/paper.bib) · [`paper/JOSS_CHECKLIST.md`](paper/JOSS_CHECKLIST.md) — JOSS/arXiv/OSF paper + 300 DPI figures + [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json)
+- [**v7.9.0 → v7.9.1 Comparison (910 Trajectories)**](results/v790_ablation/v791_before_after_report.md) · [**10th Blind Holdout (`v7.9.1`, 13/14)**](results/holdout_v791/holdout_v791_report.md) · [**v7.8.1 → v7.9.0 Attribution**](results/v790_ablation/v790_before_after_report.md) · [**9th Blind Holdout (`v7.9.0`, 12/13)**](results/holdout_v790/holdout_v790_report.md) · [**Corrected PDAC 40-Permutation Study**](results/pdac_immune_replication/pdac_immune_report.md)
 - [**Archived External Technical Audit (`v7.8.0`)**](docs/audits/2026-11-29_audit_v7.8.0_d02275d.md) — Independent audit at commit `d02275d` (910 replayed trajectories + prioritized roadmap)
 - [**Livre Blanc Complet (`LIVRE_BLANC.md`)**](LIVRE_BLANC.md) — Monolithe documentaire vivant (les 3 Voies, théorie `T_log`, résultats mesurés, journal)
 - [Guide des 3 Voies (`tracks/README.md`)](tracks/README.md)
@@ -267,7 +268,7 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 If you use `UNIVERSAL_LOG` (`universal-log-ts`) in your research, please cite the archived Zenodo release ([`CITATION.cff`](CITATION.cff)):
 
 - **Concept DOI (all versions):** [`10.5281/zenodo.24637051`](https://doi.org/10.5281/zenodo.24637051)
-- **Version DOIs:** `v7.8.1` [`10.5281/zenodo.24656867`](https://doi.org/10.5281/zenodo.24656867) · `v7.8.0` [`10.5281/zenodo.24653639`](https://doi.org/10.5281/zenodo.24653639) · `v7.7.0` [`10.5281/zenodo.24651717`](https://doi.org/10.5281/zenodo.24651717) · `v7.6.0.post1` [`10.5281/zenodo.24637052`](https://doi.org/10.5281/zenodo.24637052)
+- **Version DOIs:** `v7.9.0` [`10.5281/zenodo.24659825`](https://doi.org/10.5281/zenodo.24659825) · `v7.8.1` [`10.5281/zenodo.24656867`](https://doi.org/10.5281/zenodo.24656867) · `v7.8.0` [`10.5281/zenodo.24653639`](https://doi.org/10.5281/zenodo.24653639) · `v7.7.0` [`10.5281/zenodo.24651717`](https://doi.org/10.5281/zenodo.24651717) · `v7.6.0.post1` [`10.5281/zenodo.24637052`](https://doi.org/10.5281/zenodo.24637052)
 
 ```bibtex
 @software{drasse_menard_2026_universal_log,
@@ -275,7 +276,7 @@ If you use `UNIVERSAL_LOG` (`universal-log-ts`) in your research, please cite th
   title        = {{UNIVERSAL\_LOG}: Domain-Agnostic Structural Threshold Detection and Multi-Null Falsification in Time Series},
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {v7.9.0},
+  version      = {v7.9.1},
   doi          = {10.5281/zenodo.24637051},
   url          = {https://doi.org/10.5281/zenodo.24637051}
 }

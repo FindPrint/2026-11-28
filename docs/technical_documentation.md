@@ -1,4 +1,4 @@
-# Technical Documentation — UNIVERSAL_LOG (v7.6.0)
+# Technical Documentation — UNIVERSAL_LOG (v7.9.1)
 
 ## Table of Contents
 
@@ -153,9 +153,13 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
 
 ---
 
-## Walk-Forward Validation (`v7.9.0` Scope)
+## Walk-Forward Validation (`v7.9.1` Strictly Past-Only Scope)
 
-`walk_forward(ds, best_scan, cfg, n_splits=5)` evaluates the **temporal persistence of the detector chosen on the full series** (`detector_selection_scope = "full_series"`). Within each expanding split, channel preprocessing (harmonic deseasonalization, volatility scaling) and threshold fitting run strictly on the past prefix `[:train_end]` and project onto the future slice `[edges[s+1]:edges[s+2]]`. However, because `analyze()` selects the detector channel and window on the complete series beforehand, the end-to-end walk-forward check is **not strictly causal** (past-only detector/window selection is scheduled for `v7.9.1`). Reports `persistence_rate` (with `mean_f1` retained as a backward-compatible alias; not event-matched breakpoint F1) and tracks abstentions explicitly in `persistence_rate_conservative = successes / (trials + abstentions)`.
+`walk_forward(ds, best_scan, cfg, n_splits=5)` performs **strictly past-only** expanding-window validation (`detector_selection_scope = "past_prefix_only"`, `strictly_causal = True`). Within each expanding split `[:train_end]`, prefix window sizing (`_select_prefix_window`), structural channel selection via frozen `DEFAULT_ROUTING_GATES` (`_select_prefix_detector`), channel preprocessing (harmonic deseasonalization, volatility scaling), and threshold fitting run strictly on the past prefix before evaluating the future slice `[edges[s+1]:edges[s+2]]` (ignoring the full-series detector and full-series window). **Missing-data boundary condition:** because `load_universal_dataset()` drops non-finite rows upfront and `walk_forward()` partitions the retained observations via `edges = np.linspace(0, n, n_splits + 1)`, strict past-only causality holds **for a fixed retained-observation count and fixed split boundaries**—mutating future finite values leaves all finished splits bit-for-bit identical, whereas turning future observations into dropped `NaN`s shrinks `n` and shifts earlier split edges. Reports `persistence_rate` (with `mean_f1` retained as a backward-compatible alias; not event-matched breakpoint F1) and tracks abstentions explicitly in `persistence_rate_conservative = successes / (trials + abstentions)`.
+
+### Irregular-Cadence `phi_within` Note (`v7.9.2` Roadmap)
+
+In `universal_log/detection.py`, `within_regime_ar1()` detrends each side of a candidate split separately with a linear fit on the **observation row index** rather than the physical control coordinate `x`. On strongly irregular grids (e.g., 4× cadence jump in `h10_pos_08_true_slope_irreg`), row-index detrending inflates residual lag-1 autocorrelation (`0.488 > 0.45`, skipping `slope_break` in favor of `volatility_shift` → Grade D, identically in `v7.9.0` and `v7.9.1`), whereas detrending against physical `x` yields `0.077` (two separate lines) or `0.221` (continuous hinge). Head-to-head evaluation of both physical-axis residual models across true breaks, smooth curves, and autocorrelated noise + an 11th blind holdout is scheduled for `v7.9.2`.
 
 ---
 
@@ -175,7 +179,7 @@ Pure white noise produces $T_{\log} \approx 0$ and high permutation $p$, prevent
 
 Adds calibrated $T_{\log}$ (25 permutations), L7 sliding-window segment interactions (the expensive part: ~8s on yeast), and unlocks `predict_universal()` examination. The L5 roughness contrast is also present and merged with the full estimator output.
 
-`predict_universal(analyses, question)` stays **refused** unless `>= 5` distinct analyses (strictly deduplicated by object ID, canonical `values_hash_sha256`, and `replication_id` in `v7.9.0`) share an explicit `question_id` and `protocol_id`, all achieve Grade A or B, share a complementary estimator pair across `>= 3` replications, and pass held-out segment checks. **Exploratory status (`v7.9.0`):** while `train_only_informativeness` excludes the held-out last segment, candidate complementary pairs are still chosen from peaks computed across **all** segments (`motif_selection_scope`), so L7 motif validation remains exploratory until pre-holdout pair selection is implemented in `v7.9.1`. The refusal on fMRI and occupancy temperature is the solid part. The 3 motifs on occupancy light do not constitute a validation of the method.
+`predict_universal(analyses, question)` stays **refused** unless `>= 5` distinct analyses (strictly deduplicated by object ID, canonical `values_hash_sha256`, and `replication_id`) share an explicit `question_id` and `protocol_id`, all achieve Grade A or B, share a complementary estimator pair across `>= 3` replications, and pass held-out segment checks. **Pre-holdout selection (`v7.9.1`):** `compute_interactions()` plans segment boundaries (`_plan_pre_holdout_segments`) using only the training-prefix threshold `train_t0_idx` (`segment_boundary_scope = "pre_holdout_prefix_only"`, `motif_selection_scope = "pre_holdout_segments_only"`), freezes all candidate complementary pairs strictly from peak positions on pre-holdout segments (`peak_idx < last_seg`), and evaluates the held-out last segment strictly afterwards with zero leakage from the tail; `predict_universal()` enforces `motif_selection_scope == "pre_holdout_segments_only"` and continues to refuse cohorts with insufficient independent replications. The refusal on fMRI and occupancy temperature is the solid part. The 3 motifs on occupancy light do not constitute a validation of the method.
 
 ---
 
