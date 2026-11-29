@@ -33,8 +33,11 @@ def _motif_of_analysis(res: Dict[str, Any]) -> Set[Tuple[str, str]]:
     return pairs
 
 
-def _holdout_motif_check(res: Dict[str, Any]) -> Tuple[bool, str]:
-    """Temporal holdout check: build motif from earlier segments and verify on final segment."""
+def _holdout_motif_check(
+    res: Dict[str, Any],
+    common_pairs: List[Tuple[str, str]] | None = None,
+) -> Tuple[bool, str]:
+    """Temporal holdout check: build training motif strictly on segments[:last] and verify on segment_last."""
     try:
         inter = res.get("levels", {}).get("L7_interactions", {})
         segs = inter.get("segments", [])
@@ -53,9 +56,10 @@ def _holdout_motif_check(res: Dict[str, Any]) -> Tuple[bool, str]:
             profiles = pf.get("profiles", {})
             train_candidates: List[Tuple[str, float]] = []
             for name, profile in profiles.items():
-                vals = profile.get("informativeness_per_segment", [])
+                # Strictly prefer leak-free train_only_informativeness when computed (v7.9.0+)
+                t_vals_src = profile.get("train_only_informativeness") or profile.get("informativeness_per_segment", [])[:last]
                 train_vals = [
-                    v for v in vals[:last] if isinstance(v, (int, float)) and math.isfinite(v)
+                    v for v in t_vals_src if isinstance(v, (int, float)) and math.isfinite(v)
                 ]
                 if train_vals:
                     train_candidates.append((name, float(max(train_vals))))
@@ -66,17 +70,60 @@ def _holdout_motif_check(res: Dict[str, Any]) -> Tuple[bool, str]:
             last_top = pf.get("per_segment_top", {}).get(f"segment_{last}", [])
             last_names = {x.get("estimator") for x in last_top}
             tot += 1
-            if predicted & last_names:
+
+            # Verify two-component motif (late b informative AND early a weaker/absent) when common_pairs supplied
+            if common_pairs:
+                pair_ok = False
+                for est_a, est_b in common_pairs:
+                    pr_a = profiles.get(est_a, {})
+                    pr_b = profiles.get(est_b, {})
+                    info_b_ho = pr_b.get("heldout_segment_informativeness")
+                    info_a_ho = pr_a.get("heldout_segment_informativeness")
+                    b_active = (
+                        (est_b in last_names)
+                        or (isinstance(info_b_ho, (int, float)) and math.isfinite(info_b_ho) and info_b_ho >= 0.8)
+                    )
+                    a_not_dom = (
+                        (est_a not in last_names)
+                        and (
+                            not (isinstance(info_a_ho, (int, float)) and math.isfinite(info_a_ho))
+                            or info_a_ho < 0.5
+                            or (
+                                isinstance(info_b_ho, (int, float))
+                                and math.isfinite(info_b_ho)
+                                and info_a_ho < info_b_ho
+                            )
+                        )
+                    )
+                    if b_active and a_not_dom and (est_b in predicted or est_a in predicted):
+                        pair_ok = True
+                        break
+                if pair_ok:
+                    oks += 1
+            elif predicted & last_names:
                 oks += 1
         if tot == 0:
             return False, "no computable motif on training segments"
-        return (oks / tot >= 0.5), f"{oks}/{tot} flux(es): training top overlaps held-out segment"
+        return (oks / tot >= 0.5), f"{oks}/{tot} flux(es): isolated training motif verified on held-out segment"
     except Exception as exc:
         return False, f"holdout error: {exc}"
 
 
+def _analysis_fingerprint(res: Dict[str, Any]) -> Tuple[str, str]:
+    """Extract canonical data fingerprint and optional replication_id for deduplication."""
+    manifest = res.get("manifest", {}) if isinstance(res, dict) else {}
+    fp = str(
+        manifest.get("values_hash_sha256")
+        or manifest.get("data_hash_sha256")
+        or ""
+    ).strip()
+    md = res.get("prediction_metadata", {}) if isinstance(res, dict) else {}
+    rep_id = str(md.get("replication_id") or "").strip()
+    return fp, rep_id
+
+
 def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str, Any]:
-    """Locked cross-study motif prediction; refuses unless every quality gate passes."""
+    """Locked cross-study motif prediction; refuses unless >= 5 independent validated replications pass."""
     reasons: List[str] = []
     if not isinstance(question, str) or not question.strip():
         reasons.append(
@@ -92,6 +139,38 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             "reasons": reasons,
             "note": "prediction refused — gather >= 5 comparable validated analyses first",
         }
+
+    # Deduplication guard (v7.9.0): refuse repeated copies of the same analysis or identical data hash
+    seen_obj_ids: Set[int] = set()
+    seen_hashes: Set[str] = set()
+    seen_rep_ids: Set[str] = set()
+    n_dup_obj = 0
+    n_dup_hash = 0
+    n_dup_rep = 0
+    n_missing_hash = 0
+    for res in analyses:
+        oid = id(res)
+        if oid in seen_obj_ids:
+            n_dup_obj += 1
+        seen_obj_ids.add(oid)
+        fp, rep_id = _analysis_fingerprint(res)
+        if not fp:
+            n_missing_hash += 1
+        else:
+            if fp in seen_hashes:
+                n_dup_hash += 1
+            seen_hashes.add(fp)
+        if rep_id:
+            if rep_id in seen_rep_ids:
+                n_dup_rep += 1
+            seen_rep_ids.add(rep_id)
+    if n_dup_obj > 0 or n_dup_hash > 0 or n_dup_rep > 0 or n_missing_hash > 0:
+        reasons.append(
+            f"duplicate or unidentifiable replications detected "
+            f"(distinct_objects={len(seen_obj_ids)}/{len(analyses)}, "
+            f"distinct_data_hashes={len(seen_hashes)}/{len(analyses)}, "
+            f"duplicate_rep_ids={n_dup_rep}): requires >= 5 independent datasets"
+        )
 
     metas = []
     for i, res in enumerate(analyses):
@@ -126,10 +205,10 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             reasons.append(f"analysis {i}: adjusted scan p={p_corr} (requires <= 0.05)")
 
         wf_dict = res.get("walk_forward", {}) if isinstance(res, dict) else {}
-        wf = wf_dict.get("mean_f1")
-        wf_votes = wf_dict.get("n_splits_used", 0)
+        wf = wf_dict.get("persistence_rate", wf_dict.get("mean_f1"))
+        wf_votes = wf_dict.get("n_voted", wf_dict.get("n_splits_used", 0))
         if not (isinstance(wf, (int, float)) and wf >= 0.50 and wf_votes >= 2):
-            reasons.append(f"analysis {i}: walk-forward F1={wf}, votes={wf_votes} (requires >= 0.50 and >= 2)")
+            reasons.append(f"analysis {i}: walk-forward persistence={wf}, votes={wf_votes} (requires >= 0.50 and >= 2)")
 
         stab = (
             res.get("falsification", {}).get("multi_window", {}).get("stability")
@@ -151,7 +230,7 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
     hold_ok: List[bool] = []
     hold_details: List[str] = []
     for i, res in enumerate(analyses):
-        ok, det = _holdout_motif_check(res)
+        ok, det = _holdout_motif_check(res, common_pairs=common)
         hold_ok.append(ok)
         hold_details.append(f"analysis {i}: {det}")
     if sum(hold_ok) / max(len(hold_ok), 1) < 0.5:
@@ -165,7 +244,7 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             "prediction": None,
             "reasons": reasons,
             "holdout_details": hold_details,
-            "note": "prediction refused — motif is not yet stable across replications",
+            "note": "prediction refused — motif is not yet independently replicated",
         }
 
     common_sorted = sorted(common, key=lambda pr: cnt[pr], reverse=True)[:3]
@@ -176,6 +255,7 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
     return {
         "status": "allowed",
         "question": question,
+        "n_independent_replications": len(seen_hashes),
         "motif": motif,
         "prediction": {
             "type": "next_segment_profile",
@@ -185,7 +265,7 @@ def predict_universal(analyses: List[Dict[str, Any]], question: str) -> Dict[str
             ),
             "pairs": motif,
             "interval": "late informativeness |Cohen-d| >= 0.8, early < 0.5 (never point prediction)",
-            "condition": "same protocol, same question, grade A/B on incoming segment",
+            "condition": "same protocol, same question, >= 5 independent Grade A/B replications",
         },
         "falsifiable_test": (
             "Analyze the next segment with analyze(): if late estimator (b) is NOT among top "

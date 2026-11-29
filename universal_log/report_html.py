@@ -566,6 +566,17 @@ def render_html_report(
             f"(proposed={_esc(mr.get('n_candidates_proposed', 0))}, pruned={_esc(mr.get('n_candidates_pruned', 0))}, confirmed=0).</div>"
         )
 
+    length_policy = uc.get("length_policy", {}) if isinstance(uc.get("length_policy"), dict) else {}
+    length_warn_html = ""
+    if length_policy.get("below_min_length"):
+        length_warn_html = (
+            "<div class='warn-banner'>"
+            f"<strong>Exploratory sample-size warning:</strong> n={_esc(length_policy.get('n', uc.get('n')))} "
+            f"&lt; min_length={_esc(length_policy.get('min_length'))}. "
+            "Threshold grades and stability metrics on short series should be treated as exploratory."
+            "</div>"
+        )
+
     mv_surr = mv.get("multivariate_surrogate_null", {}) if isinstance(mv, dict) else {}
     mv_summary_html = (
         f"<strong>Multivariate scan (v7.8.0):</strong> status={_esc(mv.get('status', 'N/A'))}, "
@@ -651,6 +662,7 @@ def render_html_report(
   .est-k {{ color: #334155; }}
   .est-v {{ font-family: ui-monospace, monospace; font-weight: 600; }}
   .empty-box {{ padding: 16px; background: #f1f5f9; border-radius: 8px; color: var(--muted); font-size: 0.86rem; }}
+  .warn-banner {{ padding: 11px 16px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; color: #92400e; font-size: 0.86rem; }}
   code {{ font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.84em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }}
   footer {{ text-align: center; color: var(--muted); font-size: 0.78rem; padding: 8px 0 18px; }}
 </style>
@@ -659,7 +671,7 @@ def render_html_report(
 <div class="container">
   <section class="hero">
     <div>
-      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.8.0'))}</code></h1>
+      <h1>UNIVERSAL_LOG <code>v{_esc(result.get('version', '7.9.0'))}</code></h1>
       <p class="subtitle">
         Control: <strong>{_esc(control_name)}</strong> &middot;
         Target: <strong>{_esc(target_name)}</strong> &middot;
@@ -677,13 +689,14 @@ def render_html_report(
       </div>
     </div>
   </section>
+  {length_warn_html}
 
   <section class="kpi-grid">
     <div class="kpi"><div class="kpi-label">Primary Detector</div><div class="kpi-val">{_esc(detector)}</div><div class="kpi-sub">status: {_esc(scan.get('status'))} &middot; {_esc(scan.get('stat_kind', 'mean'))}</div></div>
     <div class="kpi"><div class="kpi-label">Threshold T0</div><div class="kpi-val">{_fmt(t0_val, '.4g')}</div><div class="kpi-sub">idx = {_esc(scan.get('idx', 'N/A'))}</div></div>
     <div class="kpi"><div class="kpi-label">Effect Size</div><div class="kpi-val">{_fmt(scan.get('cohen_d'), '.3f')}</div><div class="kpi-sub">CI95% [{_fmt(scan.get('cohen_d_ci_low'), '.3f')}, {_fmt(scan.get('cohen_d_ci_high'), '.3f')}]</div></div>
     <div class="kpi"><div class="kpi-label">p Holm (m={_esc(scan.get('n_channels_family', 1))})</div><div class="kpi-val">{_fmt(scan.get('p_channel_adjusted', scan.get('p_scan_null')), '.4f')}</div><div class="kpi-sub">p_screen={_fmt(scan.get('p_screen'), '.4f')} &middot; p_refined={_fmt(scan.get('p_refined'), '.4f')} ({_esc(scan.get('null_model', 'N/A'))})</div></div>
-    <div class="kpi"><div class="kpi-label">Walk-Forward F1</div><div class="kpi-val">{_fmt(wf.get('mean_f1'), '.3f')}</div><div class="kpi-sub">conservative = {_fmt(wf.get('mean_f1_conservative'), '.3f')} (splits={_esc(wf.get('n_splits_used', 0))})</div></div>
+    <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">{_fmt(wf.get('persistence_rate', wf.get('mean_f1')), '.3f')}</div><div class="kpi-sub">causal &middot; conservative = {_fmt(wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative')), '.3f')} (voted={_esc(wf.get('n_voted', wf.get('n_splits_used', 0)))}, abst={_esc(wf.get('n_abstained', wf.get('n_abstentions', 0)))})</div></div>
     <div class="kpi"><div class="kpi-label">Window Stability</div><div class="kpi-val">{_fmt(mw_info.get('stability'), '.3f')}</div><div class="kpi-sub">Spearman rho = {_fmt(trend_info.get('rho_control_target'), '.3f')}</div></div>
   </section>
 
@@ -733,9 +746,10 @@ def render_html_report(
         </tbody>
       </table>
       <p class="muted" style="margin-top:10px;">
-        <strong>{'Slope per step' if scan.get('stat_kind') == 'slope_per_step' else _esc(scan.get('stat_kind', 'mean'))}:</strong>
+        <strong>{'Slope (' + _esc(scan.get('slope_units', uc.get('slope_units', 'per_control_unit'))) + ')' if scan.get('stat_kind') in ('slope_per_step', 'slope_per_control_unit') else _esc(scan.get('stat_kind', 'mean'))}:</strong>
         pre = {_fmt(scan.get('pre_stat', scan.get('mean_pre')), '.4g')} &middot;
-        post = {_fmt(scan.get('post_stat', scan.get('mean_post')), '.4g')}
+        post = {_fmt(scan.get('post_stat', scan.get('mean_post')), '.4g')} &middot;
+        <strong>Axis:</strong> {_esc(uc.get('axis_regularity', 'unknown'))} (dt_cv={_fmt(uc.get('dt_cv'), '.3f')})
       </p>
     </div>
   </section>
@@ -769,18 +783,20 @@ def render_html_report(
     <h2>7. Reproducibility Manifest &amp; Invariance</h2>
     <p class="muted" style="margin:0;">
       <strong>Source:</strong> <code>{_esc(manifest.get('data_source'))}</code> &middot;
-      <strong>SHA-256:</strong> <code>{_esc(manifest.get('data_hash_sha256'))}</code><br/>
+      <strong>File SHA-256:</strong> <code>{_esc(manifest.get('data_hash_sha256'))}</code><br/>
+      <strong>Values SHA-256 (P3):</strong> <code>{_esc(manifest.get('values_hash_sha256'))}</code><br/>
       <strong>Seed:</strong> {_esc(manifest.get('seed'))} &middot;
       <strong>Elapsed:</strong> {_fmt(manifest.get('elapsed_seconds'), '.2f')}s &middot;
       <strong>Rename Invariance (P3):</strong> {_esc(invar.get('passed'))} &middot;
       <strong>Python:</strong> {_esc(str(manifest.get('python', '')).split()[0])} &middot;
       <strong>NumPy:</strong> {_esc(manifest.get('numpy'))} &middot;
-      <strong>Pandas:</strong> {_esc(manifest.get('pandas'))}
+      <strong>Pandas:</strong> {_esc(manifest.get('pandas'))} &middot;
+      <strong>SciPy:</strong> {_esc(manifest.get('scipy'))}
     </p>
   </section>
 
   <footer>
-    Generated offline by UNIVERSAL_LOG v{_esc(str(result.get('version', '7.8.0')).lstrip('v'))}. Detection and falsification only; independent replication required prior to deployment.
+    Generated offline by UNIVERSAL_LOG v{_esc(str(result.get('version', '7.9.0')).lstrip('v'))}. Detection and falsification only; independent replication required prior to deployment.
   </footer>
 </div>
 <script>

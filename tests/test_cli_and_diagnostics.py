@@ -224,7 +224,16 @@ class TestDiagnosticsRegressionAndPrediction:
                 if est_name == "Skewness":
                     n_segs = len(r["levels"]["L7_interactions"]["segments"])
                     prof["informativeness_per_segment"] = [0.2] * max(1, n_segs - 2) + [25.0, 2.0]
+                    prof["train_only_informativeness"] = [0.2] * max(1, n_segs - 2) + [25.0]
+                    prof["heldout_segment_informativeness"] = 2.0
+                elif est_name == "Higuchi":
+                    prof["heldout_segment_informativeness"] = 0.1
             analyses.append(r)
+
+        # Duplicate copies of the same analysis must be refused (v7.9.0 deduplication guard)
+        ref_dup = predict_universal([analyses[0]] * 5, "Does Skewness peak late after T0?")
+        assert ref_dup["status"] == "refused"
+        assert any("duplicate" in x for x in ref_dup["reasons"])
 
         allowed = predict_universal(analyses, "Does Skewness peak late after T0?")
         assert allowed["status"] == "allowed"

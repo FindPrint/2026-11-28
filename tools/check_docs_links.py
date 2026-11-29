@@ -76,7 +76,8 @@ def check_version_parity(ver: str) -> List[str]:
 
 def check_markdown_links() -> List[str]:
     errors: List[str] = []
-    for md_path in MD_FILES:
+    all_md = list(MD_FILES) + sorted((ROOT / "docs" / "audits").glob("*.md"))
+    for md_path in all_md:
         if not md_path.exists():
             continue
         text = md_path.read_text(encoding="utf-8", errors="replace")

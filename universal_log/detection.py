@@ -150,35 +150,61 @@ def _sliding_cohen_d_batch(Y: np.ndarray, w: int) -> np.ndarray:
     return out
 
 
+def _normalized_control_axis(n: int, control: Optional[np.ndarray] = None) -> Tuple[np.ndarray, float]:
+    """Return affine-standardized physical control coordinates u = (x - mean) / scale and scale."""
+    if control is None:
+        x = np.arange(n, dtype=float)
+    else:
+        x = np.asarray(control, dtype=float)
+        if len(x) != n or not np.all(np.isfinite(x)) or float(np.ptp(x)) <= 0.0:
+            x = np.arange(n, dtype=float)
+    xm = float(np.mean(x))
+    scale = float(np.std(x))
+    if not math.isfinite(scale) or scale <= 1e-12:
+        scale = 1.0
+    return (x - xm) / scale, scale
+
+
 def _local_linear_stats_vec(
     target: np.ndarray,
     w: int,
+    control: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """O(n) prefix-sum sliding local-linear discontinuity (d_jump) and slope change (t_slope)."""
+    """O(n) prefix-sum sliding local-linear discontinuity (d_jump) and slope change (t_slope) on physical x."""
     n = len(target)
     if n < 2 * w + 1 or w < 4:
         empty_i = np.array([], dtype=int)
         empty_f = np.array([], dtype=float)
         return empty_i, empty_f, empty_f
 
+    u, _ = _normalized_control_axis(n, control)
     yc = np.asarray(target, dtype=float)
     yc = yc - float(np.mean(yc))
-    j = np.arange(n, dtype=float)
-    cs1 = np.concatenate(([0.0], np.cumsum(yc, dtype=float)))
-    cs2 = np.concatenate(([0.0], np.cumsum(yc * yc, dtype=float)))
-    cs_jy = np.concatenate(([0.0], np.cumsum(j * yc, dtype=float)))
+
+    cs_u = np.concatenate(([0.0], np.cumsum(u, dtype=float)))
+    cs_u2 = np.concatenate(([0.0], np.cumsum(u * u, dtype=float)))
+    cs_y = np.concatenate(([0.0], np.cumsum(yc, dtype=float)))
+    cs_y2 = np.concatenate(([0.0], np.cumsum(yc * yc, dtype=float)))
+    cs_uy = np.concatenate(([0.0], np.cumsum(u * yc, dtype=float)))
 
     k = np.arange(0, n - w + 1, dtype=int)
-    s1 = cs1[k + w] - cs1[k]
-    s2 = cs2[k + w] - cs2[k]
-    s_uy = (cs_jy[k + w] - cs_jy[k]) - k.astype(float) * s1
+    su = cs_u[k + w] - cs_u[k]
+    su2 = cs_u2[k + w] - cs_u2[k]
+    sy = cs_y[k + w] - cs_y[k]
+    sy2 = cs_y2[k + w] - cs_y2[k]
+    suy_raw = cs_uy[k + w] - cs_uy[k]
 
-    ym = s1 / w
-    u_mean = 0.5 * (w - 1)
-    denom = float(w * (w * w - 1)) / 12.0
-    b = (s_uy - u_mean * s1) / denom
-    a = ym - b * u_mean
-    sse = np.maximum(0.0, (s2 - s1 * ym) - (b * b) * denom)
+    um = su / w
+    ym = sy / w
+    s_uu = np.maximum(0.0, su2 - su * um)
+    s_yy = np.maximum(0.0, sy2 - sy * ym)
+    s_uy = suy_raw - su * ym
+
+    valid_u = s_uu > 1e-18
+    safe_suu = np.where(valid_u, s_uu, 1.0)
+    b = np.where(valid_u, s_uy / safe_suu, 0.0)
+    a = ym - b * um
+    sse = np.maximum(0.0, s_yy - b * s_uy)
 
     idx = np.arange(w, n - w, dtype=int)
     il = idx - w
@@ -186,10 +212,15 @@ def _local_linear_stats_vec(
     s2_pool = (sse[il] + sse[ir]) / max(2 * w - 4, 1)
     sd = np.sqrt(np.maximum(s2_pool, 1e-18))
 
-    jump = a[ir] - (a[il] + b[il] * w)
+    # Extrapolated discontinuity evaluated at physical boundary coordinate u[idx]
+    u_cut = u[idx]
+    jump = (a[ir] + b[ir] * u_cut) - (a[il] + b[il] * u_cut)
     d_jump = jump / sd
-    se_slope = sd * math.sqrt(2.0 / denom)
-    t_slope = (b[ir] - b[il]) / np.maximum(se_slope, 1e-18)
+
+    both_valid = valid_u[il] & valid_u[ir]
+    inv_sum = np.where(both_valid, (1.0 / safe_suu[il]) + (1.0 / safe_suu[ir]), np.inf)
+    se_slope = sd * np.sqrt(np.maximum(inv_sum, 1e-18))
+    t_slope = np.where(both_valid, (b[ir] - b[il]) / np.maximum(se_slope, 1e-18), 0.0)
     return idx, d_jump, t_slope
 
 
@@ -197,33 +228,44 @@ def _local_linear_stats_batch(
     Y: np.ndarray,
     w: int,
     stat: str = "jump",
+    control: Optional[np.ndarray] = None,
 ) -> np.ndarray:
-    """O(B*n) prefix-sum batched max |d_jump| or max |t_slope| across B finite rows."""
+    """O(B*n) prefix-sum batched max |d_jump| or max |t_slope| across B finite rows on physical x."""
     arr = np.asarray(Y, dtype=float)
     b_cnt, n = arr.shape
     if n < 2 * w + 1 or w < 4 or b_cnt == 0:
         return np.full(b_cnt, np.nan, dtype=float)
 
+    u, _ = _normalized_control_axis(n, control)
     yc = arr - np.mean(arr, axis=1, keepdims=True)
-    j = np.arange(n, dtype=float)
-    cs1 = np.zeros((b_cnt, n + 1), dtype=float)
-    np.cumsum(yc, axis=1, out=cs1[:, 1:])
-    cs2 = np.zeros((b_cnt, n + 1), dtype=float)
-    np.cumsum(yc * yc, axis=1, out=cs2[:, 1:])
-    cs_jy = np.zeros((b_cnt, n + 1), dtype=float)
-    np.cumsum(yc * j[None, :], axis=1, out=cs_jy[:, 1:])
 
+    cs_u = np.concatenate(([0.0], np.cumsum(u, dtype=float)))
+    cs_u2 = np.concatenate(([0.0], np.cumsum(u * u, dtype=float)))
     k = np.arange(0, n - w + 1, dtype=int)
-    s1 = cs1[:, k + w] - cs1[:, k]
-    s2 = cs2[:, k + w] - cs2[:, k]
-    s_uy = (cs_jy[:, k + w] - cs_jy[:, k]) - k.astype(float)[None, :] * s1
+    su = cs_u[k + w] - cs_u[k]
+    su2 = cs_u2[k + w] - cs_u2[k]
+    um = su / w
+    s_uu = np.maximum(0.0, su2 - su * um)
+    valid_u = s_uu > 1e-18
+    safe_suu = np.where(valid_u, s_uu, 1.0)
 
-    ym = s1 / w
-    u_mean = 0.5 * (w - 1)
-    denom = float(w * (w * w - 1)) / 12.0
-    b_coef = (s_uy - u_mean * s1) / denom
-    a_coef = ym - b_coef * u_mean
-    sse = np.maximum(0.0, (s2 - s1 * ym) - (b_coef * b_coef) * denom)
+    cs_y = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(yc, axis=1, out=cs_y[:, 1:])
+    cs_y2 = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(yc * yc, axis=1, out=cs_y2[:, 1:])
+    cs_uy = np.zeros((b_cnt, n + 1), dtype=float)
+    np.cumsum(yc * u[None, :], axis=1, out=cs_uy[:, 1:])
+
+    sy = cs_y[:, k + w] - cs_y[:, k]
+    sy2 = cs_y2[:, k + w] - cs_y2[:, k]
+    suy_raw = cs_uy[:, k + w] - cs_uy[:, k]
+
+    ym = sy / w
+    s_yy = np.maximum(0.0, sy2 - sy * ym)
+    s_uy = suy_raw - su[None, :] * ym
+    b_coef = np.where(valid_u[None, :], s_uy / safe_suu[None, :], 0.0)
+    a_coef = ym - b_coef * um[None, :]
+    sse = np.maximum(0.0, s_yy - b_coef * s_uy)
 
     idx = np.arange(w, n - w, dtype=int)
     il = idx - w
@@ -232,10 +274,13 @@ def _local_linear_stats_batch(
     sd = np.sqrt(np.maximum(s2_pool, 1e-18))
 
     if stat == "slope":
-        se_slope = sd * math.sqrt(2.0 / denom)
-        vals = np.abs((b_coef[:, ir] - b_coef[:, il]) / np.maximum(se_slope, 1e-18))
+        both_valid = valid_u[il] & valid_u[ir]
+        inv_sum = np.where(both_valid, (1.0 / safe_suu[il]) + (1.0 / safe_suu[ir]), np.inf)
+        se_slope = sd * np.sqrt(np.maximum(inv_sum[None, :], 1e-18))
+        vals = np.where(both_valid[None, :], np.abs((b_coef[:, ir] - b_coef[:, il]) / np.maximum(se_slope, 1e-18)), 0.0)
     else:
-        jump = a_coef[:, ir] - (a_coef[:, il] + b_coef[:, il] * w)
+        u_cut = u[idx][None, :]
+        jump = (a_coef[:, ir] + b_coef[:, ir] * u_cut) - (a_coef[:, il] + b_coef[:, il] * u_cut)
         vals = np.abs(jump / sd)
     return np.max(vals, axis=1)
 
@@ -583,11 +628,11 @@ def scan_structural_channels(
     n = len(y)
     out: Dict[str, Any] = {}
 
-    # 1. Detrended jump (local linear discontinuity at boundary)
-    t_idx = np.arange(n, dtype=float)
+    # 1. Detrended jump (local linear discontinuity at physical boundary coordinate x[i])
+    u_phys, _ = _normalized_control_axis(n, x)
     if n >= 2 * max(4, w_small) + 2 and np.all(np.isfinite(y)):
         w_j = int(max(6, min(w_small, n // 3)))
-        idx_j, dj, _ = _local_linear_stats_vec(y, w_j)
+        idx_j, dj, _ = _local_linear_stats_vec(y, w_j, control=x)
         if len(dj):
             pos_j = int(np.argmax(np.abs(dj)))
             best_i = int(idx_j[pos_j])
@@ -596,7 +641,7 @@ def scan_structural_channels(
             phi_j = within_regime_ar1(y, best_i)
             # Scan-corrected residual block-permutation null reconstructing base_j + permuted residual blocks
             deg_j = min(3, max(1, n // 30))
-            base_j = np.polyval(np.polyfit(t_idx, y, deg_j), t_idx)
+            base_j = np.polyval(np.polyfit(u_phys, y, deg_j), u_phys)
             res_j = y - base_j
             bl_j = int(max(2, min(8, w_j // 4)))
 
@@ -607,7 +652,7 @@ def scan_structural_channels(
                 while done < total:
                     cur = min(256, total - done)
                     rb_mat = _block_permute_batch(res_j, bl_j, cur, r_gen)
-                    vals = _local_linear_stats_batch(base_j[None, :] + rb_mat, w_j, stat="jump")
+                    vals = _local_linear_stats_batch(base_j[None, :] + rb_mat, w_j, stat="jump", control=x)
                     chunks.append(vals[np.isfinite(vals)])
                     done += cur
                 null_arr = np.concatenate(chunks) if chunks else np.array([], dtype=float)
@@ -642,18 +687,18 @@ def scan_structural_channels(
     else:
         out["detrended_jump"] = {"status": "insufficient_data"}
 
-    # 2. Slope break (local linear slope difference on wider window)
+    # 2. Slope break (local linear slope difference on physical control axis x + quadratic curvature guard)
     if n >= 2 * max(8, w_large) + 2 and np.all(np.isfinite(y)):
         w_s = int(max(8, min(w_large, n // 3)))
-        idx_s, _, ts = _local_linear_stats_vec(y, w_s)
+        idx_s, _, ts = _local_linear_stats_vec(y, w_s, control=x)
         if len(ts):
             pos_s = int(np.argmax(np.abs(ts)))
             best_is = int(idx_s[pos_s])
             best_ts = float(ts[pos_s])
             phi_s = within_regime_ar1(y, best_is)
             d_slope_equiv = float(best_ts / math.sqrt(w_s))
-            # Scan-corrected residual block-permutation null under single global-line H0
-            res_s = y - np.polyval(np.polyfit(t_idx, y, 1), t_idx)
+            # 2a. Scan-corrected residual block-permutation null under single global-line H0 on physical x
+            res_s = y - np.polyval(np.polyfit(u_phys, y, 1), u_phys)
             bl_s = int(max(2, min(8, w_s // 4)))
 
             def _sb_scan_p(m_perm: int, r_gen: np.random.Generator) -> float:
@@ -663,7 +708,7 @@ def scan_structural_channels(
                 while done < total:
                     cur = min(256, total - done)
                     rb_mat = _block_permute_batch(res_s, bl_s, cur, r_gen)
-                    vals = _local_linear_stats_batch(rb_mat, w_s, stat="slope")
+                    vals = _local_linear_stats_batch(rb_mat, w_s, stat="slope", control=x)
                     chunks.append(vals[np.isfinite(vals)])
                     done += cur
                 null_arr = np.concatenate(chunks) if chunks else np.array([], dtype=float)
@@ -676,6 +721,41 @@ def scan_structural_channels(
             p_scr_s, p_ref_s, p_s, n_used_s = _refine_scan_p(
                 _sb_scan_p, int(n_perm), int(n_refined_perm), seed, channel_salt=302
             )
+
+            # 2b. Competing smooth quadratic curvature null H0_quad on physical x (v7.9.0):
+            #     Compare 3-param smooth quadratic vs 3-param continuous hinge at best_is (+1 search df BIC penalty)
+            #     and evaluate block-permuted smooth-quadratic surrogate scan p_quadratic_null.
+            yhat_q = np.polyval(np.polyfit(u_phys, y, 2), u_phys)
+            res_q = y - yhat_q
+            sse_quad = float(np.sum(res_q * res_q))
+            u0 = float(u_phys[best_is])
+            design_hinge = np.column_stack([np.ones(n, dtype=float), u_phys, np.maximum(u_phys - u0, 0.0)])
+            coef_h, *_ = np.linalg.lstsq(design_hinge, y, rcond=None)
+            res_h = y - (design_hinge @ coef_h)
+            sse_hinge = float(np.sum(res_h * res_h))
+            delta_bic_hq = float(
+                n * math.log(max(sse_quad, 1e-18) / max(sse_hinge, 1e-18)) - math.log(max(n, 2))
+            )
+            rng_q = np.random.default_rng(np.random.SeedSequence([int(seed), 309, n]))
+            n_q_perm = int(max(100, min(200, int(n_perm))))
+            rb_q = _block_permute_batch(res_q, bl_s, n_q_perm, rng_q)
+            q_vals = _local_linear_stats_batch(yhat_q[None, :] + rb_q, w_s, stat="slope", control=x)
+            q_vals = q_vals[np.isfinite(q_vals)]
+            p_quad_null = (
+                float((1.0 + np.sum(q_vals >= abs(best_ts))) / (len(q_vals) + 1.0))
+                if len(q_vals)
+                else float("nan")
+            )
+            smooth_curv_pref = bool(
+                (delta_bic_hq <= 0.0) or (math.isfinite(p_quad_null) and p_quad_null > 0.05)
+            )
+            # Composite intersection-union p-value against BOTH linear and smooth-quadratic nulls
+            p_sb_comp = (
+                float(max(p_s, p_quad_null))
+                if (math.isfinite(p_s) and math.isfinite(p_quad_null))
+                else float(p_s)
+            )
+
             out["slope_break"] = {
                 "status": "ok",
                 "idx": best_is,
@@ -685,12 +765,15 @@ def scan_structural_channels(
                 "window_used": w_s,
                 "phi_within": phi_s,
                 "p_residual_block_perm_scan": float(p_s),
+                "p_quadratic_null": p_quad_null,
+                "delta_bic_hinge_vs_quad": round(delta_bic_hq, 4),
+                "smooth_curvature_preferred": smooth_curv_pref,
                 "p_screen": p_scr_s,
                 "p_refined": p_ref_s,
                 "n_scan_perm_used": int(n_used_s),
-                "p_scan_null": float(p_s),
-                "p_channel_raw": float(p_s),
-                "null_model": "residual_block_permutation_scan",
+                "p_scan_null": p_sb_comp,
+                "p_channel_raw": p_sb_comp,
+                "null_model": "residual_block_permutation_scan_with_quadratic_guard",
                 "null_block_len": bl_s,
             }
         else:

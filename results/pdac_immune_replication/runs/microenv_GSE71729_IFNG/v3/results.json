@@ -1,6 +1,6 @@
 {
-  "version": "v7.6.0-universal",
-  "version_master": "v7.6.0-universal-modular-calibrated",
+  "version": "v7.9.0-universal",
+  "version_master": "v7.9.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "microenv_z",
     "target": "IFNG",
@@ -10,7 +10,19 @@
     "n": 145,
     "dropped_rows": 0,
     "control_monotone": true,
-    "note": "No domain lexicon, no hand weights. Output is invariant to column naming."
+    "control_source": "explicit",
+    "axis_regularity": "irregular",
+    "dt_median": 0.009934184481250032,
+    "dt_cv": 1.5965833026584042,
+    "dt_max_min_ratio": 14096.524531722675,
+    "slope_units": "per_unit_microenv_z",
+    "length_policy": {
+      "n": 145,
+      "min_length": 50,
+      "below_min_length": false,
+      "policy": "exploratory_warning_propagated"
+    },
+    "note": "No domain lexicon, no hand weights. Output is invariant to column naming (P3)."
   },
   "config": {
     "seed": 42,
@@ -47,6 +59,8 @@
     "min_analyses_for_prediction": 5,
     "run_complexity_diagnostics": true,
     "run_estimator_validation": false,
+    "run_multi_regime": true,
+    "multi_regime_max_breaks": 4,
     "detection_mode": "auto",
     "grade_rules": {
       "min_cohen_d": 0.5,
@@ -89,7 +103,7 @@
     "post_stat": 0.5959285714285715,
     "n_channels_family": 4,
     "multiplicity_method": "holm_bonferroni",
-    "p_channel_adjusted": 0.43781094527363185,
+    "p_channel_adjusted": 0.5174129353233831,
     "monotonicity_rho_active": 0.25411584098387535,
     "monotonicity_rho_raw": 0.25411584098387535
   },
@@ -120,7 +134,7 @@
     "p_scan_null_median_abs_d": 0.9665822459135356,
     "p_scan_null_p95_abs_d": 1.3061705989424932,
     "cohen_d_global": 0.472603764795087,
-    "p_channel_adjusted": 0.43781094527363185,
+    "p_channel_adjusted": 0.5174129353233831,
     "n_channels_family": 4,
     "multiplicity_method": "holm_bonferroni"
   },
@@ -129,19 +143,19 @@
       "status": "ok",
       "idx": 86,
       "control_value": 0.10479521115284232,
-      "effect_d": -2.6873283947387416,
-      "t_stat": 3.555001311820564,
+      "effect_d": -2.6669102307723667,
+      "t_stat": 3.52799061977878,
       "window_used": 14,
       "phi_within": 0.07329894419030918,
-      "p_residual_block_perm_scan": 0.21890547263681592,
-      "p_screen": 0.21890547263681592,
+      "p_residual_block_perm_scan": 0.2736318407960199,
+      "p_screen": 0.2736318407960199,
       "p_refined": null,
       "n_scan_perm_used": 200,
-      "p_scan_null": 0.21890547263681592,
-      "p_channel_raw": 0.21890547263681592,
+      "p_scan_null": 0.2736318407960199,
+      "p_channel_raw": 0.2736318407960199,
       "null_model": "residual_block_permutation_scan",
       "null_block_len": 3,
-      "p_channel_adjusted": 0.43781094527363185,
+      "p_channel_adjusted": 0.5174129353233831,
       "n_channels_family": 4,
       "multiplicity_method": "holm_bonferroni"
     },
@@ -149,19 +163,22 @@
       "status": "ok",
       "idx": 70,
       "control_value": -0.014566506897998072,
-      "t_stat": 2.75305660924716,
-      "cohen_d_equiv": 0.39736949361078155,
+      "t_stat": 2.9023902635626917,
+      "cohen_d_equiv": 0.41892394999031723,
       "window_used": 48,
       "phi_within": 0.08398423474051844,
-      "p_residual_block_perm_scan": 0.06696651674162919,
-      "p_screen": 0.07462686567164178,
-      "p_refined": 0.06696651674162919,
+      "p_residual_block_perm_scan": 0.0704647676161919,
+      "p_quadratic_null": 0.05970149253731343,
+      "delta_bic_hinge_vs_quad": -4.1936,
+      "smooth_curvature_preferred": true,
+      "p_screen": 0.08955223880597014,
+      "p_refined": 0.0704647676161919,
       "n_scan_perm_used": 2000,
-      "p_scan_null": 0.06696651674162919,
-      "p_channel_raw": 0.06696651674162919,
-      "null_model": "residual_block_permutation_scan",
+      "p_scan_null": 0.0704647676161919,
+      "p_channel_raw": 0.0704647676161919,
+      "null_model": "residual_block_permutation_scan_with_quadratic_guard",
       "null_block_len": 8,
-      "p_channel_adjusted": 0.26786606696651677,
+      "p_channel_adjusted": 0.2818590704647676,
       "n_channels_family": 4,
       "multiplicity_method": "holm_bonferroni"
     },
@@ -179,7 +196,7 @@
       "p_scan_null": 0.07196401799100449,
       "p_channel_raw": 0.07196401799100449,
       "null_model": "target_permutation_scan",
-      "p_channel_adjusted": 0.26786606696651677,
+      "p_channel_adjusted": 0.2818590704647676,
       "n_channels_family": 4,
       "multiplicity_method": "holm_bonferroni"
     },
@@ -189,6 +206,7 @@
   },
   "multivariate_scan": {
     "status": "univariate_only",
+    "verdict": "univariate_only",
     "n_fluxes_usable": 1,
     "note": "at least 2 finite non-constant fluxes required for multivariate composite scan"
   },
@@ -196,6 +214,30 @@
     "status": "ok",
     "n_thresholds": 0,
     "thresholds": []
+  },
+  "multi_regime": {
+    "status": "ok",
+    "verdict": "no_multi_regime_evidence",
+    "n_breaks": 0,
+    "n_regimes": 1,
+    "min_seg_len": 24,
+    "alpha": 0.05,
+    "min_cohen_d": 1.0,
+    "n_candidates_proposed": 0,
+    "n_candidates_pruned": 0,
+    "breakpoints": [],
+    "regimes": [
+      {
+        "regime": 1,
+        "start_idx": 0,
+        "end_idx": 145,
+        "start_control": -1.4131043799784295,
+        "end_control": 1.5666152821154282,
+        "n": 145,
+        "mean": 0.6174137931034483,
+        "std": 0.27222684031191136
+      }
+    ]
   },
   "cascade": {
     "status": "ok",
@@ -303,7 +345,7 @@
       "abs_cohen_d": 1.0910674731950967,
       "null_model": "target_permutation_scan",
       "p_channel_raw": 0.25870646766169153,
-      "p_channel_adjusted": 0.43781094527363185,
+      "p_channel_adjusted": 0.5174129353233831,
       "n_channels_family": 4,
       "p_scan_null": 0.25870646766169153,
       "p_permutation_scan_corrected": 0.25870646766169153,
@@ -476,6 +518,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -495,6 +543,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -514,6 +568,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -533,6 +593,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -552,6 +618,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -571,6 +643,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -590,6 +668,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -609,6 +693,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -628,6 +718,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -704,6 +800,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -723,6 +825,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -742,6 +850,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -780,6 +894,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -799,6 +919,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -818,6 +944,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -856,6 +988,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -875,6 +1013,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -894,6 +1038,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -913,6 +1063,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -970,6 +1126,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -989,6 +1151,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -1008,6 +1176,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -1058,17 +1232,21 @@
       "note": "rho computed on the detector's active target (deseasonalized/volatility when applicable); |rho| >= 0.85 caps level_shift at C and shape detectors at B"
     },
     "white_noise_null": {
-      "cohen_d": 0.8010501919448189,
-      "p_permutation": 0.8059701492537313,
-      "p_permutation_local": 0.0784313725490196,
+      "cohen_d": 1.0382523888777093,
+      "p95_abs_d": 1.3681219561436218,
+      "n_draws": 100,
+      "p_permutation": 0.3564356435643564,
+      "p_permutation_local": 0.3564356435643564,
       "detector_matched": "level_shift",
       "window_used": 14,
-      "expected": "high corrected p and low |d|; otherwise detector invents spurious breaks"
+      "expected": "low median |d| across 100 matched white-noise scans; otherwise detector invents spurious breaks"
     },
     "shuffled_target_null": {
-      "cohen_d": -0.5538895838171531,
-      "p_permutation": 1.0,
-      "p_permutation_local": 0.21568627450980393,
+      "cohen_d": 0.921336591906222,
+      "p95_abs_d": 1.3206358383100363,
+      "n_draws": 100,
+      "p_permutation": 0.22772277227722773,
+      "p_permutation_local": 0.22772277227722773,
       "detector_matched": "level_shift",
       "window_used": 14
     },
@@ -1080,9 +1258,9 @@
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 1.0910674731950967,
-      "p_ar1_scan_corrected": 0.31343283582089554,
-      "ar1_null_p95": 1.4006557425508563,
-      "ar1_null_p95_abs_d": 1.4006557425508563,
+      "p_ar1_scan_corrected": 0.3034825870646766,
+      "ar1_null_p95": 1.3808184831057886,
+      "ar1_null_p95_abs_d": 1.3808184831057886,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -1119,6 +1297,12 @@
   },
   "walk_forward": {
     "status": "ok",
+    "persistence_rate": 0.25,
+    "persistence_rate_conservative": 0.25,
+    "n_voted": 4,
+    "n_abstained": 0,
+    "causal_prefix_preprocessing": true,
+    "metric_definition": "conditional regime-persistence rate across voted expanding-window splits (mean_f1 retained as backward-compatible alias; not event-matched breakpoint F1)",
     "mean_precision": 0.25,
     "mean_recall": 0.25,
     "mean_f1": 0.25,
@@ -1166,7 +1350,7 @@
     "grade": "D",
     "verdict": "no evidence — do not announce a threshold",
     "reasons": [
-      "p[target_permutation_scan; holm_m=4]=0.43781094527363185 > 0.05",
+      "p[target_permutation_scan; holm_m=4]=0.5174129353233831 > 0.05",
       "multi-window stability=0.44 < 0.6",
       "walk-forward F1=0.25 < 0.5",
       "white-noise null achieved comparable |d| — non-specific detector",
@@ -1244,14 +1428,16 @@
   },
   "manifest": {
     "data_hash_sha256": "69a4d73151593defd62872c2d22528dbd5ca42b44b901898445c7ad09a236ca1",
+    "values_hash_sha256": "d34f9a7cb27519e351ab9cd46c9d11ab220102baf0bd781c621ac2193f022d34",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\pdac_immune_replication\\runs\\microenv_GSE71729_IFNG\\series.csv",
-    "code_version": "v7.6.0-universal",
+    "code_version": "v7.9.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 2.0055644512176514,
-    "reproducibility": "identical input + identical seed + identical version = identical output"
+    "scipy": "1.17.1",
+    "elapsed_seconds": 1.0895493030548096,
+    "reproducibility": "identical numeric values + identical seed + identical version = identical grade and statistics"
   }
 }

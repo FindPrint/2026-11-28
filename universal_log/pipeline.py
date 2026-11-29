@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.metadata
 import json
 import math
 import sys
@@ -14,6 +15,13 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
+
+
+def _pkg_version(name: str) -> str:
+    try:
+        return importlib.metadata.version(name)
+    except Exception:
+        return "not-installed"
 
 from .config import MODE_PRESETS, VERSION, VERSION_MASTER, UniversalConfig, log_message
 from .data import UniversalDataset, load_universal_dataset
@@ -93,58 +101,69 @@ def _auto_select_primary_scan(
     except Exception:
         rho = 0.0
 
-    # 1. Monotonic piecewise slope break (e.g. slope change without level jump)
+    # 1. Monotonic piecewise slope break (e.g. slope change without level jump, on physical x)
     sb = structural.get("slope_break", {})
     if (
         math.isfinite(rho)
         and abs(rho) >= g["slope_min_abs_rho"]
         and sb.get("status") == "ok"
         and sb.get("phi_within", 1.0) < g["slope_max_phi_within"]
-        and sb.get("p_residual_block_perm_scan", 1.0) <= 0.05
+        and sb.get("p_channel_raw", sb.get("p_residual_block_perm_scan", 1.0)) <= 0.05
+        and not sb.get("smooth_curvature_preferred", False)
         and abs(sb.get("t_stat", 0.0)) >= g["slope_min_abs_t"]
     ):
         idx_s = int(sb["idx"])
         w_s = int(sb["window_used"])
-        t_arr = np.arange(w_s, dtype=float)
+        xl = np.asarray(x[idx_s - w_s : idx_s], dtype=float)
+        xr = np.asarray(x[idx_s : idx_s + w_s], dtype=float)
         pre_y = y[idx_s - w_s : idx_s]
         post_y = y[idx_s : idx_s + w_s]
-        pre_b, pre_a = np.polyfit(t_arr, pre_y, 1)
-        post_b, post_a = np.polyfit(t_arr, post_y, 1)
-        pre_s = float(pre_b)
-        post_s = float(post_b)
+        xl_m, xr_m = float(np.mean(xl)), float(np.mean(xr))
+        dl_x = float(np.sum((xl - xl_m) ** 2))
+        dr_x = float(np.sum((xr - xr_m) ** 2))
+        if dl_x > 1e-18 and dr_x > 1e-18:
+            pre_b = float(np.sum((xl - xl_m) * (pre_y - np.mean(pre_y))) / dl_x)
+            post_b = float(np.sum((xr - xr_m) * (post_y - np.mean(post_y))) / dr_x)
+            pre_a = float(np.mean(pre_y)) - pre_b * xl_m
+            post_a = float(np.mean(post_y)) - post_b * xr_m
+            res_l = pre_y - (pre_a + pre_b * xl)
+            res_r = post_y - (post_a + post_b * xr)
+            rng_sb = np.random.default_rng(cfg.seed)
+            boot_vals = []
+            xl_c, xr_c = xl - xl_m, xr - xr_m
+            inv_x = math.sqrt((1.0 / dl_x) + (1.0 / dr_x))
+            for _ in range(int(cfg.n_bootstrap)):
+                yb_l = (pre_a + pre_b * xl) + rng_sb.choice(res_l, size=w_s, replace=True)
+                yb_r = (post_a + post_b * xr) + rng_sb.choice(res_r, size=w_s, replace=True)
+                bl_b = float(np.sum(xl_c * (yb_l - np.mean(yb_l))) / dl_x)
+                br_b = float(np.sum(xr_c * (yb_r - np.mean(yb_r))) / dr_x)
+                al_b = float(np.mean(yb_l)) - bl_b * xl_m
+                ar_b = float(np.mean(yb_r)) - br_b * xr_m
+                sse_b = float(
+                    np.sum((yb_l - (al_b + bl_b * xl)) ** 2)
+                    + np.sum((yb_r - (ar_b + br_b * xr)) ** 2)
+                )
+                sd_b = math.sqrt(max(sse_b / max(2 * w_s - 4, 1), 1e-18))
+                t_b = (br_b - bl_b) / max(sd_b * inv_x, 1e-18)
+                boot_vals.append(t_b / math.sqrt(w_s))
+            pre_s, post_s = pre_b, post_b
+        else:
+            pre_s, post_s = float("nan"), float("nan")
+            boot_vals = []
         d_eq = float(sb["cohen_d_equiv"])
-        # Residual bootstrap CI on the exact same slope-break standardized effect metric
-        rng_sb = np.random.default_rng(cfg.seed)
-        res_l = pre_y - (pre_a + pre_b * t_arr)
-        res_r = post_y - (post_a + post_b * t_arr)
-        tc = t_arr - float(np.mean(t_arr))
-        denom_t = float(np.sum(tc * tc))
-        boot_vals = []
-        for _ in range(int(cfg.n_bootstrap)):
-            yb_l = (pre_a + pre_b * t_arr) + rng_sb.choice(res_l, size=w_s, replace=True)
-            yb_r = (post_a + post_b * t_arr) + rng_sb.choice(res_r, size=w_s, replace=True)
-            bl_b = float(np.sum(tc * (yb_l - np.mean(yb_l))) / denom_t)
-            br_b = float(np.sum(tc * (yb_r - np.mean(yb_r))) / denom_t)
-            al_b = float(np.mean(yb_l)) - bl_b * float(np.mean(t_arr))
-            ar_b = float(np.mean(yb_r)) - br_b * float(np.mean(t_arr))
-            sse_b = float(
-                np.sum((yb_l - (al_b + bl_b * t_arr)) ** 2)
-                + np.sum((yb_r - (ar_b + br_b * t_arr)) ** 2)
-            )
-            sd_b = math.sqrt(max(sse_b / max(2 * w_s - 4, 1), 1e-18))
-            se_b = sd_b * math.sqrt(2.0 / denom_t)
-            t_b = (br_b - bl_b) / max(se_b, 1e-18)
-            boot_vals.append(t_b / math.sqrt(w_s))
         lo_d, hi_d = np.percentile(boot_vals, [2.5, 97.5]) if len(boot_vals) >= 10 else (d_eq, d_eq)
-        p_sb = float(sb["p_residual_block_perm_scan"])
+        p_sb = float(sb.get("p_channel_raw", sb["p_residual_block_perm_scan"]))
         return {
             "status": "ok",
             "detector": "slope_break",
-            "stat_kind": "slope_per_step",
+            "stat_kind": "slope_per_control_unit",
+            "slope_units": f"per_unit_{ds.control_name}",
             "pre_stat": pre_s,
             "post_stat": post_s,
             "slope_pre": pre_s,
             "slope_post": post_s,
+            "delta_bic_hinge_vs_quad": sb.get("delta_bic_hinge_vs_quad"),
+            "p_quadratic_null": sb.get("p_quadratic_null"),
             "idx": idx_s,
             "control_value": float(x[idx_s]),
             "cohen_d": d_eq,
@@ -157,9 +176,9 @@ def _auto_select_primary_scan(
             "window": w_s,
             "cohen_d_ci_low": float(lo_d) if math.isfinite(lo_d) else d_eq,
             "cohen_d_ci_high": float(hi_d) if math.isfinite(hi_d) else d_eq,
-            "null_model": sb.get("null_model", "residual_block_permutation_scan"),
+            "null_model": sb.get("null_model", "residual_block_permutation_scan_with_quadratic_guard"),
             "null_block_len": sb.get("null_block_len"),
-            "p_residual_block_perm_scan": p_sb,
+            "p_residual_block_perm_scan": float(sb["p_residual_block_perm_scan"]),
             "p_screen": sb.get("p_screen"),
             "p_refined": sb.get("p_refined"),
             "n_scan_perm_used": sb.get("n_scan_perm_used"),
@@ -170,7 +189,7 @@ def _auto_select_primary_scan(
             "p_permutation_global": p_sb,
             "p_permutation_scan_corrected": None,
             "cohen_d_global": d_eq,
-            "selection_reason": "monotonic trend with clean piecewise-linear slope break",
+            "selection_reason": "monotonic trend with piecewise-linear slope break on physical control axis (surpasses smooth quadratic curvature null)",
         }
 
     # 2. Abrupt discontinuity masked by smooth non-random-walk cycle/trend
@@ -653,11 +672,11 @@ def analyze(
             if rename_ok and best.get("status") == "ok" and det_name != "level_shift":
                 w_act = int(best.get("window_used", w_sm))
                 if det_name == "slope_break":
-                    _, _, ts_r = _local_linear_stats_vec(ds_r.target, w_act)
+                    _, _, ts_r = _local_linear_stats_vec(ds_r.target, w_act, control=ds_r.control)
                     val_r = float(ts_r[int(np.argmax(np.abs(ts_r)))] / math.sqrt(w_act)) if len(ts_r) else float("nan")
                     rename_ok = math.isfinite(val_r) and abs(float(best["cohen_d"]) - val_r) < 1e-9
                 elif det_name == "detrended_jump":
-                    _, dj_r, _ = _local_linear_stats_vec(ds_r.target, w_act)
+                    _, dj_r, _ = _local_linear_stats_vec(ds_r.target, w_act, control=ds_r.control)
                     val_r = float(dj_r[int(np.argmax(np.abs(dj_r)))]) if len(dj_r) else float("nan")
                     rename_ok = math.isfinite(val_r) and abs(float(best["cohen_d"]) - val_r) < 1e-9
                 elif det_name == "volatility_shift":
@@ -691,7 +710,19 @@ def analyze(
             "n": ds.n,
             "dropped_rows": ds.dropped_rows,
             "control_monotone": ds.control_monotone,
-            "note": "No domain lexicon, no hand weights. Output is invariant to column naming.",
+            "control_source": ds.metadata.get("control_source", "explicit"),
+            "axis_regularity": ds.metadata.get("axis_regularity", "unknown"),
+            "dt_median": ds.metadata.get("dt_median"),
+            "dt_cv": ds.metadata.get("dt_cv"),
+            "dt_max_min_ratio": ds.metadata.get("dt_max_min_ratio"),
+            "slope_units": ds.metadata.get("slope_units", f"per_unit_{ds.control_name}"),
+            "length_policy": {
+                "n": ds.n,
+                "min_length": int(cfg.min_length),
+                "below_min_length": bool(ds.n < cfg.min_length),
+                "policy": "exploratory_warning_propagated",
+            },
+            "note": "No domain lexicon, no hand weights. Output is invariant to column naming (P3).",
         },
         "config": cfg.to_dict(),
         "scan": best,
@@ -719,6 +750,7 @@ def analyze(
         },
         "manifest": {
             "data_hash_sha256": src_hash,
+            "values_hash_sha256": ds.values_hash,
             "data_source": src_name,
             "code_version": VERSION,
             "seed": cfg.seed,
@@ -726,8 +758,9 @@ def analyze(
             "python": sys.version,
             "numpy": np.__version__,
             "pandas": pd.__version__,
+            "scipy": _pkg_version("scipy"),
             "elapsed_seconds": elapsed,
-            "reproducibility": "identical input + identical seed + identical version = identical output",
+            "reproducibility": "identical numeric values + identical seed + identical version = identical grade and statistics",
         },
     }
 
@@ -758,6 +791,8 @@ def analyze(
                 "p_channel_adjusted": best.get("p_channel_adjusted"),
                 "n_channels_family": best.get("n_channels_family"),
                 "p_permutation": best.get("p_permutation"),
+                "axis_regularity": ds.metadata.get("axis_regularity", "unknown"),
+                "below_min_length": bool(ds.n < cfg.min_length),
             }
         )
     if isinstance(cascade, dict):
@@ -803,7 +838,12 @@ def analyze(
         p_scr_str = f"{p_scr_val:.4f}" if isinstance(p_scr_val, (int, float)) and math.isfinite(p_scr_val) else "N/A"
         p_ref_str = f"{p_ref_val:.4f}" if isinstance(p_ref_val, (int, float)) and math.isfinite(p_ref_val) else "N/A"
         stat_kind = best.get("stat_kind", "mean")
-        stat_label = "slope per step" if stat_kind == "slope_per_step" else stat_kind
+        if stat_kind == "slope_per_control_unit":
+            stat_label = f"slope ({best.get('slope_units', ds.metadata.get('slope_units', 'per_control_unit'))})"
+        elif stat_kind == "slope_per_step":
+            stat_label = "slope per step"
+        else:
+            stat_label = stat_kind
         pre_s_val = best.get("pre_stat")
         post_s_val = best.get("post_stat")
         lines.append(
@@ -881,12 +921,24 @@ def analyze(
         mt_vals = ", ".join(f"{t['control_value']:.4g}" for t in multi_thresholds["thresholds"])
         lines.append(f"Multi-threshold segmentation ({multi_thresholds['n_thresholds']} breaks): [{mt_vals}]")
     lines.append(
-        f"Walk-forward F1: {wf.get('mean_f1')} (conservative: {wf.get('mean_f1_conservative')}) | "
+        f"Walk-forward persistence rate (causal): {wf.get('persistence_rate', wf.get('mean_f1'))} "
+        f"(voted={wf.get('n_voted', wf.get('n_splits_used', 0))}, abstained={wf.get('n_abstained', wf.get('n_abstentions', 0))}, "
+        f"conservative={wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative'))}) | "
         f"Multi-window stability: {falsif.get('multi_window', {}).get('stability')}"
     )
     lines.append(f"Rename invariance: {rename_ok} (P3)")
     lines.append(
-        f"Manifest: sha256={src_hash[:16]}... seed={cfg.seed} mode={cfg.mode} elapsed={elapsed:.2f}s"
+        f"Axis regularity: {ds.metadata.get('axis_regularity', 'unknown')} "
+        f"(dt_cv={ds.metadata.get('dt_cv', float('nan')):.3f}, "
+        f"dt_ratio={ds.metadata.get('dt_max_min_ratio', float('nan')):.2f}, "
+        f"slope_units={ds.metadata.get('slope_units')})"
+    )
+    if ds.n < cfg.min_length:
+        lines.append(
+            f"Length warning: n={ds.n} < min_length={cfg.min_length} (exploratory sample size)"
+        )
+    lines.append(
+        f"Manifest: sha256={src_hash[:16]}... values_sha256={ds.values_hash[:16]}... seed={cfg.seed} mode={cfg.mode} elapsed={elapsed:.2f}s"
     )
     lines.append("Limits: detection + falsification only. Independent replication required before action.")
 

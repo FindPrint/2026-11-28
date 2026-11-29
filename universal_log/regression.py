@@ -218,6 +218,41 @@ def run_regression_tests() -> Dict[str, Any]:
             f"verdict={mv_pos.get('verdict')} p_surr={mv_pos.get('p_multivariate_surrogate')}",
         )
 
+        # v7.9.0 reliability checks: P3 canonical values_hash, irregular-cadence line guard, L6 dedup
+        df_p3_a = demo_dataset("step", n=160, seed=79)
+        df_p3_b = df_p3_a.rename(columns={df_p3_a.columns[0]: "x_alt", df_p3_a.columns[1]: "y_alt"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_p3_a = analyze(df_p3_a, config=cfg, output_dir=f"{tmpdir}/p3_a")
+            r_p3_b = analyze(df_p3_b, config=cfg, output_dir=f"{tmpdir}/p3_b")
+        _check(
+            "v7.9.0 P3 canonical rename invariance",
+            r_p3_a["manifest"]["values_hash_sha256"] == r_p3_b["manifest"]["values_hash_sha256"]
+            and r_p3_a["grade"]["grade"] == r_p3_b["grade"]["grade"]
+            and r_p3_a["scan"]["cohen_d"] == r_p3_b["scan"]["cohen_d"],
+            f"grades={r_p3_a['grade']['grade']}/{r_p3_b['grade']['grade']}",
+        )
+        rng_cad = np.random.default_rng(9000)
+        x_cad = np.concatenate([np.arange(100, dtype=float) * 0.5, 50.0 + np.arange(100, dtype=float) * 2.0])
+        y_cad = 0.05 * x_cad + rng_cad.normal(0.0, 0.05, len(x_cad))
+        import pandas as pd  # local import
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_cad = analyze(pd.DataFrame({"t": x_cad, "y": y_cad}), config=cfg, output_dir=f"{tmpdir}/cad")
+        _check(
+            "v7.9.0 physical-axis rejects cadence-jump constant line",
+            r_cad["grade"]["grade"] not in ("A", "B")
+            and r_cad["universal_contract"]["axis_regularity"] == "irregular",
+            f"grade={r_cad['grade']['grade']} axis={r_cad['universal_contract']['axis_regularity']}",
+        )
+        _check(
+            "v7.9.0 causal walk-forward persistence_rate present",
+            wf.get("causal_prefix_preprocessing") is True and "persistence_rate" in wf,
+        )
+        _check(
+            "v7.9.0 predict_universal refuses 5 identical copies",
+            predict_universal([res_exp] * 5, "duplicate check").get("status") == "refused",
+        )
+
         ok_all = all(c["passed"] for c in checks)
         print(
             f"[REGRESSION] {'ALL PASSED' if ok_all else 'FAILED'}: "

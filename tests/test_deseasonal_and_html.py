@@ -164,8 +164,8 @@ def test_statistical_contract_slope_break_and_default_exploratory_gate(tmp_path:
 
     sc = res["scan"]
     assert sc["detector"] == "slope_break"
-    assert sc["stat_kind"] == "slope_per_step"
-    assert sc["null_model"] == "residual_block_permutation_scan"
+    assert sc["stat_kind"] == "slope_per_control_unit"
+    assert sc["null_model"].startswith("residual_block_permutation_scan")
     assert sc["p_permutation_scan_corrected"] is None
     assert 0.0 < sc["p_residual_block_perm_scan"] <= 0.05
     assert sc["p_channel_adjusted"] <= 0.05
@@ -179,8 +179,8 @@ def test_statistical_contract_slope_break_and_default_exploratory_gate(tmp_path:
     assert res["falsification"]["shuffled_target_null"]["detector_matched"] == "slope_break"
     assert res["invariance_rename_test"]["passed"] is True
     assert res["levels"]["L7_interactions"]["status"] == "disabled_by_default"
-    assert "Slope per step" in (tmp_path / "sb" / "report.html").read_text(encoding="utf-8")
-    assert "slope per step" in (tmp_path / "sb" / "report.txt").read_text(encoding="utf-8")
+    assert "Slope (per_unit_time)" in (tmp_path / "sb" / "report.html").read_text(encoding="utf-8")
+    assert "slope (per_unit_time)" in (tmp_path / "sb" / "report.txt").read_text(encoding="utf-8")
     # L5 roughness contrast appears in report.txt
     report_txt = (tmp_path / "sb" / "report.txt").read_text(encoding="utf-8")
     assert "L5 roughness contrast" in report_txt

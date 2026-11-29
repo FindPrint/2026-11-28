@@ -176,10 +176,66 @@ def compute_interactions(
                 if math.isfinite(delta)
                 else "unknown"
             )
+            # Also compute strictly isolated training-only informativeness on segments[:last]
+            # (never peeking at the held-out final segment) + held-out contrast vs training segments.
+            n_segs = len(segments)
+            last_idx = n_segs - 1
+            train_only_infos: List[float] = []
+            heldout_info = float("nan")
+            if n_segs >= 3:
+                for s_idx in range(last_idx):
+                    seg_win = [
+                        d.get(name, float("nan"))
+                        for d in (win_vals[s_idx] if s_idx < len(win_vals) else [])
+                    ]
+                    seg_win = [v for v in seg_win if math.isfinite(v)]
+                    oth_tr: List[float] = []
+                    for o_idx in range(last_idx):
+                        if o_idx == s_idx:
+                            continue
+                        oth_tr.extend(
+                            d.get(name, float("nan"))
+                            for d in (win_vals[o_idx] if o_idx < len(win_vals) else [])
+                        )
+                    oth_tr = [v for v in oth_tr if math.isfinite(v)]
+                    if len(seg_win) >= 3 and len(oth_tr) >= 5:
+                        d_tr, lo_tr, hi_tr = bootstrap_ci_cohen_d(
+                            np.asarray(oth_tr), np.asarray(seg_win), n_boot=100, seed=cfg.seed
+                        )
+                        if math.isfinite(d_tr) and math.isfinite(lo_tr) and math.isfinite(hi_tr) and (lo_tr > 0.0 or hi_tr < 0.0):
+                            train_only_infos.append(abs(d_tr))
+                        else:
+                            train_only_infos.append(0.0)
+                    else:
+                        train_only_infos.append(float("nan"))
+                # Held-out segment contrast vs training segments ONLY
+                last_win = [
+                    d.get(name, float("nan"))
+                    for d in (win_vals[last_idx] if last_idx < len(win_vals) else [])
+                ]
+                last_win = [v for v in last_win if math.isfinite(v)]
+                all_tr_win: List[float] = []
+                for o_idx in range(last_idx):
+                    all_tr_win.extend(
+                        d.get(name, float("nan"))
+                        for d in (win_vals[o_idx] if o_idx < len(win_vals) else [])
+                    )
+                all_tr_win = [v for v in all_tr_win if math.isfinite(v)]
+                if len(last_win) >= 3 and len(all_tr_win) >= 5:
+                    d_ho, lo_ho, hi_ho = bootstrap_ci_cohen_d(
+                        np.asarray(all_tr_win), np.asarray(last_win), n_boot=100, seed=cfg.seed
+                    )
+                    if math.isfinite(d_ho) and math.isfinite(lo_ho) and math.isfinite(hi_ho) and (lo_ho > 0.0 or hi_ho < 0.0):
+                        heldout_info = abs(d_ho)
+                    else:
+                        heldout_info = 0.0
+
             profiles[name] = {
                 "values_per_segment": vals,
                 "median_across_segments": med_val,
                 "informativeness_per_segment": infos,
+                "train_only_informativeness": train_only_infos,
+                "heldout_segment_informativeness": heldout_info,
                 "peak_segment": peak,
                 "peak_informativeness": float(max(fin_infos)) if fin_infos else float("nan"),
                 "delta_post_minus_pre": delta,

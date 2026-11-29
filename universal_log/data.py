@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -10,6 +11,21 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
+
+
+def _canonical_values_hash(control: np.ndarray, target: np.ndarray) -> str:
+    """Deterministic SHA-256 over canonical little-endian IEEE-754 float64 (control, target).
+
+    Independent of column names, CSV header lines, line endings, or container type
+    (CSV vs Parquet vs DataFrame), normalizing -0.0 to +0.0.
+    """
+    c = np.ascontiguousarray(np.asarray(control, dtype=np.float64) + 0.0, dtype="<f8")
+    y = np.ascontiguousarray(np.asarray(target, dtype=np.float64) + 0.0, dtype="<f8")
+    h = hashlib.sha256()
+    h.update(len(c).to_bytes(8, "little"))
+    h.update(c.tobytes())
+    h.update(y.tobytes())
+    return h.hexdigest()
 
 
 def _safe_float(x: Any, default: float = float("nan")) -> float:
@@ -40,6 +56,7 @@ class UniversalDataset:
     n: int
     control_monotone: bool
     source_hash: str = ""
+    values_hash: str = ""
     source_name: str = ""
     dropped_rows: int = 0
     metadata: Dict[str, Any] = field(default_factory=dict)
@@ -131,7 +148,21 @@ def load_universal_dataset(
 
     c_sorted = c_sorted[mask]
     y_sorted = y_sorted[mask]
-    control_monotone = bool(len(c_sorted) >= 2 and np.all(np.diff(c_sorted) > 0))
+    dx = np.diff(c_sorted) if len(c_sorted) >= 2 else np.array([], dtype=float)
+    control_monotone = bool(len(dx) >= 1 and np.all(dx > 0))
+    if control_monotone:
+        dx_mean = float(np.mean(dx))
+        dt_cv = float(np.std(dx) / abs(dx_mean)) if abs(dx_mean) > 0.0 else 0.0
+        dt_min = float(np.min(dx))
+        dt_max = float(np.max(dx))
+        dt_ratio = float(dt_max / dt_min) if dt_min > 0.0 else float("inf")
+        axis_regularity = "regular" if (dt_cv <= 0.05 and dt_ratio <= 1.25) else "irregular"
+        dt_median = float(np.median(dx))
+    else:
+        dt_cv = float("nan")
+        dt_ratio = float("nan")
+        dt_median = float("nan")
+        axis_regularity = "non_monotone" if len(c_sorted) >= 2 else "insufficient"
 
     fluxes_dict: Dict[str, np.ndarray] = {}
     for name in flux_names:
@@ -151,11 +182,17 @@ def load_universal_dataset(
         n=int(len(c_sorted)),
         control_monotone=control_monotone,
         source_hash=source_hash,
+        values_hash=_canonical_values_hash(c_sorted, y_sorted),
         source_name=source_name,
         dropped_rows=n_drop,
         metadata={
             "control_inferred": bool(control is None),
             "control_source": control_source,
+            "axis_regularity": axis_regularity,
+            "dt_median": dt_median,
+            "dt_cv": dt_cv,
+            "dt_max_min_ratio": dt_ratio,
+            "slope_units": f"per_unit_{control_name}",
         },
     )
 

@@ -1,6 +1,6 @@
 {
-  "version": "v7.6.0-universal",
-  "version_master": "v7.6.0-universal-modular-calibrated",
+  "version": "v7.9.0-universal",
+  "version_master": "v7.9.0-universal-modular-calibrated",
   "universal_contract": {
     "control": "leuko_methyl",
     "target": "CD8A",
@@ -10,7 +10,19 @@
     "n": 150,
     "dropped_rows": 0,
     "control_monotone": true,
-    "note": "No domain lexicon, no hand weights. Output is invariant to column naming."
+    "control_source": "explicit",
+    "axis_regularity": "irregular",
+    "dt_median": 0.002260280875215015,
+    "dt_cv": 1.9728400262988934,
+    "dt_max_min_ratio": 2112.494295159573,
+    "slope_units": "per_unit_leuko_methyl",
+    "length_policy": {
+      "n": 150,
+      "min_length": 50,
+      "below_min_length": false,
+      "policy": "exploratory_warning_propagated"
+    },
+    "note": "No domain lexicon, no hand weights. Output is invariant to column naming (P3)."
   },
   "config": {
     "seed": 42,
@@ -47,6 +59,8 @@
     "min_analyses_for_prediction": 5,
     "run_complexity_diagnostics": true,
     "run_estimator_validation": false,
+    "run_multi_regime": true,
+    "multi_regime_max_breaks": 4,
     "detection_mode": "auto",
     "grade_rules": {
       "min_cohen_d": 0.5,
@@ -82,7 +96,7 @@
     "p_channel_raw": 0.5522388059701493,
     "null_model": "target_permutation_scan",
     "p_scan_null_median_abs_d": 0.9770388985314744,
-    "p_scan_null_p95_abs_d": 1.4106631142880672,
+    "p_scan_null_p95_abs_d": 1.4106631142880677,
     "cohen_d_global": 1.408455266380819,
     "stat_kind": "mean",
     "pre_stat": 6.049140061898447,
@@ -118,7 +132,7 @@
     "p_channel_raw": 0.5522388059701493,
     "null_model": "target_permutation_scan",
     "p_scan_null_median_abs_d": 0.9770388985314744,
-    "p_scan_null_p95_abs_d": 1.4106631142880672,
+    "p_scan_null_p95_abs_d": 1.4106631142880677,
     "cohen_d_global": 1.408455266380819,
     "p_channel_adjusted": 1.0,
     "n_channels_family": 4,
@@ -129,19 +143,19 @@
       "status": "ok",
       "idx": 119,
       "control_value": 0.353621186894388,
-      "effect_d": 2.973802781155327,
-      "t_stat": 4.072047162025929,
+      "effect_d": 2.663096453420834,
+      "t_stat": 3.6465950008764922,
       "window_used": 15,
       "phi_within": 0.18559127319176938,
-      "p_residual_block_perm_scan": 0.07896051974012994,
-      "p_screen": 0.09950248756218906,
-      "p_refined": 0.07896051974012994,
-      "n_scan_perm_used": 2000,
-      "p_scan_null": 0.07896051974012994,
-      "p_channel_raw": 0.07896051974012994,
+      "p_residual_block_perm_scan": 0.208955223880597,
+      "p_screen": 0.208955223880597,
+      "p_refined": null,
+      "n_scan_perm_used": 200,
+      "p_scan_null": 0.208955223880597,
+      "p_channel_raw": 0.208955223880597,
       "null_model": "residual_block_permutation_scan",
       "null_block_len": 3,
-      "p_channel_adjusted": 0.31584207896051975,
+      "p_channel_adjusted": 0.835820895522388,
       "n_channels_family": 4,
       "multiplicity_method": "holm_bonferroni"
     },
@@ -149,17 +163,20 @@
       "status": "ok",
       "idx": 51,
       "control_value": 0.186533685545726,
-      "t_stat": -1.910075020655538,
-      "cohen_d_equiv": -0.2701253999361131,
+      "t_stat": -1.936886099751097,
+      "cohen_d_equiv": -0.2739170591039929,
       "window_used": 50,
       "phi_within": 0.0,
-      "p_residual_block_perm_scan": 0.6915422885572139,
-      "p_screen": 0.6915422885572139,
+      "p_residual_block_perm_scan": 0.6716417910447762,
+      "p_quadratic_null": 0.6865671641791045,
+      "delta_bic_hinge_vs_quad": -4.0911,
+      "smooth_curvature_preferred": true,
+      "p_screen": 0.6716417910447762,
       "p_refined": null,
       "n_scan_perm_used": 200,
-      "p_scan_null": 0.6915422885572139,
-      "p_channel_raw": 0.6915422885572139,
-      "null_model": "residual_block_permutation_scan",
+      "p_scan_null": 0.6865671641791045,
+      "p_channel_raw": 0.6865671641791045,
+      "null_model": "residual_block_permutation_scan_with_quadratic_guard",
       "null_block_len": 8,
       "p_channel_adjusted": 1.0,
       "n_channels_family": 4,
@@ -189,6 +206,7 @@
   },
   "multivariate_scan": {
     "status": "univariate_only",
+    "verdict": "univariate_only",
     "n_fluxes_usable": 1,
     "note": "at least 2 finite non-constant fluxes required for multivariate composite scan"
   },
@@ -213,6 +231,59 @@
         "window_used": 9,
         "segment_start_idx": 101,
         "segment_end_idx": 150
+      }
+    ]
+  },
+  "multi_regime": {
+    "status": "ok",
+    "verdict": "single_regime_confirmed",
+    "n_breaks": 1,
+    "n_regimes": 2,
+    "min_seg_len": 24,
+    "alpha": 0.05,
+    "min_cohen_d": 1.0,
+    "n_candidates_proposed": 1,
+    "n_candidates_pruned": 0,
+    "breakpoints": [
+      {
+        "idx": 101,
+        "control_value": 0.310955029400983,
+        "cohen_d": 1.0964722580843682,
+        "window_used": 30,
+        "span_start_idx": 0,
+        "span_end_idx": 150,
+        "p_scan": 0.004975124378109453,
+        "surrogate_model": "ar1",
+        "phi_within_marriott_pope": 0.17359259477104616,
+        "phi_simulated": 0.17359259477104616,
+        "p_surrogate": 0.029900332225913623,
+        "spearman_rho_span": 0.6411858304813547,
+        "local_detrended_jump": null,
+        "smooth_trend_artifact": false,
+        "p_scan_holm": 0.004975124378109453,
+        "p_surrogate_holm": 0.029900332225913623
+      }
+    ],
+    "regimes": [
+      {
+        "regime": 1,
+        "start_idx": 0,
+        "end_idx": 101,
+        "start_control": 0.0212066493361795,
+        "end_control": 0.305244777275624,
+        "n": 101,
+        "mean": 6.817051696857389,
+        "std": 1.1921503648094676
+      },
+      {
+        "regime": 2,
+        "start_idx": 101,
+        "end_idx": 150,
+        "start_control": 0.310955029400983,
+        "end_control": 0.808066766257643,
+        "n": 49,
+        "mean": 8.518108997168737,
+        "std": 1.0924370078846588
       }
     ]
   },
@@ -495,6 +566,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -514,6 +591,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -533,6 +616,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -552,6 +641,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -590,6 +685,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -609,6 +710,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -628,6 +735,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -647,6 +760,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -723,6 +842,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -742,6 +867,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -761,6 +892,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -799,6 +936,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -818,6 +961,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -837,6 +986,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -875,6 +1030,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -894,6 +1055,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -913,6 +1080,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -932,6 +1105,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -989,6 +1168,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -1008,6 +1193,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -1027,6 +1218,12 @@
                 null,
                 null
               ],
+              "train_only_informativeness": [
+                null,
+                null,
+                null
+              ],
+              "heldout_segment_informativeness": null,
               "peak_segment": null,
               "peak_informativeness": null,
               "delta_post_minus_pre": null,
@@ -1077,17 +1274,21 @@
       "note": "rho computed on the detector's active target (deseasonalized/volatility when applicable); |rho| >= 0.85 caps level_shift at C and shape detectors at B"
     },
     "white_noise_null": {
-      "cohen_d": -0.9419121420374881,
-      "p_permutation": 0.4975124378109453,
-      "p_permutation_local": 0.0196078431372549,
+      "cohen_d": 0.9505762684523263,
+      "p95_abs_d": 1.3034914061155098,
+      "n_draws": 100,
+      "p_permutation": 0.49504950495049505,
+      "p_permutation_local": 0.49504950495049505,
       "detector_matched": "level_shift",
       "window_used": 15,
-      "expected": "high corrected p and low |d|; otherwise detector invents spurious breaks"
+      "expected": "low median |d| across 100 matched white-noise scans; otherwise detector invents spurious breaks"
     },
     "shuffled_target_null": {
-      "cohen_d": -0.9256265240334127,
-      "p_permutation": 0.5174129353233831,
-      "p_permutation_local": 0.0392156862745098,
+      "cohen_d": 0.9402810363148839,
+      "p95_abs_d": 1.3956820478996803,
+      "n_draws": 100,
+      "p_permutation": 0.48514851485148514,
+      "p_permutation_local": 0.48514851485148514,
       "detector_matched": "level_shift",
       "window_used": 15
     },
@@ -1099,9 +1300,9 @@
       "surrogate_model": "ar1",
       "statistic_tested": "abs_cohen_d",
       "observed_stat": 0.9551905274074517,
-      "p_ar1_scan_corrected": 0.47761194029850745,
-      "ar1_null_p95": 1.3383820424409933,
-      "ar1_null_p95_abs_d": 1.3383820424409933,
+      "p_ar1_scan_corrected": 0.42786069651741293,
+      "ar1_null_p95": 1.3651001548840769,
+      "ar1_null_p95_abs_d": 1.3651001548840769,
       "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
     },
     "split_half": {
@@ -1138,6 +1339,12 @@
   },
   "walk_forward": {
     "status": "ok",
+    "persistence_rate": 1.0,
+    "persistence_rate_conservative": 0.75,
+    "n_voted": 3,
+    "n_abstained": 1,
+    "causal_prefix_preprocessing": true,
+    "metric_definition": "conditional regime-persistence rate across voted expanding-window splits (mean_f1 retained as backward-compatible alias; not event-matched breakpoint F1)",
     "mean_precision": 1.0,
     "mean_recall": 1.0,
     "mean_f1": 1.0,
@@ -1259,14 +1466,16 @@
   },
   "manifest": {
     "data_hash_sha256": "14d94e0012b5f886f2d1081226bd48943ebd52b29e31d11520ef46bcb91c3902",
+    "values_hash_sha256": "07f15b5b7e0acbbd61c35dacb74ca390bd313768a0dca856e07151e042bf65d0",
     "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\pdac_immune_replication\\runs\\tcga_leuko_CD8A\\series.csv",
-    "code_version": "v7.6.0-universal",
+    "code_version": "v7.9.0-universal",
     "seed": 42,
     "mode": "fast",
     "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "numpy": "2.4.6",
     "pandas": "3.1.1",
-    "elapsed_seconds": 1.6614367961883545,
-    "reproducibility": "identical input + identical seed + identical version = identical output"
+    "scipy": "1.17.1",
+    "elapsed_seconds": 0.6773622035980225,
+    "reproducibility": "identical numeric values + identical seed + identical version = identical grade and statistics"
   }
 }
