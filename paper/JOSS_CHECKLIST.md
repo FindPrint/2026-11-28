@@ -17,7 +17,9 @@ This checklist audits `UNIVERSAL_LOG` (`universal-log-ts`) against the official 
 | Community guidelines | Ready | [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) |
 | Automated test suite & CI | Ready | `.github/workflows/ci.yml` (Python 3.10–3.12), `pytest` unit/integration tests, `--self-test`, flake8, package build |
 | Paper format (`paper.md` + `paper.bib` + figures) | Ready | [`paper/paper.md`](paper.md), [`paper/paper.bib`](paper.bib), 300 DPI PNGs in `paper/figures/` |
+| Author ORCID & 2026 AI Usage Disclosure | Ready | ORCID `0009-0001-0166-6264` + transparent `# AI Usage Disclosure` section in [`paper/paper.md`](paper.md) |
 | Software-citation metadata | Ready | [`CITATION.cff`](../CITATION.cff) + [`.zenodo.json`](../.zenodo.json) |
+| **JOSS 2026 Gate #1 (6+ months public repo history)** | **Wait until May–Jun 2027** | `FindPrint/2026-11-28` opened Nov 2026; submit preprint to **OSF Preprints** first (immediate DOI + satisfies Gate #2 *Demonstrated research impact*), then submit to JOSS after 6 months of iterative public commits |
 
 ---
 

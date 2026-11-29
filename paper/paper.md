@@ -122,4 +122,8 @@ In the read-only open-data PDAC cross-audit (TCGA-PAAD $n=179$, GEO GSE71729 $n=
 
 **Explicit Scientific Non-Claims:** `UNIVERSAL_LOG` is strictly a threshold-detection and falsification instrument. It does not establish causal mechanisms, medical diagnoses, or financial forecasts; every detected threshold—including Grade A—requires independent domain replication prior to operational decisions.
 
+# AI Usage Disclosure
+
+In accordance with 2026 open-science transparency standards (including the JOSS AI Usage Policy), generative AI coding and research assistants (Google Antigravity / Gemini models) were used during software engineering, modular refactoring, NumPy batch vectorization, unit and Monte Carlo test scaffolding, reproducible build automation (monoliths, HTML5/SVG showcase, PDF compilation), and manuscript copy-editing. All numerical metrics reported in this paper were generated deterministically by executing the open-source scripts in `tests/` and `tools/` on real and synthetic datasets. The human author (Zackary Drasse-Ménard, ORCID `0009-0001-0166-6264`) originated the `T_log` and `UNIVERSAL_LOG` conceptual framework, directed all scientific and architectural decisions, reviewed and validated all AI-assisted outputs and release artifacts, and takes full responsibility for the accuracy, originality, licensing, and ethical compliance of the software and manuscript.
+
 # References
