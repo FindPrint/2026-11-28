@@ -10,6 +10,7 @@ import tempfile
 from typing import Any, Dict, List
 
 import numpy as np
+import pandas as pd
 
 from .config import UniversalConfig
 from .data import demo_dataset
@@ -285,6 +286,29 @@ def run_regression_tests() -> Dict[str, Any]:
             and r_nl["grade"]["grade"] == "B"
             and float(r_nl["structural_scans"]["slope_break"].get("phi_within", 1.0)) == 0.0,
             f"det={r_nl['scan']['detector']} T0={r_nl['scan']['control_value']} grade={r_nl['grade']['grade']} phi={r_nl['structural_scans']['slope_break'].get('phi_within')}",
+        )
+        rng_mr = np.random.default_rng(79399)
+        dx_mr = rng_mr.exponential(scale=1.0, size=219) + 0.05
+        x_mr_pow = np.concatenate([[0.0], np.cumsum(dx_mr)])
+        y_mr_pow = (x_mr_pow / x_mr_pow[-1] * 10.0) ** 1.5 + rng_mr.normal(0.0, 0.05, 220)
+        mr_pow_chk = detect_multi_regime(x_mr_pow, y_mr_pow, seed=42)
+        dx_vb = np.ones(299, dtype=float)
+        dx_vb[120:] = 4.0
+        x_vb = np.concatenate([[0.0], np.cumsum(dx_vb)])
+        idx_vb = np.arange(300)
+        y_vb = np.cumsum(rng_mr.normal(0.0, np.where((idx_vb >= 100) & (idx_vb < 200), 2.8, 0.4), 300))
+        y_rw_null = np.cumsum(np.random.default_rng(79402).normal(0.0, 0.8, 240))
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_vb = analyze(pd.DataFrame({"t": x_vb, "y": y_vb}), config=cfg, output_dir=f"{tmpdir}/mr_vb")
+            r_rw_n = analyze(pd.DataFrame({"t": np.arange(240, dtype=float), "y": y_rw_null}), config=cfg, output_dir=f"{tmpdir}/mr_rw_n")
+        _check(
+            "v7.9.3 hardened multi_regime rejects smooth curve & RW volatility while keeping 2-break vol boxcar",
+            mr_pow_chk.get("n_breaks") == 0
+            and r_rw_n.get("multi_regime", {}).get("n_breaks") == 0
+            and r_vb["scan"]["detector"] == "volatility_shift"
+            and r_vb.get("multi_regime", {}).get("n_breaks") == 2
+            and all(str(b.get("surrogate_model", "")).startswith("vol_") for b in r_vb.get("multi_regime", {}).get("breakpoints", [])),
+            f"pow={mr_pow_chk.get('n_breaks')} rw_mr={r_rw_n.get('multi_regime', {}).get('n_breaks')} vb_mr={r_vb.get('multi_regime', {}).get('n_breaks')}",
         )
 
         ok_all = all(c["passed"] for c in checks)

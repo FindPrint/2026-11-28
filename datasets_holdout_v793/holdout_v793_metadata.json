@@ -1,0 +1,156 @@
+{
+  "protocol_version": "v7.9.3",
+  "package_version_at_freeze": "7.9.3",
+  "frozen_utc": "2026-11-30T10:48:02.692332+00:00",
+  "n_csvs": 13,
+  "entries": [
+    {
+      "id": "h13_neg_01_cadence5x_line",
+      "role": "NEG-CADENCE",
+      "seed": 99301,
+      "criterion": "neg_cadence_irreg_mr0",
+      "expected": "Grade C/D (NOT A/B), axis_regularity=irregular, multi_regime n_breaks=0",
+      "description": "Unseen 5x cadence-jump constant-slope line + 1e5 offset (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_neg_01_cadence5x_line.csv"
+    },
+    {
+      "id": "h13_neg_02_pow15_exp_lownoise",
+      "role": "NEG-CURVATURE",
+      "seed": 99302,
+      "criterion": "neg_not_ab_mr0",
+      "expected": "Grade C/D (NOT A/B) AND multi_regime n_breaks=0",
+      "description": "Unseen exponential-spacing low-noise u^1.5 convex curve (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_neg_02_pow15_exp_lownoise.csv"
+    },
+    {
+      "id": "h13_neg_03_log_irreg4x_lownoise",
+      "role": "NEG-CURVATURE",
+      "seed": 99303,
+      "criterion": "neg_not_ab_mr0",
+      "expected": "Grade C/D (NOT A/B) AND multi_regime n_breaks=0",
+      "description": "Unseen 4x irregular low-noise 8*log(x) smooth concave curve (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_neg_03_log_irreg4x_lownoise.csv"
+    },
+    {
+      "id": "h13_neg_04_rw_exp_irreg",
+      "role": "NEG-VOL-RW",
+      "seed": 99304,
+      "criterion": "neg_not_ab_mr0",
+      "expected": "Grade C/D (NOT A/B) AND multi_regime n_breaks=0",
+      "description": "Unseen exponential-spacing pure integrated random walk (n=240)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_neg_04_rw_exp_irreg.csv"
+    },
+    {
+      "id": "h13_neg_05_ar1_085_drift_irreg",
+      "role": "NEG-VOL-AR1",
+      "seed": 99305,
+      "criterion": "neg_not_ab_mr0",
+      "expected": "Grade C/D (NOT A/B) AND multi_regime n_breaks=0",
+      "description": "Unseen 4x irregular linear drift + AR(1) phi=0.85 (n=240)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_neg_05_ar1_085_drift_irreg.csv"
+    },
+    {
+      "id": "h13_neg_06_arima110_corr_3ch_irreg",
+      "role": "NEG-MV-MR",
+      "seed": 99306,
+      "criterion": "neg_mv_and_mr0",
+      "expected": "Single NOT A/B, MV rejected, AND multi_regime n_breaks=0",
+      "description": "Unseen 4x irregular 3-channel correlated ARIMA(1,1,0) r=0.70 (n=240)",
+      "control": "t",
+      "target": "c1",
+      "csv": "datasets_holdout_v793/h13_neg_06_arima110_corr_3ch_irreg.csv"
+    },
+    {
+      "id": "h13_pos_07_boxcar_2break_irreg",
+      "role": "POS-MR",
+      "seed": 99307,
+      "criterion": "pos_mr_exact2",
+      "expected": "multi_regime n_breaks=2 near indices [100, 200]",
+      "description": "Unseen 4x irregular 2-break +3.0 sigma boxcar on [100, 200) (n=300)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_pos_07_boxcar_2break_irreg.csv"
+    },
+    {
+      "id": "h13_pos_08_staircase_2break_exp",
+      "role": "POS-MR",
+      "seed": 99308,
+      "criterion": "pos_mr_exact2_plus_ab",
+      "expected": "Grade A/B AND multi_regime n_breaks=2 near indices [100, 200]",
+      "description": "Unseen exponential-spacing 2-break +3/+3 sigma staircase (n=300)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_pos_08_staircase_2break_exp.csv"
+    },
+    {
+      "id": "h13_pos_09_vol_boxcar_2break_rw_irreg",
+      "role": "POS-VOL-MR",
+      "seed": 99309,
+      "criterion": "pos_vol_mr2",
+      "expected": "detector=volatility_shift, multi_regime n_breaks=2 near [100, 200] (vol_ surrogates)",
+      "description": "Unseen 4x irregular RW 2-break volatility boxcar sigma 0.4->2.8->0.4 (n=300)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_pos_09_vol_boxcar_2break_rw_irreg.csv"
+    },
+    {
+      "id": "h13_pos_10_vol_1break_rw_irreg",
+      "role": "POS-VOL-1BRK",
+      "seed": 99310,
+      "criterion": "pos_vol_1brk",
+      "expected": "Grade A/B, detector=volatility_shift, multi_regime n_breaks=1 near idx=140",
+      "description": "Unseen exponential-spacing RW 1-break volatility jump sigma 0.35->2.8 at 140 (n=260)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_pos_10_vol_1break_rw_irreg.csv"
+    },
+    {
+      "id": "h13_pos_11_slope_irreg5x",
+      "role": "POS-SLOPE-IRREG",
+      "seed": 99311,
+      "criterion": "pos_slope_irreg",
+      "true_t0": 235.0,
+      "tol": 75.5,
+      "expected": "Grade A/B, detector=slope_break, two_lines_x, |T0 - 235.0| <= 75.5",
+      "description": "Unseen 5x irregular noisy slope break 0.03->0.14 (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_pos_11_slope_irreg5x.csv"
+    },
+    {
+      "id": "h13_pos_12_sync_3ch_step_irreg",
+      "role": "POS-MV",
+      "seed": 99312,
+      "criterion": "pos_mv",
+      "true_t0": 225.0,
+      "tol": 70.1,
+      "expected": "Single Grade A/B, Multi k=1, MV multivariate_break_confirmed",
+      "description": "Unseen 4x irregular 3-channel synchronized step +2.6 sigma at idx=120 (n=240)",
+      "control": "t",
+      "target": "c1",
+      "csv": "datasets_holdout_v793/h13_pos_12_sync_3ch_step_irreg.csv"
+    },
+    {
+      "id": "h13_probe_13_steep_sigmoid_vs_smooth",
+      "role": "POS-BOUNDARY",
+      "seed": 99313,
+      "criterion": "boundary_probe",
+      "true_t0": 0.0,
+      "expected": "multi_regime n_breaks=1 near idx=110 (sharp transition preserved under H0_quad)",
+      "description": "Hard boundary probe: steep sigmoid 6/(1+exp(-2.5x)) vs smooth quadratic guard (n=220)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v793/h13_probe_13_steep_sigmoid_vs_smooth.csv"
+    }
+  ]
+}

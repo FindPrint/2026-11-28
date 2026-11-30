@@ -616,6 +616,7 @@ def analyze(
         seed=cfg.seed,
     )
     if getattr(cfg, "run_multi_regime", True):
+        is_vol_mr = best.get("detector") == "volatility_shift" and ds.n >= 4
         multi_regime = detect_multi_regime(
             mt_ctrl,
             mt_tgt,
@@ -624,6 +625,8 @@ def analyze(
             n_perm=max(200, min(250, cfg.n_scan_permutations)),
             n_surrogates=max(250, min(300, cfg.n_scan_permutations + 100)),
             seed=cfg.seed,
+            raw_target_for_volatility=ds.target if is_vol_mr else None,
+            raw_control_for_volatility=ds.control if is_vol_mr else None,
         )
     else:
         multi_regime = {"status": "disabled", "verdict": "disabled", "n_breaks": 0, "n_regimes": 1, "breakpoints": [], "regimes": []}

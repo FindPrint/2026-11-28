@@ -1391,8 +1391,10 @@ def detect_multi_regime(
     n_perm: int = 250,
     n_surrogates: int = 300,
     seed: int = 42,
+    raw_target_for_volatility: Optional[Any] = None,
+    raw_control_for_volatility: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Calibrated falsified multi-regime detector (v7.7.0).
+    """Calibrated falsified multi-regime detector (v7.7.0, hardened in v7.9.3).
 
     Two-pass domain-free algorithm (P1-P7):
     1. Pass 1 (Candidate Proposal): Top-down binary segmentation proposing up to
@@ -1402,8 +1404,11 @@ def detect_multi_regime(
        ``c_j`` is evaluated strictly on its isolated two-regime span ``[c_{j-1}, c_{j+1})``
        (uncontaminated by neighboring breaks) using:
        - scan-corrected permutation null,
-       - Kendall/Marriott-Pope bias-corrected AR(1) or integrated ARIMA(1,1,0) surrogate null,
-       - smooth monotonic-trend continuity guard (``|rho| >= 0.85`` without local jump),
+       - Kendall/Marriott-Pope bias-corrected AR(1) or integrated ARIMA(1,1,0) surrogate null
+         (or pipeline-matched raw-to-volatility ``vol_arima_0_1_0`` / ``vol_arima_1_1_0`` /
+         ``vol_ar1`` surrogates when ``raw_target_for_volatility`` is provided),
+       - smooth monotonic-trend continuity & physical-axis quadratic curvature guard
+         (``|rho| >= 0.80`` with physical-axis ``detrended_jump`` and competing ``H0_quad``),
        - Holm-Bonferroni multiplicity correction across all candidate splits.
        The single worst failing split is pruned iteratively until every remaining
        breakpoint survives all falsification gates simultaneously.
@@ -1414,6 +1419,20 @@ def detect_multi_regime(
     x = x_raw[good]
     y = y_raw[good]
     n = len(y)
+    vol_raw_y: Optional[np.ndarray] = None
+    vol_raw_x: Optional[np.ndarray] = None
+    if raw_target_for_volatility is not None:
+        r_y = np.asarray(raw_target_for_volatility, dtype=float)
+        if raw_control_for_volatility is not None:
+            r_x = np.asarray(raw_control_for_volatility, dtype=float)
+        else:
+            r_x = np.arange(len(r_y), dtype=float)
+        r_good = np.isfinite(r_y) & np.isfinite(r_x)
+        r_y = r_y[r_good]
+        r_x = r_x[r_good]
+        if len(r_y) == n + 1 and n >= 4:
+            vol_raw_y = r_y
+            vol_raw_x = r_x
 
     seg_min = (
         int(max(2 * min_group + 2, min_seg_len))
@@ -1502,32 +1521,72 @@ def detect_multi_regime(
                 x_span, y_span, window=w_loc, min_group=min_group, n_perm=int(n_perm), rng=rng_scan
             )
 
-            # Local Marriott-Pope (1954) detrended bias-corrected AR(1) / ARIMA(1,1,0) surrogate
-            phi_w = within_regime_ar1(y_span, cut_local, control=x_span)
-            phi_corr = _marriott_pope_detrend_phi(phi_w, cut_local, m_span)
-            dy_span = np.diff(y_span)
-            phi_dy = 0.0
-            if len(dy_span) >= 10 and float(np.std(dy_span)) > 0.0:
-                val_dy = float(np.corrcoef(dy_span[:-1], dy_span[1:])[0, 1])
-                if math.isfinite(val_dy):
-                    phi_dy = val_dy
-
-            use_arima = (phi_corr >= 0.75) and (phi_dy >= 0.25)
-            surr_model = "arima_1_1_0" if use_arima else "ar1"
-            phi_sim = (
-                float(phi_dy)
-                if use_arima
-                else (max(phi_corr, 0.98) if (phi_corr >= 0.78 and abs(phi_dy) < 0.25) else phi_corr)
-            )
+            # Local Marriott-Pope (1954) detrended bias-corrected surrogate
+            # (or pipeline-matched raw-to-volatility surrogate when volatility_shift is active)
             rng_surr = np.random.default_rng(
                 np.random.SeedSequence([int(seed), 7702, prune_round, j, cut_global])
             )
-            sim_mat = (
-                _simulate_arima110_batch(int(n_surrogates), m_span, phi_dy, rng_surr)
-                if use_arima
-                else _simulate_ar1_batch(int(n_surrogates), m_span, phi_sim, 1.0, rng_surr)
-            )
-            sim_vals = _sliding_cohen_d_batch(sim_mat, w_loc)
+            if vol_raw_y is not None and vol_raw_x is not None:
+                raw_sp = vol_raw_y[b_lo : min(len(vol_raw_y), b_hi + 1)]
+                raw_xs = vol_raw_x[b_lo : min(len(vol_raw_x), b_hi + 1)]
+                raw_cut = int(max(2, min(len(raw_sp) - 2, cut_local + 1)))
+                phi_w = within_regime_ar1(raw_sp, raw_cut, control=raw_xs)
+                phi_corr = _kendall_bias_corrected_phi(phi_w, raw_cut, len(raw_sp))
+                phi_raw_global = (
+                    float(np.corrcoef(raw_sp[:-1], raw_sp[1:])[0, 1])
+                    if len(raw_sp) >= 10 and float(np.std(raw_sp)) > 0.0
+                    else 0.0
+                )
+                if not math.isfinite(phi_raw_global):
+                    phi_raw_global = 0.0
+                dy_raw = np.diff(raw_sp)
+                phi_dy = 0.0
+                if len(dy_raw) >= 10 and float(np.std(dy_raw)) > 0.0:
+                    val_dy = float(np.corrcoef(dy_raw[:-1], dy_raw[1:])[0, 1])
+                    if math.isfinite(val_dy):
+                        phi_dy = val_dy
+                use_rw = ((phi_corr >= 0.85) or (phi_raw_global >= 0.95)) and (abs(phi_dy) < 0.25)
+                use_arima = (not use_rw) and (phi_corr >= 0.75) and (phi_dy >= 0.25)
+                surr_model = (
+                    "vol_arima_0_1_0" if use_rw else ("vol_arima_1_1_0" if use_arima else "vol_ar1")
+                )
+                phi_sim = 1.0 if use_rw else (float(phi_dy) if use_arima else float(phi_corr))
+                y0_raw = float(raw_sp[0]) if len(raw_sp) else 0.0
+                mu_raw = float(np.mean(raw_sp)) if len(raw_sp) else 0.0
+                sd_raw = float(np.std(raw_sp)) if (len(raw_sp) and float(np.std(raw_sp)) > 0.0) else 1.0
+                sd_dy = float(np.std(dy_raw)) if (len(dy_raw) and float(np.std(dy_raw)) > 0.0) else 1.0
+                if use_rw:
+                    sim_raw_mat = _simulate_rw_batch(int(n_surrogates), len(raw_sp), y0_raw, sd_dy, rng_surr)
+                elif use_arima:
+                    sim_raw_mat = _simulate_arima110_batch(int(n_surrogates), len(raw_sp), phi_dy, rng_surr)
+                else:
+                    sim_raw_mat = mu_raw + _simulate_ar1_batch(int(n_surrogates), len(raw_sp), phi_sim, sd_raw, rng_surr)
+                sim_mat = _volatility_deviation_batch(sim_raw_mat)
+                w_sim = int(max(min_group, min(w_loc, max(min_group, sim_mat.shape[1] // 3))))
+                sim_vals = _sliding_cohen_d_batch(sim_mat, w_sim)
+            else:
+                phi_w = within_regime_ar1(y_span, cut_local, control=x_span)
+                phi_corr = _marriott_pope_detrend_phi(phi_w, cut_local, m_span)
+                dy_span = np.diff(y_span)
+                phi_dy = 0.0
+                if len(dy_span) >= 10 and float(np.std(dy_span)) > 0.0:
+                    val_dy = float(np.corrcoef(dy_span[:-1], dy_span[1:])[0, 1])
+                    if math.isfinite(val_dy):
+                        phi_dy = val_dy
+
+                use_arima = (phi_corr >= 0.75) and (phi_dy >= 0.25)
+                surr_model = "arima_1_1_0" if use_arima else "ar1"
+                phi_sim = (
+                    float(phi_dy)
+                    if use_arima
+                    else (max(phi_corr, 0.98) if (phi_corr >= 0.78 and abs(phi_dy) < 0.25) else phi_corr)
+                )
+                sim_mat = (
+                    _simulate_arima110_batch(int(n_surrogates), m_span, phi_dy, rng_surr)
+                    if use_arima
+                    else _simulate_ar1_batch(int(n_surrogates), m_span, phi_sim, 1.0, rng_surr)
+                )
+                sim_vals = _sliding_cohen_d_batch(sim_mat, w_loc)
             sim_vals = sim_vals[np.isfinite(sim_vals)]
             p_surr_loc = (
                 (1.0 + float(np.sum(sim_vals >= abs(d_loc)))) / (len(sim_vals) + 1.0)
@@ -1535,7 +1594,7 @@ def detect_multi_regime(
                 else 1.0
             )
 
-            # Smooth monotonic trend continuity guard aligned with frozen jump_min_abs_d = 2.0
+            # Smooth monotonic trend & physical-axis curvature continuity guard (v7.9.3)
             try:
                 rho_span = float(pd.Series(x_span).corr(pd.Series(y_span), method="spearman"))
             except Exception:
@@ -1544,9 +1603,39 @@ def detect_multi_regime(
             d_jump_loc = float("nan")
             if math.isfinite(rho_span) and abs(rho_span) >= 0.80:
                 w_jmp = int(max(6, min(w_loc, cut_local, m_span - cut_local)))
-                d_jump_loc = abs(_local_linear_at_cut(y_span, cut_local, w_jmp, "detrended_jump"))
+                d_jump_loc = abs(_local_linear_at_cut(y_span, cut_local, w_jmp, "detrended_jump", control=x_span))
                 if not math.isfinite(d_jump_loc) or d_jump_loc < 2.00:
                     smooth_artifact = True
+                else:
+                    # Competing smooth quadratic H0_quad on physical x_span against discrete 2-mean step
+                    u_sp, _ = _normalized_control_axis(m_span, x_span)
+                    if u_sp.size >= 3 and np.unique(u_sp).size >= 3:
+                        yc_sp = y_span - float(np.mean(y_span))
+                        yq_sp = np.polyval(np.polyfit(u_sp, yc_sp, 2), u_sp)
+                        rq_sp = yc_sp - yq_sp
+                        sse_q_sp = float(np.sum(rq_sp * rq_sp))
+                        sse_s_sp = float(
+                            np.sum((yc_sp[:cut_local] - np.mean(yc_sp[:cut_local])) ** 2)
+                            + np.sum((yc_sp[cut_local:] - np.mean(yc_sp[cut_local:])) ** 2)
+                        )
+                        if sse_q_sp <= sse_s_sp:
+                            smooth_artifact = True
+                        else:
+                            bl_q = int(max(2, min(8, w_loc // 4)))
+                            rng_q = np.random.default_rng(
+                                np.random.SeedSequence([int(seed), 7703, prune_round, j, cut_global])
+                            )
+                            n_q = int(max(100, min(150, int(n_surrogates))))
+                            rb_q = _block_permute_batch(rq_sp, bl_q, n_q, rng_q)
+                            q_vals = _sliding_cohen_d_batch(yq_sp[None, :] + rb_q, w_loc)
+                            q_vals = q_vals[np.isfinite(q_vals)]
+                            p_q_sp = (
+                                (1.0 + float(np.sum(q_vals >= abs(d_loc)))) / (len(q_vals) + 1.0)
+                                if len(q_vals)
+                                else 1.0
+                            )
+                            if p_q_sp > float(alpha):
+                                smooth_artifact = True
 
             evals.append(
                 {
