@@ -1,0 +1,734 @@
+{
+  "version": "v7.9.3-universal",
+  "version_master": "v7.9.3-universal-modular-calibrated",
+  "universal_contract": {
+    "control": "t",
+    "target": "y",
+    "fluxes": [
+      "y"
+    ],
+    "n": 220,
+    "dropped_rows": 0,
+    "control_monotone": true,
+    "control_source": "explicit",
+    "axis_regularity": "irregular",
+    "dt_median": 5.0,
+    "dt_cv": 0.5654248633411714,
+    "dt_max_min_ratio": 5.0,
+    "slope_units": "per_unit_t",
+    "length_policy": {
+      "n": 220,
+      "min_length": 50,
+      "below_min_length": false,
+      "policy": "exploratory_warning_propagated"
+    },
+    "note": "No domain lexicon, no hand weights. Output is invariant to column naming (P3)."
+  },
+  "config": {
+    "seed": 42,
+    "mode": "fast",
+    "horizons": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "n_bootstrap": 100,
+    "n_permutations": 200,
+    "n_mc_paths": 100,
+    "window_sizes": [
+      22,
+      44,
+      73
+    ],
+    "min_group": 4,
+    "min_length": 50,
+    "harmonic_ablation": false,
+    "harmonic_prob": 0.45,
+    "use_relative_windows": true,
+    "n_scan_permutations": 200,
+    "n_scan_refined_permutations": 2000,
+    "min_analyses_for_prediction": 5,
+    "run_complexity_diagnostics": false,
+    "run_estimator_validation": false,
+    "run_multi_regime": true,
+    "multi_regime_max_breaks": 4,
+    "detection_mode": "auto",
+    "grade_rules": {
+      "min_cohen_d": 0.5,
+      "max_p_perm": 0.05,
+      "min_stability": 0.6,
+      "min_walkforward_f1": 0.5
+    },
+    "output_dir": "C:\\Users\\citys\\Desktop\\11-27-2026\\results\\holdout_v793\\h13_pos_11_slope_irreg5x",
+    "verbose": false
+  },
+  "scan": {
+    "status": "ok",
+    "detector": "slope_break",
+    "stat_kind": "slope_per_control_unit",
+    "slope_units": "per_unit_t",
+    "pre_stat": 0.029770734750821395,
+    "post_stat": 0.13993459309790832,
+    "slope_pre": 0.029770734750821395,
+    "slope_post": 0.13993459309790832,
+    "delta_bic_hinge_vs_quad": 830.4768,
+    "p_quadratic_null": 0.004975124378109453,
+    "idx": 116,
+    "control_value": 240.0,
+    "cohen_d": 22.189676900664534,
+    "t_stat": 189.58868254666368,
+    "n_pre": 73,
+    "n_post": 73,
+    "mean_pre": 3.089975217123747,
+    "mean_post": 32.96001334523278,
+    "window_used": 73,
+    "window": 73,
+    "cohen_d_ci_low": 20.22357141576046,
+    "cohen_d_ci_high": 25.87429610220728,
+    "null_model": "residual_block_permutation_scan_with_quadratic_guard",
+    "null_block_len": 8,
+    "p_residual_block_perm_scan": 0.0004997501249375312,
+    "p_screen": 0.004975124378109453,
+    "p_refined": 0.0004997501249375312,
+    "n_scan_perm_used": 2000,
+    "p_scan_null": 0.004975124378109453,
+    "p_channel_raw": 0.004975124378109453,
+    "p_permutation": 0.004975124378109453,
+    "p_permutation_local": 0.004975124378109453,
+    "p_permutation_global": 0.004975124378109453,
+    "p_permutation_scan_corrected": null,
+    "cohen_d_global": 22.189676900664534,
+    "selection_reason": "monotonic trend with piecewise-linear slope break on physical control axis (surpasses smooth quadratic curvature null)",
+    "n_channels_family": 4,
+    "multiplicity_method": "holm_bonferroni",
+    "p_channel_adjusted": 0.009950248756218905,
+    "monotonicity_rho_active": 0.9967283321030299,
+    "monotonicity_rho_raw": 0.9967283321030299
+  },
+  "level_shift_scan": {
+    "status": "ok",
+    "detector": "level_shift",
+    "idx": 94,
+    "control_value": 130.0,
+    "cohen_d": 3.6973973944405136,
+    "n_pre": 22,
+    "n_post": 22,
+    "mean_pre": 2.558666945281576,
+    "mean_post": 5.437961026402594,
+    "window_used": 22,
+    "window": 22,
+    "cohen_d_ci_low": 2.9755858790843326,
+    "cohen_d_ci_high": 4.622787025753344,
+    "p_permutation": 0.0004997501249375312,
+    "p_permutation_local": 0.004975124378109453,
+    "p_permutation_global": 0.004975124378109453,
+    "p_permutation_scan_corrected": 0.0004997501249375312,
+    "p_screen": 0.004975124378109453,
+    "p_refined": 0.0004997501249375312,
+    "n_scan_perm_used": 2000,
+    "p_scan_null": 0.0004997501249375312,
+    "p_channel_raw": 0.0004997501249375312,
+    "null_model": "target_permutation_scan",
+    "p_scan_null_median_abs_d": 0.7821705373335224,
+    "p_scan_null_p95_abs_d": 1.092077825108672,
+    "cohen_d_global": 1.9555264885786097,
+    "p_channel_adjusted": 0.001999000499750125,
+    "n_channels_family": 4,
+    "multiplicity_method": "holm_bonferroni"
+  },
+  "structural_scans": {
+    "detrended_jump": {
+      "status": "ok",
+      "idx": 119,
+      "control_value": 255.0,
+      "effect_d": 4.749122741600601,
+      "t_stat": 7.875529108616577,
+      "window_used": 22,
+      "phi_within": 0.05117165506602652,
+      "p_residual_block_perm_scan": 0.3681592039800995,
+      "p_screen": 0.3681592039800995,
+      "p_refined": null,
+      "n_scan_perm_used": 200,
+      "p_scan_null": 0.3681592039800995,
+      "p_channel_raw": 0.3681592039800995,
+      "null_model": "residual_block_permutation_scan",
+      "null_block_len": 5,
+      "p_channel_adjusted": 0.3681592039800995,
+      "n_channels_family": 4,
+      "multiplicity_method": "holm_bonferroni"
+    },
+    "slope_break": {
+      "status": "ok",
+      "idx": 116,
+      "control_value": 240.0,
+      "t_stat": 189.58868254666368,
+      "cohen_d_equiv": 22.189676900664534,
+      "window_used": 73,
+      "phi_within": 0.0,
+      "phi_within_model": "two_lines_x",
+      "p_residual_block_perm_scan": 0.0004997501249375312,
+      "p_quadratic_null": 0.004975124378109453,
+      "delta_bic_hinge_vs_quad": 830.4768,
+      "smooth_curvature_preferred": false,
+      "p_screen": 0.004975124378109453,
+      "p_refined": 0.0004997501249375312,
+      "n_scan_perm_used": 2000,
+      "p_scan_null": 0.004975124378109453,
+      "p_channel_raw": 0.004975124378109453,
+      "null_model": "residual_block_permutation_scan_with_quadratic_guard",
+      "null_block_len": 8,
+      "p_channel_adjusted": 0.009950248756218905,
+      "n_channels_family": 4,
+      "multiplicity_method": "holm_bonferroni"
+    },
+    "volatility_shift": {
+      "status": "ok",
+      "idx": 146,
+      "idx_vy": 145,
+      "control_value": 390.0,
+      "cohen_d": -0.8391826651789295,
+      "window_used": 73,
+      "p_permutation_scan_corrected": 0.0004997501249375312,
+      "p_screen": 0.004975124378109453,
+      "p_refined": 0.0004997501249375312,
+      "n_scan_perm_used": 2000,
+      "p_scan_null": 0.0004997501249375312,
+      "p_channel_raw": 0.0004997501249375312,
+      "null_model": "target_permutation_scan",
+      "p_channel_adjusted": 0.001999000499750125,
+      "n_channels_family": 4,
+      "multiplicity_method": "holm_bonferroni"
+    },
+    "deseasonalized_shift": {
+      "status": "not_strongly_periodic"
+    }
+  },
+  "multivariate_scan": {
+    "status": "univariate_only",
+    "verdict": "univariate_only",
+    "n_fluxes_usable": 1,
+    "note": "at least 2 finite non-constant fluxes required for multivariate composite scan"
+  },
+  "multi_thresholds": {
+    "status": "ok",
+    "n_thresholds": 5,
+    "thresholds": [
+      {
+        "idx": 35,
+        "control_value": 35.0,
+        "cohen_d": 3.2544165221530634,
+        "p_permutation_scan_corrected": 0.006622516556291391,
+        "window_used": 18,
+        "segment_start_idx": 0,
+        "segment_end_idx": 90
+      },
+      {
+        "idx": 90,
+        "control_value": 110.0,
+        "cohen_d": 3.1870994356073874,
+        "p_permutation_scan_corrected": 0.006622516556291391,
+        "window_used": 27,
+        "segment_start_idx": 0,
+        "segment_end_idx": 137
+      },
+      {
+        "idx": 137,
+        "control_value": 345.0,
+        "cohen_d": 3.709312863168661,
+        "p_permutation_scan_corrected": 0.006622516556291391,
+        "window_used": 44,
+        "segment_start_idx": 0,
+        "segment_end_idx": 220
+      },
+      {
+        "idx": 158,
+        "control_value": 450.0,
+        "cohen_d": 3.4595143445855463,
+        "p_permutation_scan_corrected": 0.006622516556291391,
+        "window_used": 16,
+        "segment_start_idx": 137,
+        "segment_end_idx": 220
+      },
+      {
+        "idx": 181,
+        "control_value": 565.0,
+        "cohen_d": 3.444514559821511,
+        "p_permutation_scan_corrected": 0.006622516556291391,
+        "window_used": 12,
+        "segment_start_idx": 158,
+        "segment_end_idx": 220
+      }
+    ]
+  },
+  "multi_regime": {
+    "status": "ok",
+    "verdict": "no_multi_regime_evidence",
+    "n_breaks": 0,
+    "n_regimes": 1,
+    "min_seg_len": 27,
+    "alpha": 0.05,
+    "min_cohen_d": 1.0,
+    "n_candidates_proposed": 3,
+    "n_candidates_pruned": 3,
+    "breakpoints": [],
+    "regimes": [
+      {
+        "regime": 1,
+        "start_idx": 0,
+        "end_idx": 220,
+        "start_control": 0.0,
+        "end_control": 755.0,
+        "n": 220,
+        "mean": 21.845895280168516,
+        "std": 25.397701072876067
+      }
+    ]
+  },
+  "cascade": {
+    "status": "ok",
+    "T_minus2": {
+      "idx": 82,
+      "control_value": 82.0,
+      "metric_value": -0.03830597280177184,
+      "absolute_metric": 0.03830597280177184,
+      "derivative_order": "F2"
+    },
+    "T_minus1": {
+      "idx": 80,
+      "control_value": 80.0,
+      "metric_value": 0.10947709105041992,
+      "absolute_metric": 0.10947709105041992,
+      "derivative_order": "F1"
+    },
+    "T0": {
+      "idx": 116,
+      "control_value": 240.0,
+      "f1_velocity": 0.1117906507541695,
+      "f2_acceleration": 0.0036010781296155654,
+      "derivative_order": "F1+F2"
+    },
+    "T_plus1": {
+      "idx": 141,
+      "control_value": 365.0,
+      "metric_value": 0.15114210379530268,
+      "absolute_metric": 0.15114210379530268,
+      "derivative_order": "F1"
+    },
+    "T_plus2": {
+      "idx": 216,
+      "control_value": 740.0,
+      "metric_value": -0.004225291260465268,
+      "absolute_metric": 0.004225291260465268,
+      "derivative_order": "F2"
+    },
+    "derivative_specification": "gradient(y_smooth, p_coord); gradient(F1, p_coord)",
+    "smoothing": "Gaussian",
+    "gaussian_sigma": 2.0
+  },
+  "levels": {
+    "L1_direction": {
+      "status": "ok",
+      "direction": "up",
+      "cohen_d": 22.189676900664534,
+      "ci_low": 20.22357141576046,
+      "ci_high": 25.87429610220728,
+      "p_permutation": 0.004975124378109453,
+      "confidence": 0.934757094438116,
+      "multi_horizon": {
+        "horizons": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "cohen_d_by_horizon": [
+          2.919715305163317,
+          2.9817137018649067,
+          3.0452276491607186,
+          3.1090538430502725,
+          3.1730067525422463,
+          3.239124704024937,
+          3.305492050723268,
+          3.3715936288823594,
+          3.4402832650462507,
+          3.509894315887293,
+          3.57877139301798,
+          3.6470397203581286
+        ],
+        "stability": 0.934757094438116
+      },
+      "definition": "direction = sign(empirical post-pre effect). Invariant to column names."
+    },
+    "L2_magnitude": {
+      "status": "ok",
+      "stat_kind": "slope_per_control_unit",
+      "pre_stat": 0.029770734750821395,
+      "post_stat": 0.13993459309790832,
+      "abs_cohen_d": 22.189676900664534,
+      "mean_pre": 3.089975217123747,
+      "mean_post": 32.96001334523278,
+      "relative_change": 9.666756536614903,
+      "confidence": 0.934757094438116
+    },
+    "L3_regime": {
+      "status": "ok",
+      "state": "transition",
+      "fraction_post_threshold": 0.4681818181818182,
+      "confidence": 1.0
+    },
+    "L4_signal": {
+      "status": "ok",
+      "level": "strong",
+      "abs_cohen_d": 22.189676900664534,
+      "null_model": "residual_block_permutation_scan_with_quadratic_guard",
+      "p_channel_raw": 0.004975124378109453,
+      "p_channel_adjusted": 0.009950248756218905,
+      "n_channels_family": 4,
+      "p_scan_null": 0.004975124378109453,
+      "p_permutation_scan_corrected": null,
+      "p_permutation_local": 0.004975124378109453,
+      "p_permutation_global": 0.004975124378109453,
+      "definition": "signal strength = |effect| + multiplicity-adjusted null p-value; not a risk score or probability"
+    },
+    "L5_complexity": {
+      "status": "ok",
+      "exploratory": false,
+      "mode": "single_pass_contrast",
+      "t0_idx": 116,
+      "n_left": 116,
+      "n_right": 104,
+      "n_estimators_evaluated": 13,
+      "n_dimension_estimators_finite": 13,
+      "contrast": {
+        "Higuchi": {
+          "value_left": 1.6520605440153486,
+          "value_right": 1.0024874170219453,
+          "delta": -0.6495731269934033,
+          "is_dimension_estimator": true
+        },
+        "DFA": {
+          "value_left": 1.2630695539926435,
+          "value_right": 2.03933599179005,
+          "delta": 0.7762664377974065,
+          "is_dimension_estimator": true
+        },
+        "Katz": {
+          "value_left": 1.5452692054882085,
+          "value_right": 1.0030466422811724,
+          "delta": -0.5422225632070361,
+          "is_dimension_estimator": true
+        },
+        "Petrosian": {
+          "value_left": 1.0476538716245956,
+          "value_right": 1.0065680077166435,
+          "delta": -0.0410858639079521,
+          "is_dimension_estimator": true
+        },
+        "Sevcik": {
+          "value_left": 1.2960772479686231,
+          "value_right": 1.0725066563341439,
+          "delta": -0.22357059163447923,
+          "is_dimension_estimator": true
+        },
+        "BoxCounting": {
+          "value_left": 1.3423452225699197,
+          "value_right": 1.1207237102548073,
+          "delta": -0.2216215123151124,
+          "is_dimension_estimator": true
+        },
+        "CorrelationD2": {
+          "value_left": 0.9349645792628422,
+          "value_right": 0.9225844646845345,
+          "delta": -0.012380114578307677,
+          "is_dimension_estimator": true
+        },
+        "GrassbergerProcaccia": {
+          "value_left": 1.7111974288556329,
+          "value_right": 1.0645867793373835,
+          "delta": -0.6466106495182493,
+          "is_dimension_estimator": true
+        },
+        "InformationD1": {
+          "value_left": 1.300809645308051,
+          "value_right": 1.0813895508315574,
+          "delta": -0.2194200944764937,
+          "is_dimension_estimator": true
+        },
+        "LevinaBickel": {
+          "value_left": 1.8252472114767133,
+          "value_right": 1.264106894207979,
+          "delta": -0.5611403172687344,
+          "is_dimension_estimator": true
+        },
+        "TwoNN": {
+          "value_left": 1.9877040928306375,
+          "value_right": 3.638525521580298,
+          "delta": 1.6508214287496605,
+          "is_dimension_estimator": true
+        },
+        "PCA_Participation": {
+          "value_left": 1.0283369998101302,
+          "value_right": 1.000229159749276,
+          "delta": -0.028107840060854095,
+          "is_dimension_estimator": true
+        },
+        "LocalPCA": {
+          "value_left": 3.47223530273231,
+          "value_right": 1.0051433170930435,
+          "delta": -2.467091985639266,
+          "is_dimension_estimator": true
+        }
+      },
+      "note": "Single-pass dimension roughness description around T0; does not vote in grade_evidence()"
+    },
+    "L6_prediction": {
+      "status": "disabled_in_core",
+      "note": "prediction lives outside analyze() inside predict_universal() and stays locked unless criteria (including L7 exploratory run) pass"
+    },
+    "L7_interactions": {
+      "status": "disabled_by_default",
+      "exploratory": true,
+      "segments": [],
+      "per_flux": {},
+      "summary": {
+        "n_segments": 0,
+        "n_fluxes": 0,
+        "total_complementary_pairs": 0,
+        "note": "Exploratory L7 sliding-window interactions disabled on default path; pass run_complexity_diagnostics=True"
+      }
+    }
+  },
+  "falsification": {
+    "permuted_control_same_cut": {
+      "note": "target permuted at fixed cut: |d| must collapse if split reflects real ordering",
+      "d_observed": 22.189676900664534,
+      "d_permuted_median": 0.07819154092437208
+    },
+    "trend_spearman": {
+      "rho_control_target": 0.9967283321030299,
+      "rho_raw_target": 0.9967283321030299,
+      "active_series": "slope_break",
+      "note": "rho computed on the detector's active target (deseasonalized/volatility when applicable); |rho| >= 0.85 caps level_shift at C and shape detectors at B"
+    },
+    "white_noise_null": {
+      "cohen_d": 0.22772407916138737,
+      "p95_abs_d": 0.3851572287050746,
+      "n_draws": 100,
+      "p_permutation": 0.009900990099009901,
+      "p_permutation_local": 0.009900990099009901,
+      "detector_matched": "slope_break",
+      "window_used": 73,
+      "expected": "low median |d| across 100 matched white-noise scans; otherwise detector invents spurious breaks"
+    },
+    "shuffled_target_null": {
+      "cohen_d": 0.2157258185096574,
+      "p95_abs_d": 0.33276948706862264,
+      "n_draws": 100,
+      "p_permutation": 0.009900990099009901,
+      "p_permutation_local": 0.009900990099009901,
+      "detector_matched": "slope_break",
+      "window_used": 73
+    },
+    "ar1_surrogate_null": {
+      "phi_within": 0.0,
+      "phi_within_model": "two_lines_x",
+      "phi_within_kendall": 0.0,
+      "phi_diff1": 0.130130878819729,
+      "phi_simulated": 0.0,
+      "surrogate_model": "ar1",
+      "statistic_tested": "abs_t_stat",
+      "observed_stat": 189.58868254666368,
+      "p_ar1_scan_corrected": 0.004975124378109453,
+      "ar1_null_p95": 2.8343012140435597,
+      "ar1_null_p95_abs_d": 2.8343012140435597,
+      "note": "tests whether observed scan statistic exceeds a matched AR1 surrogate without break"
+    },
+    "split_half": {
+      "half1_idx": 63,
+      "half1_d": -0.30196107483255935,
+      "half1_p_scan_corrected": 0.4158415841584158,
+      "half2_idx": 36,
+      "half2_d": 0.4246468750999712,
+      "half2_p_scan_corrected": 0.6831683168316832,
+      "opposite_significant_halves": false,
+      "agreement": "opposite strong splits in both halves suggest wandering/non-stationary drift rather than one stable threshold"
+    },
+    "multi_window": {
+      "threshold_values": [
+        240.0,
+        240.0,
+        240.0
+      ],
+      "std_thresholds": 0.0,
+      "stability": 1.0,
+      "n_windows": 3,
+      "note": "stability measured against 20% of control span"
+    },
+    "multi_seed_p": {
+      "p_values": [
+        0.009900990099009901,
+        0.009900990099009901,
+        0.009900990099009901,
+        0.009900990099009901,
+        0.009900990099009901
+      ],
+      "p_max": 0.009900990099009901
+    }
+  },
+  "walk_forward": {
+    "status": "ok",
+    "persistence_rate": 1.0,
+    "persistence_rate_conservative": 1.0,
+    "n_voted": 4,
+    "n_abstained": 0,
+    "causal_prefix_preprocessing": true,
+    "strictly_causal": true,
+    "detector_selection_scope": "past_prefix_only",
+    "window_selection_scope": "past_prefix_only",
+    "detectors_selected_by_split": [
+      "level_shift",
+      "level_shift",
+      "level_shift",
+      "slope_break"
+    ],
+    "causal_scope": "strictly causal end-to-end: per-split window, detector channel, preprocessing, and threshold are selected and fit strictly on the past prefix [:train_end]",
+    "metric_definition": "strictly causal expanding-window regime-persistence rate across voted splits (window, detector, preprocessing, and threshold selected strictly on [:train_end]; mean_f1 retained as backward-compatible alias; not event-matched breakpoint F1)",
+    "mean_precision": 1.0,
+    "mean_recall": 1.0,
+    "mean_f1": 1.0,
+    "mean_f1_conservative": 1.0,
+    "n_splits_used": 4,
+    "n_abstentions": 0,
+    "n_splits_total": 4,
+    "successes": 4,
+    "details": [
+      {
+        "split": 0,
+        "train_end": 44,
+        "test_start": 44,
+        "test_end": 88,
+        "detector_train": "level_shift",
+        "window_train": 8,
+        "d_train": 2.4577355275509936,
+        "d_test_future_vs_pre": 3.678497253490187,
+        "d_test_future_vs_post": 1.566093309702613,
+        "success": true,
+        "case": "future_all_post"
+      },
+      {
+        "split": 1,
+        "train_end": 88,
+        "test_start": 88,
+        "test_end": 132,
+        "detector_train": "level_shift",
+        "window_train": 17,
+        "d_train": 3.2490724856531457,
+        "d_test_future_vs_pre": 2.2481001827156346,
+        "d_test_future_vs_post": 1.984428741333991,
+        "success": true,
+        "case": "future_all_post"
+      },
+      {
+        "split": 2,
+        "train_end": 132,
+        "test_start": 132,
+        "test_end": 176,
+        "detector_train": "level_shift",
+        "window_train": 26,
+        "d_train": 3.298121847738303,
+        "d_test_future_vs_pre": 6.341799815523832,
+        "d_test_future_vs_post": 3.6092359531541534,
+        "success": true,
+        "case": "future_all_post"
+      },
+      {
+        "split": 3,
+        "train_end": 176,
+        "test_start": 176,
+        "test_end": 220,
+        "detector_train": "slope_break",
+        "window_train": 35,
+        "t_train": 102.33795378687621,
+        "d_train": 17.298271412637746,
+        "b_pre": 0.029806749425203553,
+        "b_post": 0.14022834334330883,
+        "b_test": 0.13971139075125155,
+        "success": true,
+        "case": "slope_continuation"
+      }
+    ]
+  },
+  "grade": {
+    "grade": "B",
+    "verdict": "moderate evidence",
+    "reasons": [
+      "strong monotonic trend Spearman rho=1.00 (detector=slope_break) — break threshold may reflect smooth trend rather than discrete shift"
+    ],
+    "checks": {
+      "cohen_d_ok": true,
+      "p_perm_ok": true,
+      "stability_ok": true,
+      "walkforward_ok": true,
+      "white_null_ok": true,
+      "perm_control_ok": true,
+      "shuffled_null_ok": true,
+      "ar1_surrogate_ok": true,
+      "split_half_consistent": true
+    },
+    "n_checks_passed": 5
+  },
+  "estimators_by_flux": {
+    "status": "disabled_by_default",
+    "exploratory": true,
+    "note": "enable with run_complexity_diagnostics=True or --complexity-diagnostics"
+  },
+  "estimator_validation_by_flux": {
+    "status": "skipped_by_default",
+    "note": "enable with run_estimator_validation=True or --full-validation"
+  },
+  "prediction_metadata": {
+    "question_id": null,
+    "protocol_id": null,
+    "note": "Populate explicitly before cross-study predict_universal() aggregation."
+  },
+  "t_log_target": {
+    "status": "not_computed",
+    "calibrated": false,
+    "t_log": null
+  },
+  "invariance_rename_test": {
+    "passed": true,
+    "definition": "renaming columns must leave numerical outputs invariant (P3)"
+  },
+  "manifest": {
+    "data_hash_sha256": "424c0ea7af1957d8fd6425c164a200c87bfff304f6bae2d95994932ce4e92cef",
+    "values_hash_sha256": "e55ec5c4b74ff133513f399a0bd972f036aa3d9896493fe63f7c2d444b003a19",
+    "data_source": "C:\\Users\\citys\\Desktop\\11-27-2026\\datasets_holdout_v793\\h13_pos_11_slope_irreg5x.csv",
+    "code_version": "v7.9.3-universal",
+    "seed": 42,
+    "mode": "fast",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "scipy": "1.17.1",
+    "elapsed_seconds": 0.5650944709777832,
+    "reproducibility": "identical numeric values + identical seed + identical version = identical grade and statistics"
+  }
+}

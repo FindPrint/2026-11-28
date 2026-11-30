@@ -1,0 +1,24 @@
+UNIVERSAL_LOG v7.9.3-universal — Universal Threshold & Falsification Report
+Control: t | Target: y | n = 300 | Fluxes: 1
+Grade: C — weak evidence — do not base decisions on this threshold
+Reasons: walk-forward F1=0.25 < 0.5; split-half produced opposite significant effects — non-stationary drift suspected
+Threshold T0 (volatility_shift): t = 440 | effect_d = -1.619 CI95% [-1.879, -1.432] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Pre/Post (volatility_deviation_mean): pre_stat = 0.2047 | post_stat = 0.0141
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+L5 roughness contrast around T0 (200/100 pts, 13 dimension estimators):
+  Katz                    : left=1.9297  right=1.5134  delta=-0.4163
+  TwoNN                   : left=1.8727  right=2.1923  delta=+0.3196
+  InformationD1           : left=1.0662  right=1.3463  delta=+0.2801
+  GrassbergerProcaccia    : left=1.0967  right=1.3658  delta=+0.2691
+  BoxCounting             : left=1.6007  right=1.3323  delta=-0.2684
+  LevinaBickel            : left=1.9833  right=1.8245  delta=-0.1588
+  CorrelationD2           : left=0.8269  right=0.9404  delta=+0.1135
+  LocalPCA                : left=2.4139  right=2.3410  delta=-0.0728
+Evaluated channels (m=4): level=52.0 (d=5.56, p_adj=0.0020) | jump=240.0 (d=5.32, p_adj=0.2029) | slope=144.0 (t=-4.94, p_adj=0.5025) | vol=440.0 (d=-1.62, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-regime (v7.7.0+): multi_regime_confirmed (2 breaks, 3 regimes): [102 (d=+1.36, p_surr=0.0233), 440 (d=-1.60, p_surr=0.0066)]
+Multi-threshold segmentation (3 breaks): [102, 440, 524]
+Walk-forward persistence (strictly causal, past-only detector/window/refit): 0.25 (voted=4, abstained=0, conservative=0.25) | Multi-window stability: 1.0
+Rename invariance: True (P3)
+Axis regularity: irregular (dt_cv=0.526, dt_ratio=4.00, slope_units=per_unit_t)
+Manifest: sha256=6c9769876ff79228... values_sha256=aa90d8eab0fa80d2... seed=42 mode=fast elapsed=1.27s
+Limits: detection + falsification only. Independent replication required before action.
