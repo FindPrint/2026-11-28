@@ -1,4 +1,4 @@
-# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.9.2)
+# Quickstart Guide — `UNIVERSAL_LOG` (`universal-log-ts` v7.9.3)
 
 Get from installation to your first falsified threshold, multi-regime, and multivariate report in under 5 minutes.
 *(Parquet input files require `pyarrow` or `fastparquet`; install `pip install "universal-log-ts[bench]"` to include both `pyarrow` and `ruptures` for benchmark reproduction.)*
@@ -131,11 +131,11 @@ print(mv["verdict"], "@ T0 =", mv["control_value"], "| p_surr =", mv["p_multivar
 
 ---
 
-## 5. Scientific Non-Claims & Known Scope (`v7.9.2`)
+## 5. Scientific Non-Claims & Known Scope (`v7.9.3`)
 
 `UNIVERSAL_LOG` is strictly a statistical detection and falsification instrument. It is **not** causal proof, **not** a medical diagnostic tool, and **not** financial advice. Even a Grade A detection requires independent replication before any decision or claim.
 
-- **Physical-axis `within_regime_ar1()` (`v7.9.2`):** Detrends each regime separately against physical `x` (`two_lines_x`) with centering and an IEEE-754 relative roundoff floor (`1000 * eps * scale`), eliminating cadence-jump autocorrelation artifacts and noiseless constant-offset roundoff while preserving small-amplitude noisy signals.
+- **Hardened `detect_multi_regime()` (`v7.9.3`):** Uses physical-axis `control=x_span` inside `_local_linear_at_cut(..., "detrended_jump")`, a competing centered smooth quadratic curvature null ($H_{0,\text{quad}}$) on monotonic spans, and pipeline-matched raw-to-volatility surrogates (`vol_arima_0_1_0` / `vol_arima_1_1_0` / `vol_ar1`) when `volatility_shift` is active (`3.1%` null FPR `>=1` and **`0.0%` `>=2`** on 160 SOTA nulls; **`0/6` false A/B & `0/6` false MR breaks** on the 13th SHA-256 blind holdout). Note that multi-break monotonic staircases (e.g., `h13_pos_08`) confirm all breakpoints in `multi_regime` while remaining conservatively Grade C on global single-threshold `level_shift`.
+- **Physical-axis `within_regime_ar1()` (`v7.9.2`+):** Detrends each regime separately against physical `x` (`two_lines_x`) with centering and an IEEE-754 relative roundoff floor (`1000 * eps * scale`), eliminating cadence-jump autocorrelation artifacts and noiseless constant-offset roundoff while preserving small-amplitude noisy signals.
 - **Walk-forward scope (`v7.9.1+`):** `walk_forward()` performs strictly past-only window sizing, detector selection, preprocessing, and threshold refitting on each prefix (`detector_selection_scope = "past_prefix_only"`). Because non-finite rows are dropped upfront and split boundaries are indexed by retained observation count (`edges = np.linspace(0, n, n_splits + 1)`), strict past-only invariance holds **for a fixed retained-observation count and split boundaries** (mutating future finite values leaves finished splits bit-for-bit identical; introducing future `NaN`s shrinks `n` and shifts earlier split boundaries).
 - **Pre-holdout L7 motifs (`v7.9.1+`):** `L7` complementary estimator motifs in `predict_universal()` freeze segment boundaries and candidate pairs strictly on pre-holdout segments before opening the last segment (`segment_boundary_scope = "pre_holdout_prefix_only"`, `motif_selection_scope = "pre_holdout_segments_only"`), while remaining gated behind `--complexity-diagnostics` and `>= 5` distinct Grade A/B replications.
-- **Multi-regime scope on `volatility_shift` & smooth curves (`v7.9.3` roadmap):** Hardening `detect_multi_regime()` when invoked on volatility-transformed integrated series or smooth irregular curves is scheduled for `v7.9.3`.

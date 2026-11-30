@@ -51,6 +51,8 @@ def copy_curated_reports() -> List[Dict[str, str]]:
         ("holdout_v791_probe_slope", "Holdout v7.9.1: Hard Modest Slope Probe (3x Irreg)", "Grade B", "slope_break @ 58.0 (d=+2.10, p_adj=0.0299, dBIC=+192.6)", "results/holdout_v791/h10_probe_11_modest_slope_irreg/report.html"),
         ("holdout_v792b_noiseless_offset", "Holdout v7.9.2: Noiseless Hinge + 1e6 Offset", "Grade B", "Exact T0=365.0 (phi_sb=0.000, IEEE-754 zero-residual guard)", "results/holdout_v792b/h12_pos_07_noiseless_hinge_offset1e6/report.html"),
         ("holdout_v792b_ar1_irreg_slope", "Holdout v7.9.2: 4x Irreg Slope + AR(1)=0.20", "Grade B", "two_lines_x slope_break @ 183.0 (phi_sb=0.164, dBIC=+675.0)", "results/holdout_v792b/h12_pos_10_slope_ar1_020_irreg4x/report.html"),
+        ("holdout_v793_vol_boxcar", "Holdout v7.9.3: 4x Irreg RW 2-Break Vol Boxcar", "Multi k=2", "vol_arima_0_1_0 @ [101, 199]; volatility_shift", "results/holdout_v793/h13_pos_09_vol_boxcar_2break_rw_irreg/report.html"),
+        ("holdout_v793_pow15_neg", "Holdout v7.9.3: Exp u^1.5 Smooth Curve (NEG)", "Grade D", "Rejected: Single D, Multi k=0 (span H0_quad)", "results/holdout_v793/h13_neg_02_pow15_exp_lownoise/report.html"),
     ]
     # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
     cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
@@ -101,6 +103,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     h792 = json.loads(h792_path.read_text(encoding="utf-8")) if h792_path.exists() else {}
     h792b_path = ROOT / "results/holdout_v792b/holdout_v792b_summary.json"
     h792b = json.loads(h792b_path.read_text(encoding="utf-8")) if h792b_path.exists() else {}
+    h793_path = ROOT / "results/holdout_v793/holdout_v793_summary.json"
+    h793 = json.loads(h793_path.read_text(encoding="utf-8")) if h793_path.exists() else {}
     sota_mr_path = ROOT / "results/sota_multi_regime/sota_multi_regime_summary.json"
     sota_mr = json.loads(sota_mr_path.read_text(encoding="utf-8")) if sota_mr_path.exists() else {}
     mv_mc_path = ROOT / "results/mc_multivariate/mc_multivariate_summary.json"
@@ -181,6 +185,21 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"<td><code>{_esc(r['cohen_d'])}</code></td>"
             f"<td><code>{_esc(r['surrogate_model'])}</code> (p={_esc(r['surrogate_p'])})</td>"
             f'<td><span class="badge badge-{g.lower()}">Grade {_esc(g)}</span></td>'
+            f"</tr>"
+        )
+
+    h793_rows = []
+    for r in h793.get("results", []):
+        sg = str(r.get("grade", "D"))
+        verdict_cls = "badge-a" if r.get("passed") else "badge-c"
+        verdict_txt = "PASS" if r.get("passed") else "FAIL (kept as-is)"
+        h793_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(r['id'])}</strong><br><small>axis={_esc(r['axis_regularity'])}, n={_esc(r['n_valid'])}</small></td>"
+            f"<td><code>{_esc(r['role'])}</code></td>"
+            f'<td><span class="badge badge-{sg.lower()}">Grade {_esc(sg)}</span> <code>{_esc(r["detector"])}</code> (d={_esc(r["cohen_d"])}, MR k={_esc(r.get("mr_n_breaks", 0))})</td>'
+            f'<td><span class="badge {verdict_cls}">{verdict_txt}</span></td>'
+            f"<td><small>{_esc(r.get('note', ''))}</small></td>"
             f"</tr>"
         )
 
@@ -284,7 +303,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.9.2 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
+<title>UNIVERSAL_LOG v7.9.3 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
 <style>
   :root {{
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -339,17 +358,17 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.9.2</h1>
-    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with physical-axis <code>two_lines_x</code> within-regime AR(1) detrending &amp; IEEE-754 zero-residual guard, strictly past-only causal <code>walk_forward()</code> (fixed retained observations), pre-holdout L7 motif selection, canonical numeric <code>values_hash</code> P3 invariance (including Pandas &lt; 3.1 CSV round-trip), <code>B=100</code> vectorized nulls, physical-axis OLS <code>slope_break</code> + smooth quadratic curvature guard (<em>H</em><sub>0,quad</sub>), Holm–Bonferroni control, Kendall/Marriott–Pope bias-corrected AR(1) / ARIMA(0,1,0) / ARIMA(1,1,0) / raw-to-volatility surrogates, calibrated falsified <code>detect_multi_regime()</code> (vs <code>ruptures</code>), Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v7.9.3</h1>
+    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with hardened <code>detect_multi_regime()</code> (physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature guard + pipeline-matched <code>vol_arima_0_1_0</code>/<code>vol_arima_1_1_0</code>/<code>vol_ar1</code> surrogates on <code>volatility_shift</code>), physical-axis <code>two_lines_x</code> within-regime AR(1) detrending &amp; IEEE-754 zero-residual guard, strictly past-only causal <code>walk_forward()</code> (fixed retained observations), pre-holdout L7 motif selection, canonical numeric <code>values_hash</code> P3 invariance (including Pandas &lt; 3.1 CSV round-trip), <code>B=100</code> vectorized nulls, physical-axis OLS <code>slope_break</code>, Holm–Bonferroni control, Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
       <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
       <a class="cta" href="{colab1}" target="_blank" rel="noopener">Colab 01: Quickstart</a>
       <a class="cta" href="{colab2}" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
       <a class="cta" href="{colab3}" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
-      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.9.2_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.9.2)</a>
+      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.9.3_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.9.3)</a>
+      <a class="cta" href="{repo}/blob/main/results/v790_ablation/v793_before_after_report.md" target="_blank" rel="noopener">v7.9.3 Before/After (910 Runs)</a>
       <a class="cta" href="{repo}/blob/main/results/v792_phi_study/v792_phi_model_comparison.md" target="_blank" rel="noopener">v7.9.2 Physical-Axis Study</a>
-      <a class="cta" href="{repo}/blob/main/results/v790_ablation/v792_before_after_report.md" target="_blank" rel="noopener">v7.9.2 Before/After (910 Runs)</a>
       <a class="cta" href="{repo}/blob/main/docs/audits/2026-11-29_audit_v7.8.0_d02275d.md" target="_blank" rel="noopener">External Audit (v7.8.0)</a>
       <a class="cta" href="{repo}/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
       <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
@@ -361,12 +380,12 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     <div class="kpi">
       <div class="kpi-val">{100*ul_sota['FPR']:.1f}% FPR</div>
       <div class="kpi-lbl">External SOTA Single-Break ({ul_sota['FP']}/{ul_sota['N_neg']} NEG-CTRL)</div>
-      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, v7.9.2 Signal A/B: 127/220, 0/910 diffs vs v7.9.1)</div>
+      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, v7.9.3 Signal A/B: 127/220, 1/910 diff vs v7.9.2)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">3.8% vs 45–87%</div>
+      <div class="kpi-val">3.1% vs 45–87%</div>
       <div class="kpi-lbl">Multi-Regime SOTA vs ruptures (240 runs)</div>
-      <div class="kpi-sub">Null FPR (&ge;1): 3.8% (&ge;2: 0.6%) vs 45.0% PELT-RBF &amp; 86.9% PELT-L2 · Signal F1 = 0.992 (96.2% exact-k)</div>
+      <div class="kpi-sub">Null FPR (&ge;1): 3.1% (&ge;2: <strong>0.0%</strong>) vs 45.0% PELT-RBF &amp; 86.9% PELT-L2 · Signal F1 = 0.992 (96.2% exact-k)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">{mv_v780_fpr:.1f}% vs {mv_iid_fpr:.1f}%</div>
@@ -374,9 +393,9 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       <div class="kpi-sub">23.7&times; FPR reduction on 180 correlated K=3 nulls (r=0.70) · 100.0% (60/60) true-break TPR, med err 0.0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 45</div>
+      <div class="kpi-val">0 / 51</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 11 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.9.2b) · v7.9.2b 12th holdout: 13/13 (0/6 NEG, 6/6 core POS, 1/1 probe)</div>
+      <div class="kpi-sub">Across 12 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.9.3) · v7.9.3 13th holdout: 12/13 (0/6 NEG, 0/6 MR FP, 5/6 POS, 1/1 probe)</div>
     </div>
   </div>
 
@@ -437,6 +456,25 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       </thead>
       <tbody>
         {"".join(sota_mr_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>13th Pre-Committed Two-Commit SHA-256 Blind Holdout (v7.9.3 Multi-Regime Hardening)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Frozen in Commit 1 (<code>4e3cdac</code>, 28/28 SHA-256 hashes verified before evaluation) and evaluated single-look in Commit 2 (<code>f701187</code>): <strong>12/13</strong> pre-registered criteria passed — <strong>0/6</strong> false Grade A/B and <strong>0/6</strong> false <code>multi_regime</code> breaks (95% Wilson upper bound 31.1%, cumulative <strong>0/51</strong> across 12 post-v7.3.1 cohorts), <strong>5/6</strong> core positives (irregular boxcar <code>[100, 200]</code>, 2-break RW volatility boxcar <code>[101, 199]</code> via <code>vol_arima_0_1_0</code>, 1-break RW volatility jump Grade A <code>[139]</code>, 5&times; irregular slope break Grade B <code>two_lines_x</code>, and 3-ch irregular step Grade A), <strong>1/1</strong> steep sigmoid probe (<code>MR k=1 [110]</code>), and <strong>1 openly reported miss</strong> (<code>h13_pos_08_staircase_2break_exp</code>: <code>multi_regime</code> confirmed both jumps <code>[100, 200]</code> while global single-threshold <code>level_shift</code> stayed conservatively Grade C due to equal-jump bimodal instability).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series (v7.9.3)</th>
+          <th>Role</th>
+          <th>Grade &amp; Detector</th>
+          <th>Criterion</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(h793_rows)}
       </tbody>
     </table>
   </section>
@@ -614,7 +652,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <footer>
-    <strong>Scientific Non-Claims &amp; Scope (v7.9.2):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. Physical-axis <code>two_lines_x</code> detrending in <code>within_regime_ar1()</code> uses centering and an IEEE-754 relative roundoff floor; strictly past-only <code>walk_forward()</code> invariance holds for a fixed retained-observation count and split boundaries (mutating future finite values leaves finished splits bit-for-bit identical; introducing future <code>NaN</code>s dropped upfront shrinks <em>n</em> and shifts split edges); L7 motif selection freezes boundaries and pairs strictly on pre-holdout segments; hardening <code>detect_multi_regime()</code> on volatility-transformed series and smooth curves is scheduled for <code>v7.9.3</code>. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
+    <strong>Scientific Non-Claims &amp; Scope (v7.9.3):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. In <code>v7.9.3</code>, <code>detect_multi_regime()</code> evaluates physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature and uses pipeline-matched raw-to-volatility surrogates (<code>vol_arima_0_1_0</code> / <code>vol_arima_1_1_0</code> / <code>vol_ar1</code>) when <code>volatility_shift</code> is active (0/6 false MR breaks on the 13th blind holdout; equal-jump monotonic staircases confirm all breaks in <code>multi_regime</code> while single-threshold <code>level_shift</code> stays conservatively Grade C). Physical-axis <code>two_lines_x</code> detrending in <code>within_regime_ar1()</code> uses centering and an IEEE-754 relative roundoff floor; strictly past-only <code>walk_forward()</code> invariance holds for a fixed retained-observation count and split boundaries (mutating future finite values leaves finished splits bit-for-bit identical; introducing future <code>NaN</code>s dropped upfront shrinks <em>n</em> and shifts split edges); L7 motif selection freezes boundaries and pairs strictly on pre-holdout segments. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
   </footer>
 </div>
 <script>
