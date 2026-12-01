@@ -111,6 +111,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     mv_mc = json.loads(mv_mc_path.read_text(encoding="utf-8")) if mv_mc_path.exists() else {}
     ft_path = ROOT / "results/pypi_live_field_test/field_test_summary.json"
     ft = json.loads(ft_path.read_text(encoding="utf-8")) if ft_path.exists() else {}
+    tcpd_path = ROOT / "results/tcpd_benchmark/tcpd_summary.json"
+    tcpd = json.loads(tcpd_path.read_text(encoding="utf-8")) if tcpd_path.exists() else {}
 
     ul_sota = sota["summary"][0]
     agg_null = mc["aggregate_null"]
@@ -185,6 +187,29 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"<td><code>{_esc(r['cohen_d'])}</code></td>"
             f"<td><code>{_esc(r['surrogate_model'])}</code> (p={_esc(r['surrogate_p'])})</td>"
             f'<td><span class="badge badge-{g.lower()}">Grade {_esc(g)}</span></td>'
+            f"</tr>"
+        )
+
+    tcpd_rows = []
+    for r in tcpd.get("summary", []):
+        is_ul = str(r.get("method", "")).startswith("ul_")
+        lbl_html = f"<strong>{_esc(r['label'])}</strong>" if is_ul else _esc(r["label"])
+        f1_s = f"{r['mean_f1_all32']:.3f}"
+        p_s = f"{r['mean_precision_all32']:.3f}"
+        r_s = f"{r['mean_recall_all32']:.3f}"
+        c_s = f"{r['mean_covering_all32']:.3f}"
+        f1g_s = f"{r['mean_f1_n_ge30_29']:.3f}"
+        mk_s = f"{r['mean_k_predicted']:.2f}"
+        tcpd_rows.append(
+            f"<tr>"
+            f"<td>{lbl_html}</td>"
+            f"<td><strong>{_esc(f1_s)}</strong></td>"
+            f"<td><code>{_esc(p_s)}</code></td>"
+            f"<td><code>{_esc(r_s)}</code></td>"
+            f"<td><code>{_esc(c_s)}</code></td>"
+            f"<td><code>{_esc(f1g_s)}</code></td>"
+            f"<td><code>{_esc(r['zero_change_fp_of_2'])}/2</code></td>"
+            f"<td><code>{_esc(mk_s)}</code></td>"
             f"</tr>"
         )
 
@@ -362,11 +387,13 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with hardened <code>detect_multi_regime()</code> (physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature guard + pipeline-matched <code>vol_arima_0_1_0</code>/<code>vol_arima_1_1_0</code>/<code>vol_ar1</code> surrogates on <code>volatility_shift</code>), physical-axis <code>two_lines_x</code> within-regime AR(1) detrending &amp; IEEE-754 zero-residual guard, strictly past-only causal <code>walk_forward()</code> (fixed retained observations), pre-holdout L7 motif selection, canonical numeric <code>values_hash</code> P3 invariance (including Pandas &lt; 3.1 CSV round-trip), <code>B=100</code> vectorized nulls, physical-axis OLS <code>slope_break</code>, Holm–Bonferroni control, Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
-      <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo DOI: 10.5281/zenodo.24637051</a>
+      <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo Concept DOI</a>
+      <a class="cta" href="https://doi.org/10.5281/zenodo.24702881" target="_blank" rel="noopener">v7.9.3 DOI: 10.5281/zenodo.24702881</a>
       <a class="cta" href="{colab1}" target="_blank" rel="noopener">Colab 01: Quickstart</a>
       <a class="cta" href="{colab2}" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
       <a class="cta" href="{colab3}" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
       <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.9.3_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.9.3)</a>
+      <a class="cta" href="{repo}/blob/main/results/tcpd_benchmark/tcpd_report.md" target="_blank" rel="noopener">External TCPD Benchmark (32 Series)</a>
       <a class="cta" href="{repo}/blob/main/results/v790_ablation/v793_before_after_report.md" target="_blank" rel="noopener">v7.9.3 Before/After (910 Runs)</a>
       <a class="cta" href="{repo}/blob/main/results/v792_phi_study/v792_phi_model_comparison.md" target="_blank" rel="noopener">v7.9.2 Physical-Axis Study</a>
       <a class="cta" href="{repo}/blob/main/docs/audits/2026-11-29_audit_v7.8.0_d02275d.md" target="_blank" rel="noopener">External Audit (v7.8.0)</a>
@@ -651,8 +678,30 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     </table>
   </section>
 
+  <section>
+    <h2>External Human-Annotated TCPD Benchmark (Alan Turing Institute, N = 32 Series)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated unmodified (<code>mode="fast"</code>, zero retuning) across all 32 datasets bundled in <a href="https://github.com/alan-turing-institute/TCPD" target="_blank" rel="noopener">alan-turing-institute/TCPD</a> (5 human annotators per series, official <code>f_measure</code> at <code>margin = 5</code> and <code>covering</code> metrics from <em>van den Burg &amp; Williams 2020</em>). <code>UNIVERSAL_LOG v7.9.3</code> achieves the highest precision (<strong>0.974</strong> Multi-Regime; <strong>1.000</strong> Single A/B) and <strong>0/2</strong> false alarms on unanimous zero-change controls (<code>bank</code>, <code>quality_control_5</code>, vs 1/2 for all L2 methods), outperforming <code>PELT-RBF</code> in mean F1 (<strong>0.721</strong> vs <strong>0.701</strong>) with parsimonious <code>0.41</code> breaks/series and conservative recall (<code>0.607</code> vs <code>0.649–0.733</code>).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Mean F1 (32)</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>Covering</th>
+          <th>F1 (n &ge; 30, 29)</th>
+          <th>Zero-Change FP</th>
+          <th>Mean k</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(tcpd_rows)}
+      </tbody>
+    </table>
+  </section>
+
   <footer>
-    <strong>Scientific Non-Claims &amp; Scope (v7.9.3):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. In <code>v7.9.3</code>, <code>detect_multi_regime()</code> evaluates physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature and uses pipeline-matched raw-to-volatility surrogates (<code>vol_arima_0_1_0</code> / <code>vol_arima_1_1_0</code> / <code>vol_ar1</code>) when <code>volatility_shift</code> is active (0/6 false MR breaks on the 13th blind holdout; equal-jump monotonic staircases confirm all breaks in <code>multi_regime</code> while single-threshold <code>level_shift</code> stays conservatively Grade C). Physical-axis <code>two_lines_x</code> detrending in <code>within_regime_ar1()</code> uses centering and an IEEE-754 relative roundoff floor; strictly past-only <code>walk_forward()</code> invariance holds for a fixed retained-observation count and split boundaries (mutating future finite values leaves finished splits bit-for-bit identical; introducing future <code>NaN</code>s dropped upfront shrinks <em>n</em> and shifts split edges); L7 motif selection freezes boundaries and pairs strictly on pre-holdout segments. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
+    <strong>Scientific Non-Claims &amp; Scope (v7.9.3):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. In <code>v7.9.3</code>, <code>detect_multi_regime()</code> evaluates physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature and uses pipeline-matched raw-to-volatility surrogates (<code>vol_arima_0_1_0</code> / <code>vol_arima_1_1_0</code> / <code>vol_ar1</code>) when <code>volatility_shift</code> is active (0/6 false MR breaks on the 13th blind holdout; equal-jump monotonic staircases confirm all breaks in <code>multi_regime</code> while single-threshold <code>level_shift</code> stays conservatively Grade C). Physical-axis <code>two_lines_x</code> detrending in <code>within_regime_ar1()</code> uses centering and an IEEE-754 relative roundoff floor; strictly past-only <code>walk_forward()</code> invariance holds for a fixed retained-observation count and split boundaries (mutating future finite values leaves finished splits bit-for-bit identical; introducing future <code>NaN</code>s dropped upfront shrinks <em>n</em> and shifts split edges); L7 motif selection freezes boundaries and pairs strictly on pre-holdout segments. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · Concept DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · v7.9.3 DOI: <a href="https://doi.org/10.5281/zenodo.24702881">10.5281/zenodo.24702881</a> · Repository: <a href="{repo}">{repo}</a>.
   </footer>
 </div>
 <script>

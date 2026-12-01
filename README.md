@@ -207,6 +207,9 @@ python tests/run_multi_mode_tests.py
 # Run cross-domain benchmark on 19 real non-synthetic empirical datasets + predict_universal() validation
 python tests/run_real_datasets.py --mode fast
 
+# Run external human-annotated TCPD benchmark (32 official Alan Turing Institute series vs ruptures)
+python tests/run_tcpd_benchmark.py
+
 # Run frozen gate sensitivity ablation (+-10%, +-20%)
 python tests/run_ablation.py --ablation
 
@@ -253,7 +256,7 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 - [**5-Minute Quickstart (`docs/quickstart.md`)**](docs/quickstart.md) — `pip install universal-log-ts`, CLI, Python API, `detect_multi_regime()`, `scan_multivariate_channels()`, and grading rules (install `pip install "universal-log-ts[bench]"` for `ruptures` & Parquet `pyarrow`)
 - [**Interactive GitHub Pages Showcase**](https://findprint.github.io/2026-11-28/) (`docs/index.html`) — 300 DPI figures + embedded interactive HTML5/SVG reports
 - [**Preprint PDF (`paper/UNIVERSAL_LOG_v7.9.3_preprint.pdf`)**](paper/UNIVERSAL_LOG_v7.9.3_preprint.pdf) · [`paper/paper.md`](paper/paper.md) · [`paper/paper.bib`](paper/paper.bib) · [`paper/JOSS_CHECKLIST.md`](paper/JOSS_CHECKLIST.md) — JOSS/arXiv/OSF paper + 300 DPI figures + [`CITATION.cff`](CITATION.cff) / [`.zenodo.json`](.zenodo.json)
-- [**13th Blind Holdout (`v7.9.3`, 12/13, 0/6 NEG)**](results/holdout_v793/holdout_v793_report.md) · [**v7.9.2 → v7.9.3 Comparison (910 Trajectories, 0.0% MR `>=2` FP)**](results/v790_ablation/v793_before_after_report.md) · [**Multi-Regime SOTA vs `ruptures` (`v7.9.3`)**](results/sota_multi_regime/sota_multi_regime_report.md) · [**v7.9.2 Physical-Axis `phi_within` Model Comparison**](results/v792_phi_study/v792_phi_model_comparison.md) · [**v7.9.1 → v7.9.2 Comparison**](results/v790_ablation/v792_before_after_report.md) · [**12th Blind Holdout (`v7.9.2` final, 13/13)**](results/holdout_v792b/holdout_v792b_report.md) · [**11th Blind Holdout (`v7.9.2` candidate `8ceec6d`, 10/12)**](results/holdout_v792/holdout_v792_report.md) · [**10th Blind Holdout (`v7.9.1`, 13/14)**](results/holdout_v791/holdout_v791_report.md) · [**9th Blind Holdout (`v7.9.0`, 12/13)**](results/holdout_v790/holdout_v790_report.md) · [**Corrected PDAC 40-Permutation Study**](results/pdac_immune_replication/pdac_immune_report.md)
+- [**External TCPD Benchmark (`32` human series: `0.974`–`1.000` precision, `0.721` F1 > `0.701` PELT-RBF)**](results/tcpd_benchmark/tcpd_report.md) · [**13th Blind Holdout (`v7.9.3`, 12/13, 0/6 NEG)**](results/holdout_v793/holdout_v793_report.md) · [**v7.9.2 → v7.9.3 Comparison (910 Trajectories, 0.0% MR `>=2` FP)**](results/v790_ablation/v793_before_after_report.md) · [**Multi-Regime SOTA vs `ruptures` (`v7.9.3`)**](results/sota_multi_regime/sota_multi_regime_report.md) · [**v7.9.2 Physical-Axis `phi_within` Model Comparison**](results/v792_phi_study/v792_phi_model_comparison.md) · [**v7.9.1 → v7.9.2 Comparison**](results/v790_ablation/v792_before_after_report.md) · [**12th Blind Holdout (`v7.9.2` final, 13/13)**](results/holdout_v792b/holdout_v792b_report.md) · [**11th Blind Holdout (`v7.9.2` candidate `8ceec6d`, 10/12)**](results/holdout_v792/holdout_v792_report.md) · [**10th Blind Holdout (`v7.9.1`, 13/14)**](results/holdout_v791/holdout_v791_report.md) · [**9th Blind Holdout (`v7.9.0`, 12/13)**](results/holdout_v790/holdout_v790_report.md) · [**Corrected PDAC 40-Permutation Study**](results/pdac_immune_replication/pdac_immune_report.md)
 - [**Archived External Technical Audit (`v7.8.0`)**](docs/audits/2026-11-29_audit_v7.8.0_d02275d.md) — Independent audit at commit `d02275d` (910 replayed trajectories + prioritized roadmap)
 - [**Livre Blanc Complet (`LIVRE_BLANC.md`)**](LIVRE_BLANC.md) — Monolithe documentaire vivant (les 3 Voies, théorie `T_log`, résultats mesurés, journal)
 - [Guide des 3 Voies (`tracks/README.md`)](tracks/README.md)
@@ -269,7 +272,7 @@ All detected thresholds (even Grade A) must be interpreted cautiously and replic
 If you use `UNIVERSAL_LOG` (`universal-log-ts`) in your research, please cite the archived Zenodo release ([`CITATION.cff`](CITATION.cff)):
 
 - **Concept DOI (all versions):** [`10.5281/zenodo.24637051`](https://doi.org/10.5281/zenodo.24637051)
-- **Version DOIs:** `v7.9.2` [`10.5281/zenodo.24664103`](https://doi.org/10.5281/zenodo.24664103) · `v7.9.1` [`10.5281/zenodo.24662161`](https://doi.org/10.5281/zenodo.24662161) · `v7.9.0` [`10.5281/zenodo.24659825`](https://doi.org/10.5281/zenodo.24659825) · `v7.8.1` [`10.5281/zenodo.24656867`](https://doi.org/10.5281/zenodo.24656867) · `v7.8.0` [`10.5281/zenodo.24653639`](https://doi.org/10.5281/zenodo.24653639) · `v7.7.0` [`10.5281/zenodo.24651717`](https://doi.org/10.5281/zenodo.24651717) · `v7.6.0.post1` [`10.5281/zenodo.24637052`](https://doi.org/10.5281/zenodo.24637052)
+- **Version DOIs:** `v7.9.3` [`10.5281/zenodo.24702881`](https://doi.org/10.5281/zenodo.24702881) · `v7.9.2` [`10.5281/zenodo.24664103`](https://doi.org/10.5281/zenodo.24664103) · `v7.9.1` [`10.5281/zenodo.24662161`](https://doi.org/10.5281/zenodo.24662161) · `v7.9.0` [`10.5281/zenodo.24659825`](https://doi.org/10.5281/zenodo.24659825) · `v7.8.1` [`10.5281/zenodo.24656867`](https://doi.org/10.5281/zenodo.24656867) · `v7.8.0` [`10.5281/zenodo.24653639`](https://doi.org/10.5281/zenodo.24653639) · `v7.7.0` [`10.5281/zenodo.24651717`](https://doi.org/10.5281/zenodo.24651717) · `v7.6.0.post1` [`10.5281/zenodo.24637052`](https://doi.org/10.5281/zenodo.24637052)
 
 ```bibtex
 @software{drasse_menard_2026_universal_log,

@@ -1,0 +1,2392 @@
+{
+  "version": "v7.9.3",
+  "source_repo": "https://github.com/alan-turing-institute/TCPD",
+  "metrics_reference": "van den Burg & Williams (2020), arXiv:2003.06222 (TCPDBench metrics.py, margin=5)",
+  "n_series": 32,
+  "elapsed_seconds": 29.04,
+  "summary": [
+    {
+      "method": "ul_multi_regime",
+      "label": "UNIVERSAL_LOG v7.9.3 (Multi-Regime)",
+      "mean_f1_all32": 0.7206,
+      "mean_precision_all32": 0.974,
+      "mean_recall_all32": 0.6068,
+      "mean_covering_all32": 0.6581,
+      "mean_f1_n_ge30_29": 0.7242,
+      "mean_covering_n_ge30_29": 0.6674,
+      "mean_k_predicted": 0.41,
+      "zero_change_fp_of_2": 0
+    },
+    {
+      "method": "ul_combined",
+      "label": "UNIVERSAL_LOG v7.9.3 (MR + Single A/B)",
+      "mean_f1_all32": 0.7206,
+      "mean_precision_all32": 0.974,
+      "mean_recall_all32": 0.6068,
+      "mean_covering_all32": 0.6581,
+      "mean_f1_n_ge30_29": 0.7242,
+      "mean_covering_n_ge30_29": 0.6674,
+      "mean_k_predicted": 0.41,
+      "zero_change_fp_of_2": 0
+    },
+    {
+      "method": "ul_single_ab",
+      "label": "UNIVERSAL_LOG v7.9.3 (Single A/B only)",
+      "mean_f1_all32": 0.6841,
+      "mean_precision_all32": 1.0,
+      "mean_recall_all32": 0.5594,
+      "mean_covering_all32": 0.6006,
+      "mean_f1_n_ge30_29": 0.6839,
+      "mean_covering_n_ge30_29": 0.604,
+      "mean_k_predicted": 0.12,
+      "zero_change_fp_of_2": 0
+    },
+    {
+      "method": "pelt_rbf",
+      "label": "PELT-RBF (ruptures, BIC)",
+      "mean_f1_all32": 0.701,
+      "mean_precision_all32": 0.8531,
+      "mean_recall_all32": 0.6487,
+      "mean_covering_all32": 0.6626,
+      "mean_f1_n_ge30_29": 0.7026,
+      "mean_covering_n_ge30_29": 0.6724,
+      "mean_k_predicted": 1.22,
+      "zero_change_fp_of_2": 0
+    },
+    {
+      "method": "window_l2",
+      "label": "Window-L2 (ruptures, BIC)",
+      "mean_f1_all32": 0.7285,
+      "mean_precision_all32": 0.8597,
+      "mean_recall_all32": 0.698,
+      "mean_covering_all32": 0.6647,
+      "mean_f1_n_ge30_29": 0.7118,
+      "mean_covering_n_ge30_29": 0.6708,
+      "mean_k_predicted": 1.56,
+      "zero_change_fp_of_2": 1
+    },
+    {
+      "method": "binseg_l2",
+      "label": "Binseg-L2 (ruptures, BIC)",
+      "mean_f1_all32": 0.7522,
+      "mean_precision_all32": 0.8432,
+      "mean_recall_all32": 0.7328,
+      "mean_covering_all32": 0.6773,
+      "mean_f1_n_ge30_29": 0.738,
+      "mean_covering_n_ge30_29": 0.6846,
+      "mean_k_predicted": 1.84,
+      "zero_change_fp_of_2": 1
+    },
+    {
+      "method": "pelt_l2",
+      "label": "PELT-L2 (ruptures, BIC)",
+      "mean_f1_all32": 0.7364,
+      "mean_precision_all32": 0.8302,
+      "mean_recall_all32": 0.7241,
+      "mean_covering_all32": 0.6796,
+      "mean_f1_n_ge30_29": 0.7205,
+      "mean_covering_n_ge30_29": 0.6872,
+      "mean_k_predicted": 1.84,
+      "zero_change_fp_of_2": 1
+    }
+  ],
+  "series": [
+    {
+      "name": "bank",
+      "n_obs": 581,
+      "n_dim": 1,
+      "unanimous_zero": true,
+      "human_mean_breaks": 0.0,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "window_l2": {
+          "preds": [
+            370
+          ],
+          "f1": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
+          "covering": 0.6368
+        },
+        "binseg_l2": {
+          "preds": [
+            20,
+            315,
+            370
+          ],
+          "f1": 0.4,
+          "precision": 0.25,
+          "recall": 1.0,
+          "covering": 0.5077
+        },
+        "pelt_l2": {
+          "preds": [
+            20,
+            315,
+            370
+          ],
+          "f1": 0.4,
+          "precision": 0.25,
+          "recall": 1.0,
+          "covering": 0.5077
+        }
+      }
+    },
+    {
+      "name": "brent_spot",
+      "n_obs": 500,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 6.0,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            379
+          ],
+          "f1": 0.4887,
+          "precision": 1.0,
+          "recall": 0.3233,
+          "covering": 0.4434
+        },
+        "ul_combined": {
+          "preds": [
+            379
+          ],
+          "f1": 0.4887,
+          "precision": 1.0,
+          "recall": 0.3233,
+          "covering": 0.4434
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.3146,
+          "precision": 1.0,
+          "recall": 0.1867,
+          "covering": 0.2658
+        },
+        "pelt_rbf": {
+          "preds": [
+            130,
+            280,
+            375
+          ],
+          "f1": 0.3971,
+          "precision": 0.75,
+          "recall": 0.27,
+          "covering": 0.6138
+        },
+        "window_l2": {
+          "preds": [
+            225,
+            280,
+            375
+          ],
+          "f1": 0.627,
+          "precision": 1.0,
+          "recall": 0.4567,
+          "covering": 0.7162
+        },
+        "binseg_l2": {
+          "preds": [
+            140,
+            280,
+            380
+          ],
+          "f1": 0.4834,
+          "precision": 0.75,
+          "recall": 0.3567,
+          "covering": 0.6275
+        },
+        "pelt_l2": {
+          "preds": [
+            140,
+            280,
+            375
+          ],
+          "f1": 0.3971,
+          "precision": 0.75,
+          "recall": 0.27,
+          "covering": 0.6279
+        }
+      }
+    },
+    {
+      "name": "businv",
+      "n_obs": 330,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 2.2,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.5882,
+          "precision": 1.0,
+          "recall": 0.4167,
+          "covering": 0.4609
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.5882,
+          "precision": 1.0,
+          "recall": 0.4167,
+          "covering": 0.4609
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.5882,
+          "precision": 1.0,
+          "recall": 0.4167,
+          "covering": 0.4609
+        },
+        "pelt_rbf": {
+          "preds": [
+            70,
+            165,
+            250
+          ],
+          "f1": 0.3125,
+          "precision": 0.25,
+          "recall": 0.4167,
+          "covering": 0.4934
+        },
+        "window_l2": {
+          "preds": [
+            165,
+            230
+          ],
+          "f1": 0.3704,
+          "precision": 0.3333,
+          "recall": 0.4167,
+          "covering": 0.6236
+        },
+        "binseg_l2": {
+          "preds": [
+            70,
+            170,
+            250
+          ],
+          "f1": 0.3125,
+          "precision": 0.25,
+          "recall": 0.4167,
+          "covering": 0.5042
+        },
+        "pelt_l2": {
+          "preds": [
+            150,
+            245
+          ],
+          "f1": 0.3704,
+          "precision": 0.3333,
+          "recall": 0.4167,
+          "covering": 0.6139
+        }
+      }
+    },
+    {
+      "name": "centralia",
+      "n_obs": 15,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.2,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.7629,
+          "precision": 1.0,
+          "recall": 0.6167,
+          "covering": 0.6747
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.7629,
+          "precision": 1.0,
+          "recall": 0.6167,
+          "covering": 0.6747
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.7629,
+          "precision": 1.0,
+          "recall": 0.6167,
+          "covering": 0.6747
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.7629,
+          "precision": 1.0,
+          "recall": 0.6167,
+          "covering": 0.6747
+        },
+        "window_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 0.9091,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "covering": 0.6119
+        },
+        "binseg_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 0.9091,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "covering": 0.6119
+        },
+        "pelt_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 0.9091,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "covering": 0.6119
+        }
+      }
+    },
+    {
+      "name": "children_per_woman",
+      "n_obs": 301,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 2.2,
+      "ul_single_grade": "D",
+      "ul_single_detector": "volatility_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            142,
+            219
+          ],
+          "f1": 0.6733,
+          "precision": 0.6667,
+          "recall": 0.68,
+          "covering": 0.7703
+        },
+        "ul_combined": {
+          "preds": [
+            142,
+            219
+          ],
+          "f1": 0.6733,
+          "precision": 0.6667,
+          "recall": 0.68,
+          "covering": 0.7703
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.5075,
+          "precision": 1.0,
+          "recall": 0.34,
+          "covering": 0.4291
+        },
+        "pelt_rbf": {
+          "preds": [
+            115,
+            190
+          ],
+          "f1": 0.3366,
+          "precision": 0.3333,
+          "recall": 0.34,
+          "covering": 0.7675
+        },
+        "window_l2": {
+          "preds": [
+            180
+          ],
+          "f1": 0.6175,
+          "precision": 1.0,
+          "recall": 0.4467,
+          "covering": 0.7851
+        },
+        "binseg_l2": {
+          "preds": [
+            180
+          ],
+          "f1": 0.6175,
+          "precision": 1.0,
+          "recall": 0.4467,
+          "covering": 0.7851
+        },
+        "pelt_l2": {
+          "preds": [
+            180
+          ],
+          "f1": 0.6175,
+          "precision": 1.0,
+          "recall": 0.4467,
+          "covering": 0.7851
+        }
+      }
+    },
+    {
+      "name": "co2_canada",
+      "n_obs": 215,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 4.4,
+      "ul_single_grade": "C",
+      "ul_single_detector": "volatility_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.361,
+          "precision": 1.0,
+          "recall": 0.2202,
+          "covering": 0.2776
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.361,
+          "precision": 1.0,
+          "recall": 0.2202,
+          "covering": 0.2776
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.361,
+          "precision": 1.0,
+          "recall": 0.2202,
+          "covering": 0.2776
+        },
+        "pelt_rbf": {
+          "preds": [
+            105,
+            165
+          ],
+          "f1": 0.6906,
+          "precision": 1.0,
+          "recall": 0.5274,
+          "covering": 0.6092
+        },
+        "window_l2": {
+          "preds": [
+            105,
+            170
+          ],
+          "f1": 0.6308,
+          "precision": 1.0,
+          "recall": 0.4607,
+          "covering": 0.6108
+        },
+        "binseg_l2": {
+          "preds": [
+            110,
+            165
+          ],
+          "f1": 0.6906,
+          "precision": 1.0,
+          "recall": 0.5274,
+          "covering": 0.5946
+        },
+        "pelt_l2": {
+          "preds": [
+            105,
+            165
+          ],
+          "f1": 0.6906,
+          "precision": 1.0,
+          "recall": 0.5274,
+          "covering": 0.6092
+        }
+      }
+    },
+    {
+      "name": "construction",
+      "n_obs": 319,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.2,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.6957,
+          "precision": 1.0,
+          "recall": 0.5333,
+          "covering": 0.5746
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.6957,
+          "precision": 1.0,
+          "recall": 0.5333,
+          "covering": 0.5746
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.6957,
+          "precision": 1.0,
+          "recall": 0.5333,
+          "covering": 0.5746
+        },
+        "pelt_rbf": {
+          "preds": [
+            65,
+            135,
+            190,
+            255
+          ],
+          "f1": 0.7091,
+          "precision": 0.6,
+          "recall": 0.8667,
+          "covering": 0.4189
+        },
+        "window_l2": {
+          "preds": [
+            65,
+            135,
+            190,
+            255
+          ],
+          "f1": 0.7091,
+          "precision": 0.6,
+          "recall": 0.8667,
+          "covering": 0.4189
+        },
+        "binseg_l2": {
+          "preds": [
+            90,
+            135,
+            190,
+            270
+          ],
+          "f1": 0.7091,
+          "precision": 0.6,
+          "recall": 0.8667,
+          "covering": 0.4821
+        },
+        "pelt_l2": {
+          "preds": [
+            65,
+            135,
+            190,
+            255
+          ],
+          "f1": 0.7091,
+          "precision": 0.6,
+          "recall": 0.8667,
+          "covering": 0.4189
+        }
+      }
+    },
+    {
+      "name": "debt_ireland",
+      "n_obs": 21,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 2.4,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.4694,
+          "precision": 1.0,
+          "recall": 0.3067,
+          "covering": 0.3206
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.4694,
+          "precision": 1.0,
+          "recall": 0.3067,
+          "covering": 0.3206
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.4694,
+          "precision": 1.0,
+          "recall": 0.3067,
+          "covering": 0.3206
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.4694,
+          "precision": 1.0,
+          "recall": 0.3067,
+          "covering": 0.3206
+        },
+        "window_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 0.7603,
+          "precision": 1.0,
+          "recall": 0.6133,
+          "covering": 0.5446
+        },
+        "binseg_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 0.7603,
+          "precision": 1.0,
+          "recall": 0.6133,
+          "covering": 0.5446
+        },
+        "pelt_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 0.7603,
+          "precision": 1.0,
+          "recall": 0.6133,
+          "covering": 0.5446
+        }
+      }
+    },
+    {
+      "name": "gdp_argentina",
+      "n_obs": 59,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.2,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7371
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7371
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7371
+        },
+        "pelt_rbf": {
+          "preds": [
+            45
+          ],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.6745
+        },
+        "window_l2": {
+          "preds": [
+            45
+          ],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.6745
+        },
+        "binseg_l2": {
+          "preds": [
+            45
+          ],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.6745
+        },
+        "pelt_l2": {
+          "preds": [
+            45
+          ],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.6745
+        }
+      }
+    },
+    {
+      "name": "gdp_croatia",
+      "n_obs": 24,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 0.6,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7083
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7083
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7083
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7083
+        },
+        "window_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.6619
+        },
+        "binseg_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.6619
+        },
+        "pelt_l2": {
+          "preds": [
+            10
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.6619
+        }
+      }
+    },
+    {
+      "name": "gdp_iran",
+      "n_obs": 58,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.6,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.6517,
+          "precision": 1.0,
+          "recall": 0.4833,
+          "covering": 0.5826
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.6517,
+          "precision": 1.0,
+          "recall": 0.4833,
+          "covering": 0.5826
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.6517,
+          "precision": 1.0,
+          "recall": 0.4833,
+          "covering": 0.5826
+        },
+        "pelt_rbf": {
+          "preds": [
+            45
+          ],
+          "f1": 0.4915,
+          "precision": 0.5,
+          "recall": 0.4833,
+          "covering": 0.4701
+        },
+        "window_l2": {
+          "preds": [
+            10,
+            45
+          ],
+          "f1": 0.6222,
+          "precision": 0.6667,
+          "recall": 0.5833,
+          "covering": 0.5358
+        },
+        "binseg_l2": {
+          "preds": [
+            40
+          ],
+          "f1": 0.4915,
+          "precision": 0.5,
+          "recall": 0.4833,
+          "covering": 0.4909
+        },
+        "pelt_l2": {
+          "preds": [
+            40
+          ],
+          "f1": 0.4915,
+          "precision": 0.5,
+          "recall": 0.4833,
+          "covering": 0.4909
+        }
+      }
+    },
+    {
+      "name": "gdp_japan",
+      "n_obs": 58,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 0.4,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.8021
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.8021
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.8021
+        },
+        "pelt_rbf": {
+          "preds": [
+            25
+          ],
+          "f1": 0.6154,
+          "precision": 0.5,
+          "recall": 0.8,
+          "covering": 0.6551
+        },
+        "window_l2": {
+          "preds": [
+            30
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.6837
+        },
+        "binseg_l2": {
+          "preds": [
+            25
+          ],
+          "f1": 0.6154,
+          "precision": 0.5,
+          "recall": 0.8,
+          "covering": 0.6551
+        },
+        "pelt_l2": {
+          "preds": [
+            25
+          ],
+          "f1": 0.6154,
+          "precision": 0.5,
+          "recall": 0.8,
+          "covering": 0.6551
+        }
+      }
+    },
+    {
+      "name": "global_co2",
+      "n_obs": 104,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 0.8,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7583
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7583
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7583
+        },
+        "pelt_rbf": {
+          "preds": [
+            70
+          ],
+          "f1": 0.5946,
+          "precision": 0.5,
+          "recall": 0.7333,
+          "covering": 0.6037
+        },
+        "window_l2": {
+          "preds": [
+            90
+          ],
+          "f1": 0.9286,
+          "precision": 1.0,
+          "recall": 0.8667,
+          "covering": 0.7431
+        },
+        "binseg_l2": {
+          "preds": [
+            90
+          ],
+          "f1": 0.9286,
+          "precision": 1.0,
+          "recall": 0.8667,
+          "covering": 0.7431
+        },
+        "pelt_l2": {
+          "preds": [
+            90
+          ],
+          "f1": 0.9286,
+          "precision": 1.0,
+          "recall": 0.8667,
+          "covering": 0.7431
+        }
+      }
+    },
+    {
+      "name": "homeruns",
+      "n_obs": 118,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 2.2,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.6592,
+          "precision": 1.0,
+          "recall": 0.4917,
+          "covering": 0.5107
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.6592,
+          "precision": 1.0,
+          "recall": 0.4917,
+          "covering": 0.5107
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.6592,
+          "precision": 1.0,
+          "recall": 0.4917,
+          "covering": 0.5107
+        },
+        "pelt_rbf": {
+          "preds": [
+            60
+          ],
+          "f1": 0.8119,
+          "precision": 1.0,
+          "recall": 0.6833,
+          "covering": 0.6938
+        },
+        "window_l2": {
+          "preds": [
+            55,
+            85
+          ],
+          "f1": 0.8293,
+          "precision": 1.0,
+          "recall": 0.7083,
+          "covering": 0.584
+        },
+        "binseg_l2": {
+          "preds": [
+            60
+          ],
+          "f1": 0.8119,
+          "precision": 1.0,
+          "recall": 0.6833,
+          "covering": 0.6938
+        },
+        "pelt_l2": {
+          "preds": [
+            60
+          ],
+          "f1": 0.8119,
+          "precision": 1.0,
+          "recall": 0.6833,
+          "covering": 0.6938
+        }
+      }
+    },
+    {
+      "name": "jfk_passengers",
+      "n_obs": 468,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.0,
+      "ul_single_grade": "A",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            327
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8416
+        },
+        "ul_combined": {
+          "preds": [
+            327
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8416
+        },
+        "ul_single_ab": {
+          "preds": [
+            330
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8346
+        },
+        "pelt_rbf": {
+          "preds": [
+            330
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8346
+        },
+        "window_l2": {
+          "preds": [
+            325
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8453
+        },
+        "binseg_l2": {
+          "preds": [
+            330
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8346
+        },
+        "pelt_l2": {
+          "preds": [
+            330
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.8346
+        }
+      }
+    },
+    {
+      "name": "lga_passengers",
+      "n_obs": 468,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 3.4,
+      "ul_single_grade": "D",
+      "ul_single_detector": "detrended_jump",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            110
+          ],
+          "f1": 0.422,
+          "precision": 0.5,
+          "recall": 0.365,
+          "covering": 0.4597
+        },
+        "ul_combined": {
+          "preds": [
+            110
+          ],
+          "f1": 0.422,
+          "precision": 0.5,
+          "recall": 0.365,
+          "covering": 0.4597
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.5348,
+          "precision": 1.0,
+          "recall": 0.365,
+          "covering": 0.383
+        },
+        "pelt_rbf": {
+          "preds": [
+            85,
+            255
+          ],
+          "f1": 0.4921,
+          "precision": 0.6667,
+          "recall": 0.39,
+          "covering": 0.4379
+        },
+        "window_l2": {
+          "preds": [
+            295
+          ],
+          "f1": 0.6928,
+          "precision": 1.0,
+          "recall": 0.53,
+          "covering": 0.4754
+        },
+        "binseg_l2": {
+          "preds": [
+            85,
+            255,
+            425
+          ],
+          "f1": 0.4382,
+          "precision": 0.5,
+          "recall": 0.39,
+          "covering": 0.4527
+        },
+        "pelt_l2": {
+          "preds": [
+            85,
+            255,
+            425
+          ],
+          "f1": 0.4382,
+          "precision": 0.5,
+          "recall": 0.39,
+          "covering": 0.4527
+        }
+      }
+    },
+    {
+      "name": "nile",
+      "n_obs": 100,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 0.6,
+      "ul_single_grade": "A",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            28
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.888
+        },
+        "ul_combined": {
+          "preds": [
+            28
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.888
+        },
+        "ul_single_ab": {
+          "preds": [
+            28
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.888
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.8235,
+          "precision": 1.0,
+          "recall": 0.7,
+          "covering": 0.7581
+        },
+        "window_l2": {
+          "preds": [
+            30
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.8568
+        },
+        "binseg_l2": {
+          "preds": [
+            30
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.8568
+        },
+        "pelt_l2": {
+          "preds": [
+            30
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.8568
+        }
+      }
+    },
+    {
+      "name": "ozone",
+      "n_obs": 54,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.0,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.7234,
+          "precision": 1.0,
+          "recall": 0.5667,
+          "covering": 0.5737
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.7234,
+          "precision": 1.0,
+          "recall": 0.5667,
+          "covering": 0.5737
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.7234,
+          "precision": 1.0,
+          "recall": 0.5667,
+          "covering": 0.5737
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.7234,
+          "precision": 1.0,
+          "recall": 0.5667,
+          "covering": 0.5737
+        },
+        "window_l2": {
+          "preds": [
+            10,
+            35
+          ],
+          "f1": 0.6496,
+          "precision": 0.6667,
+          "recall": 0.6333,
+          "covering": 0.6001
+        },
+        "binseg_l2": {
+          "preds": [
+            10,
+            35
+          ],
+          "f1": 0.6496,
+          "precision": 0.6667,
+          "recall": 0.6333,
+          "covering": 0.6001
+        },
+        "pelt_l2": {
+          "preds": [
+            10,
+            35
+          ],
+          "f1": 0.6496,
+          "precision": 0.6667,
+          "recall": 0.6333,
+          "covering": 0.6001
+        }
+      }
+    },
+    {
+      "name": "quality_control_1",
+      "n_obs": 313,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.0,
+      "ul_single_grade": "A",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            144
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9962
+        },
+        "ul_combined": {
+          "preds": [
+            144
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9962
+        },
+        "ul_single_ab": {
+          "preds": [
+            144
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9962
+        },
+        "pelt_rbf": {
+          "preds": [
+            145
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9924
+        },
+        "window_l2": {
+          "preds": [
+            145
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9924
+        },
+        "binseg_l2": {
+          "preds": [
+            145
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9924
+        },
+        "pelt_l2": {
+          "preds": [
+            145
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9924
+        }
+      }
+    },
+    {
+      "name": "quality_control_2",
+      "n_obs": 283,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 0.8,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            98
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9265
+        },
+        "ul_combined": {
+          "preds": [
+            98
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9265
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.75,
+          "precision": 1.0,
+          "recall": 0.6,
+          "covering": 0.6383
+        },
+        "pelt_rbf": {
+          "preds": [
+            95
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9174
+        },
+        "window_l2": {
+          "preds": [
+            95
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9174
+        },
+        "binseg_l2": {
+          "preds": [
+            95
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9174
+        },
+        "pelt_l2": {
+          "preds": [
+            95
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9174
+        }
+      }
+    },
+    {
+      "name": "quality_control_3",
+      "n_obs": 366,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.0,
+      "ul_single_grade": "A",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            179
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9967
+        },
+        "ul_combined": {
+          "preds": [
+            179
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9967
+        },
+        "ul_single_ab": {
+          "preds": [
+            178
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9956
+        },
+        "pelt_rbf": {
+          "preds": [
+            180
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9935
+        },
+        "window_l2": {
+          "preds": [
+            170
+          ],
+          "f1": 0.5,
+          "precision": 0.5,
+          "recall": 0.5,
+          "covering": 0.953
+        },
+        "binseg_l2": {
+          "preds": [
+            180
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9935
+        },
+        "pelt_l2": {
+          "preds": [
+            180
+          ],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 0.9935
+        }
+      }
+    },
+    {
+      "name": "quality_control_4",
+      "n_obs": 500,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.2,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.7805,
+          "precision": 1.0,
+          "recall": 0.64,
+          "covering": 0.6727
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.7805,
+          "precision": 1.0,
+          "recall": 0.64,
+          "covering": 0.6727
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.7805,
+          "precision": 1.0,
+          "recall": 0.64,
+          "covering": 0.6727
+        },
+        "pelt_rbf": {
+          "preds": [
+            160
+          ],
+          "f1": 0.8095,
+          "precision": 1.0,
+          "recall": 0.68,
+          "covering": 0.564
+        },
+        "window_l2": {
+          "preds": [
+            185,
+            295,
+            340,
+            470
+          ],
+          "f1": 0.7263,
+          "precision": 0.6,
+          "recall": 0.92,
+          "covering": 0.5458
+        },
+        "binseg_l2": {
+          "preds": [
+            160,
+            290,
+            340,
+            470
+          ],
+          "f1": 0.8727,
+          "precision": 0.8,
+          "recall": 0.96,
+          "covering": 0.5229
+        },
+        "pelt_l2": {
+          "preds": [
+            175,
+            290,
+            340,
+            470
+          ],
+          "f1": 0.7263,
+          "precision": 0.6,
+          "recall": 0.92,
+          "covering": 0.5378
+        }
+      }
+    },
+    {
+      "name": "quality_control_5",
+      "n_obs": 325,
+      "n_dim": 1,
+      "unanimous_zero": true,
+      "human_mean_breaks": 0.0,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "window_l2": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "binseg_l2": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        },
+        "pelt_l2": {
+          "preds": [],
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "covering": 1.0
+        }
+      }
+    },
+    {
+      "name": "rail_lines",
+      "n_obs": 37,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.8,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.5366,
+          "precision": 1.0,
+          "recall": 0.3667,
+          "covering": 0.4282
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.5366,
+          "precision": 1.0,
+          "recall": 0.3667,
+          "covering": 0.4282
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.5366,
+          "precision": 1.0,
+          "recall": 0.3667,
+          "covering": 0.4282
+        },
+        "pelt_rbf": {
+          "preds": [
+            25
+          ],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7864
+        },
+        "window_l2": {
+          "preds": [
+            25
+          ],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7864
+        },
+        "binseg_l2": {
+          "preds": [
+            25
+          ],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7864
+        },
+        "pelt_l2": {
+          "preds": [
+            25
+          ],
+          "f1": 0.8462,
+          "precision": 1.0,
+          "recall": 0.7333,
+          "covering": 0.7864
+        }
+      }
+    },
+    {
+      "name": "run_log",
+      "n_obs": 376,
+      "n_dim": 2,
+      "unanimous_zero": false,
+      "human_mean_breaks": 6.6,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            317
+          ],
+          "f1": 0.5437,
+          "precision": 1.0,
+          "recall": 0.3733,
+          "covering": 0.3936
+        },
+        "ul_combined": {
+          "preds": [
+            317
+          ],
+          "f1": 0.5437,
+          "precision": 1.0,
+          "recall": 0.3733,
+          "covering": 0.3936
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.4456,
+          "precision": 1.0,
+          "recall": 0.2867,
+          "covering": 0.3035
+        },
+        "pelt_rbf": {
+          "preds": [
+            115,
+            315
+          ],
+          "f1": 0.6301,
+          "precision": 1.0,
+          "recall": 0.46,
+          "covering": 0.4235
+        },
+        "window_l2": {
+          "preds": [
+            175,
+            205,
+            315
+          ],
+          "f1": 0.7069,
+          "precision": 1.0,
+          "recall": 0.5467,
+          "covering": 0.4737
+        },
+        "binseg_l2": {
+          "preds": [
+            60,
+            175,
+            205,
+            315
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.5576
+        },
+        "pelt_l2": {
+          "preds": [
+            60,
+            175,
+            205,
+            315
+          ],
+          "f1": 0.7755,
+          "precision": 1.0,
+          "recall": 0.6333,
+          "covering": 0.5576
+        }
+      }
+    },
+    {
+      "name": "seatbelts",
+      "n_obs": 192,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.8,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.6207,
+          "precision": 1.0,
+          "recall": 0.45,
+          "covering": 0.5284
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.6207,
+          "precision": 1.0,
+          "recall": 0.45,
+          "covering": 0.5284
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.6207,
+          "precision": 1.0,
+          "recall": 0.45,
+          "covering": 0.5284
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.6207,
+          "precision": 1.0,
+          "recall": 0.45,
+          "covering": 0.5284
+        },
+        "window_l2": {
+          "preds": [
+            60,
+            170
+          ],
+          "f1": 0.9744,
+          "precision": 1.0,
+          "recall": 0.95,
+          "covering": 0.8718
+        },
+        "binseg_l2": {
+          "preds": [
+            75,
+            170
+          ],
+          "f1": 0.8571,
+          "precision": 1.0,
+          "recall": 0.75,
+          "covering": 0.776
+        },
+        "pelt_l2": {
+          "preds": [
+            60,
+            170
+          ],
+          "f1": 0.9744,
+          "precision": 1.0,
+          "recall": 0.95,
+          "covering": 0.8718
+        }
+      }
+    },
+    {
+      "name": "shanghai_license",
+      "n_obs": 205,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 1.2,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.6364,
+          "precision": 1.0,
+          "recall": 0.4667,
+          "covering": 0.5471
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.6364,
+          "precision": 1.0,
+          "recall": 0.4667,
+          "covering": 0.5471
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.6364,
+          "precision": 1.0,
+          "recall": 0.4667,
+          "covering": 0.5471
+        },
+        "pelt_rbf": {
+          "preds": [
+            145
+          ],
+          "f1": 0.9655,
+          "precision": 1.0,
+          "recall": 0.9333,
+          "covering": 0.9304
+        },
+        "window_l2": {
+          "preds": [
+            160
+          ],
+          "f1": 0.4828,
+          "precision": 0.5,
+          "recall": 0.4667,
+          "covering": 0.8045
+        },
+        "binseg_l2": {
+          "preds": [
+            150
+          ],
+          "f1": 0.8679,
+          "precision": 1.0,
+          "recall": 0.7667,
+          "covering": 0.8923
+        },
+        "pelt_l2": {
+          "preds": [
+            150
+          ],
+          "f1": 0.8679,
+          "precision": 1.0,
+          "recall": 0.7667,
+          "covering": 0.8923
+        }
+      }
+    },
+    {
+      "name": "uk_coal_employ",
+      "n_obs": 105,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 3.8,
+      "ul_single_grade": "D",
+      "ul_single_detector": "volatility_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.5133,
+          "precision": 1.0,
+          "recall": 0.3452,
+          "covering": 0.3565
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.5133,
+          "precision": 1.0,
+          "recall": 0.3452,
+          "covering": 0.3565
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.5133,
+          "precision": 1.0,
+          "recall": 0.3452,
+          "covering": 0.3565
+        },
+        "pelt_rbf": {
+          "preds": [
+            52
+          ],
+          "f1": 0.5666,
+          "precision": 1.0,
+          "recall": 0.3952,
+          "covering": 0.3864
+        },
+        "window_l2": {
+          "preds": [
+            52
+          ],
+          "f1": 0.5666,
+          "precision": 1.0,
+          "recall": 0.3952,
+          "covering": 0.3864
+        },
+        "binseg_l2": {
+          "preds": [
+            52
+          ],
+          "f1": 0.5666,
+          "precision": 1.0,
+          "recall": 0.3952,
+          "covering": 0.3864
+        },
+        "pelt_l2": {
+          "preds": [
+            52
+          ],
+          "f1": 0.5666,
+          "precision": 1.0,
+          "recall": 0.3952,
+          "covering": 0.3864
+        }
+      }
+    },
+    {
+      "name": "unemployment_nl",
+      "n_obs": 214,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 4.0,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.5663,
+          "precision": 1.0,
+          "recall": 0.395,
+          "covering": 0.5066
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.5663,
+          "precision": 1.0,
+          "recall": 0.395,
+          "covering": 0.5066
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.5663,
+          "precision": 1.0,
+          "recall": 0.395,
+          "covering": 0.5066
+        },
+        "pelt_rbf": {
+          "preds": [],
+          "f1": 0.5663,
+          "precision": 1.0,
+          "recall": 0.395,
+          "covering": 0.5066
+        },
+        "window_l2": {
+          "preds": [],
+          "f1": 0.5663,
+          "precision": 1.0,
+          "recall": 0.395,
+          "covering": 0.5066
+        },
+        "binseg_l2": {
+          "preds": [
+            130,
+            145,
+            180
+          ],
+          "f1": 0.8764,
+          "precision": 1.0,
+          "recall": 0.78,
+          "covering": 0.6683
+        },
+        "pelt_l2": {
+          "preds": [
+            130,
+            145,
+            175
+          ],
+          "f1": 0.773,
+          "precision": 1.0,
+          "recall": 0.63,
+          "covering": 0.6525
+        }
+      }
+    },
+    {
+      "name": "us_population",
+      "n_obs": 816,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 0.4,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.8034
+        },
+        "ul_combined": {
+          "preds": [],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.8034
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.8889,
+          "precision": 1.0,
+          "recall": 0.8,
+          "covering": 0.8034
+        },
+        "pelt_rbf": {
+          "preds": [
+            140,
+            320,
+            495,
+            645
+          ],
+          "f1": 0.32,
+          "precision": 0.2,
+          "recall": 0.8,
+          "covering": 0.3044
+        },
+        "window_l2": {
+          "preds": [
+            55,
+            105,
+            330,
+            485,
+            545,
+            660
+          ],
+          "f1": 0.2424,
+          "precision": 0.1429,
+          "recall": 0.8,
+          "covering": 0.3522
+        },
+        "binseg_l2": {
+          "preds": [
+            220,
+            460,
+            625
+          ],
+          "f1": 0.6667,
+          "precision": 0.5,
+          "recall": 1.0,
+          "covering": 0.3877
+        },
+        "pelt_l2": {
+          "preds": [
+            140,
+            320,
+            495,
+            645
+          ],
+          "f1": 0.32,
+          "precision": 0.2,
+          "recall": 0.8,
+          "covering": 0.3044
+        }
+      }
+    },
+    {
+      "name": "usd_isk",
+      "n_obs": 247,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 2.4,
+      "ul_single_grade": "C",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            116
+          ],
+          "f1": 0.7854,
+          "precision": 1.0,
+          "recall": 0.6467,
+          "covering": 0.8528
+        },
+        "ul_combined": {
+          "preds": [
+            116
+          ],
+          "f1": 0.7854,
+          "precision": 1.0,
+          "recall": 0.6467,
+          "covering": 0.8528
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.4887,
+          "precision": 1.0,
+          "recall": 0.3233,
+          "covering": 0.4363
+        },
+        "pelt_rbf": {
+          "preds": [
+            120
+          ],
+          "f1": 0.7854,
+          "precision": 1.0,
+          "recall": 0.6467,
+          "covering": 0.8682
+        },
+        "window_l2": {
+          "preds": [
+            115
+          ],
+          "f1": 0.7854,
+          "precision": 1.0,
+          "recall": 0.6467,
+          "covering": 0.8479
+        },
+        "binseg_l2": {
+          "preds": [
+            60,
+            115
+          ],
+          "f1": 0.6565,
+          "precision": 0.6667,
+          "recall": 0.6467,
+          "covering": 0.7318
+        },
+        "pelt_l2": {
+          "preds": [
+            60,
+            115
+          ],
+          "f1": 0.6565,
+          "precision": 0.6667,
+          "recall": 0.6467,
+          "covering": 0.7318
+        }
+      }
+    },
+    {
+      "name": "well_log",
+      "n_obs": 675,
+      "n_dim": 1,
+      "unanimous_zero": false,
+      "human_mean_breaks": 9.6,
+      "ul_single_grade": "D",
+      "ul_single_detector": "level_shift",
+      "scores": {
+        "ul_multi_regime": {
+          "preds": [
+            179,
+            462
+          ],
+          "f1": 0.533,
+          "precision": 1.0,
+          "recall": 0.3633,
+          "covering": 0.6649
+        },
+        "ul_combined": {
+          "preds": [
+            179,
+            462
+          ],
+          "f1": 0.533,
+          "precision": 1.0,
+          "recall": 0.3633,
+          "covering": 0.6649
+        },
+        "ul_single_ab": {
+          "preds": [],
+          "f1": 0.237,
+          "precision": 1.0,
+          "recall": 0.1344,
+          "covering": 0.2246
+        },
+        "pelt_rbf": {
+          "preds": [
+            180,
+            280,
+            465
+          ],
+          "f1": 0.6025,
+          "precision": 1.0,
+          "recall": 0.4311,
+          "covering": 0.6951
+        },
+        "window_l2": {
+          "preds": [],
+          "f1": 0.237,
+          "precision": 1.0,
+          "recall": 0.1344,
+          "covering": 0.2246
+        },
+        "binseg_l2": {
+          "preds": [
+            180,
+            255,
+            280,
+            460
+          ],
+          "f1": 0.6036,
+          "precision": 1.0,
+          "recall": 0.4322,
+          "covering": 0.7387
+        },
+        "pelt_l2": {
+          "preds": [
+            180,
+            255,
+            280,
+            460
+          ],
+          "f1": 0.6036,
+          "precision": 1.0,
+          "recall": 0.4322,
+          "covering": 0.7387
+        }
+      }
+    }
+  ]
+}
