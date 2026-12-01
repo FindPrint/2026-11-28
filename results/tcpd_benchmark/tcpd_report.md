@@ -1,13 +1,13 @@
-# External Benchmark — Alan Turing Institute TCPD (`UNIVERSAL_LOG v7.9.3` vs `ruptures`, `N = 32` Human-Annotated Real Series)
+# External Benchmark — Alan Turing Institute TCPD (`UNIVERSAL_LOG v8.0.0` vs `ruptures`, `N = 32` Human-Annotated Real Series)
 
 - **Source:** [`alan-turing-institute/TCPD`](https://github.com/alan-turing-institute/TCPD) (`32` in-repo JSON datasets: `31` univariate + `run_log` multivariate, `5` human annotators per series; metrics per `van den Burg & Williams 2020`, `margin = 5`, zero post-hoc tuning).
-- **Runtime:** `31.17s` (`UNIVERSAL_LOG` run with default `mode="fast"`).
+- **Runtime:** `137.53s` (`UNIVERSAL_LOG` run with default `mode="fast"`).
 
 | Method | Mean F1 (all 32) | Mean Precision | Mean Recall | Mean Covering (all 32) | Mean F1 (`n >= 30`, 29) | Mean Covering (`n >= 30`, 29) | Zero-Change FP (`bank`, `qc5`) | Mean `k` pred |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **UNIVERSAL_LOG v7.9.3 (Multi-Regime)** | **0.721** | `0.974` | `0.607` | **0.658** | `0.724` | `0.667` | `0/2` | `0.41` |
-| **UNIVERSAL_LOG v7.9.3 (MR + Single A/B)** | **0.721** | `0.974` | `0.607` | **0.658** | `0.724` | `0.667` | `0/2` | `0.41` |
-| **UNIVERSAL_LOG v7.9.3 (Single A/B only)** | **0.684** | `1.000` | `0.559` | **0.601** | `0.684` | `0.604` | `0/2` | `0.12` |
+| **UNIVERSAL_LOG v8.0.0 (Multi-Regime)** | **0.721** | `0.974` | `0.607` | **0.658** | `0.724` | `0.667` | `0/2` | `0.41` |
+| **UNIVERSAL_LOG v8.0.0 (MR + Single A/B)** | **0.721** | `0.974` | `0.607` | **0.658** | `0.724` | `0.667` | `0/2` | `0.41` |
+| **UNIVERSAL_LOG v8.0.0 (Single A/B only)** | **0.684** | `1.000` | `0.559` | **0.601** | `0.684` | `0.604` | `0/2` | `0.12` |
 | **PELT-RBF (ruptures, BIC)** | **0.701** | `0.853` | `0.649` | **0.663** | `0.703` | `0.672` | `0/2` | `1.22` |
 | **Window-L2 (ruptures, BIC)** | **0.729** | `0.860` | `0.698` | **0.665** | `0.712` | `0.671` | `1/2` | `1.56` |
 | **Binseg-L2 (ruptures, BIC)** | **0.752** | `0.843` | `0.733` | **0.677** | `0.738` | `0.685` | `1/2` | `1.84` |

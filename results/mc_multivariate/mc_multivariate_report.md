@@ -1,6 +1,6 @@
 # Multivariate Monte Carlo Calibration — `UNIVERSAL_LOG v7.8.0` Cholesky-Coupled Surrogate
 
-- **Total trajectories:** `240` (`180` correlated nulls + `60` multivariate break signals) in `14.23s`
+- **Total trajectories:** `240` (`180` correlated nulls + `60` multivariate break signals) in `64.0s`
 - **Aggregate Null FPR:** Legacy i.i.d. permutation = **`141/180` (`78.3%`)** → `v7.8.0` Cholesky-coupled surrogate = **`6/180` (`3.3%`, 95% CI `[1.5%, 7.1%]`)**
 
 | Correlated Null Regime (`K=3, r=0.70`) | Legacy i.i.d. Perm FPR | `v7.8.0` Cholesky Surrogate FPR | Wilson 95% CI |

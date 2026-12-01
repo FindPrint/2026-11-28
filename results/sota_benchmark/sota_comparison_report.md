@@ -6,7 +6,7 @@ Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 cont
 
 | Méthode | Faux positifs (10 NEG-CTRL) | FPR | Détections (10 POSITIVE) | TPR |
 |---|---|---|---|---|
-| UNIVERSAL_LOG v7.6.0 (Grade A/B) | 0/10 | **0 %** | 6/10 | **60 %** |
+| UNIVERSAL_LOG v8.0.0 (Grade A/B) | 0/10 | **0 %** | 7/10 | **70 %** |
 | ruptures PELT-L2 (BIC) | 9/10 | **90 %** | 10/10 | **100 %** |
 | ruptures PELT-RBF (3 log n) | 4/10 | **40 %** | 8/10 | **80 %** |
 | Pettitt rank test (alpha=0.05) | 7/10 | **70 %** | 10/10 | **100 %** |
@@ -23,14 +23,14 @@ Comparaison en boîte noire (cœur `v7.4.0` gelé, zéro retouche) sur **10 cont
 | `real_fungi_yeast` | NEG-CTRL | 742 | — | **D** (`level_shift`, `442.0`) | OUI (1) | non | OUI | OUI | OUI |
 | `holdout_brain_bold_lh` | NEG-CTRL | 920 | — | **D** (`level_shift`, `474.0`) | OUI (15) | non | non | non | non |
 | `holdout_v740_brain_rh` | NEG-CTRL | 920 | — | **D** (`level_shift`, `112.0`) | OUI (7) | non | non | non | non |
-| `holdout_pacific_pressure` | NEG-CTRL | 365 | — | **D** (`level_shift`, `304.0`) | OUI (10) | non | OUI | OUI | OUI |
+| `holdout_pacific_pressure` | NEG-CTRL | 365 | — | **C** (`level_shift`, `304.0`) | OUI (10) | non | OUI | OUI | OUI |
 | `holdout_midatlantic_press` | NEG-CTRL | 336 | — | **D** (`level_shift`, `124.0`) | OUI (3) | OUI (3) | OUI | OUI | OUI |
 | `holdout_v740_satl_press` | NEG-CTRL | 336 | — | **D** (`level_shift`, `174.0`) | OUI (3) | OUI (2) | OUI | OUI | OUI |
 | `holdout_v740_indian_temp` | NEG-CTRL | 336 | — | **D** (`level_shift`, `85.0`) | OUI (5) | OUI (1) | OUI | OUI | OUI |
 | `demo_step` | POSITIVE | 200 | 100.0 | **A** (`level_shift`, `100.0`) | OUI (1) | OUI (1) | OUI | OUI | OUI |
 | `medical_biomarker` | POSITIVE | 250 | 120.0 | **A** (`level_shift`, `120.0`) | OUI (1) | OUI (1) | OUI | OUI | OUI |
 | `web_traffic` | POSITIVE | 180 | 90.0 | **A** (`level_shift`, `90.0`) | OUI (1) | OUI (1) | OUI | OUI | OUI |
-| `trend_break` | POSITIVE | 250 | 150.0 | **C** (`slope_break`, `154.0`) | OUI (3) | OUI (3) | OUI | OUI | OUI |
+| `trend_break` | POSITIVE | 250 | 150.0 | **B** (`slope_break`, `154.0`) | OUI (3) | OUI (3) | OUI | OUI | OUI |
 | `real_nile_flow` | POSITIVE | 100 | 1898.5 | **A** (`level_shift`, `1899.0`) | OUI (1) | non | OUI | OUI | OUI |
 | `real_gpu_sgemm_kernel` | POSITIVE | 504 | 212.0 | **A** (`volatility_shift`, `212.0`) | OUI (8) | OUI (1) | OUI | OUI | OUI |
 | `real_arctic_seaice` | POSITIVE | 480 | 2005.0 | **B** (`deseasonalized_shift`, `2005.0`) | OUI (1) | non | OUI | OUI | OUI |

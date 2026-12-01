@@ -270,7 +270,7 @@ def main() -> None:
   figure {{ margin: 10px 0 13px; text-align: center; page-break-inside: avoid; }}
   figure img {{ max-width: 98%; max-height: 105mm; object-fit: contain; border: 1px solid #e2e8f0; border-radius: 4px; }}
   figcaption {{ font-family: "Segoe UI", Arial, sans-serif; font-size: 8pt; color: #475569; margin-top: 4px; text-align: left; }}
-  .refs {{ font-size: 8.2pt; line-height: 1.38; }}
+  .refs {{ font-size: 8.2pt; line-height: 1.38; margin-left: 28px; }}
   .refs li {{ margin-bottom: 4px; }}
 </style>
 </head>

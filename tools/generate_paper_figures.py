@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import List
@@ -50,9 +51,7 @@ def make_fig1_sota() -> Path:
     data = json.loads((ROOT / "results/sota_benchmark/sota_summary.json").read_text(encoding="utf-8"))
     summary = data["summary"]
     labels = [
-        s["method"]
-        .replace("UNIVERSAL_LOG v7.6.0 (Grade A/B)", "UNIVERSAL_LOG v7.6.0\n(Grade A/B)")
-        .replace("UNIVERSAL_LOG v7.5.0 (Grade A/B)", "UNIVERSAL_LOG v7.6.0\n(Grade A/B)")
+        re.sub(r"^UNIVERSAL_LOG v([^\s]+) \(Grade A/B\)$", r"UNIVERSAL_LOG v\1\n(Grade A/B)", s["method"])
         .replace("ruptures PELT-L2 (BIC)", "PELT-L2\n(BIC)")
         .replace("ruptures PELT-RBF (3 log n)", "PELT-RBF\n(3 log n)")
         .replace("Pettitt rank test (alpha=0.05)", "Pettitt\n(α=0.05)")
@@ -232,6 +231,7 @@ def make_fig3_h0_and_holdouts() -> Path:
         ("v7.9.2a", ROOT / "results/holdout_v792/holdout_v792_summary.json", "json"),
         ("v7.9.2b", ROOT / "results/holdout_v792b/holdout_v792b_summary.json", "json"),
         ("v7.9.3", ROOT / "results/holdout_v793/holdout_v793_summary.json", "json"),
+        ("v8.0.0", ROOT / "results/holdout_v800/holdout_v800_summary.json", "json"),
     ]
     cohorts: List[str] = []
     pct_d: List[float] = []
@@ -282,7 +282,7 @@ def make_fig3_h0_and_holdouts() -> Path:
         if c >= 18:
             ax2.text(i, d + c / 2, f"{c:.0f}%\nC", ha="center", va="center", color="#222", fontweight="bold", fontsize=6.4, linespacing=0.92)
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(cohorts, fontsize=5.8)
+    ax2.set_xticklabels(cohorts, fontsize=5.3)
     ax2.set_ylim(0, 128)
     ax2.set_ylabel("Negative Control Outcome Share (%)")
     ax2.set_title(f"(b) Pre-Committed SHA-256 Holdout Chronology ({total_ab}/{total_neg} False A/B)")
@@ -424,7 +424,7 @@ def make_fig5_multi_regime_and_multivariate() -> Path:
     summ = sota["summary"]
     labels = [
         s["label"]
-        .replace("UNIVERSAL_LOG v7.9.3", "UNIVERSAL_LOG\nv7.9.3")
+        .replace("UNIVERSAL_LOG v", "UNIVERSAL_LOG\nv")
         .replace(" (ruptures)", "\n(ruptures)")
         for s in summ
     ]

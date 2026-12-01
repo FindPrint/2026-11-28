@@ -1,8 +1,8 @@
-UNIVERSAL_LOG v7.6.0-universal — Universal Threshold & Falsification Report
+UNIVERSAL_LOG v8.0.0-universal — Universal Threshold & Falsification Report
 Control: hour_index | Target: pressure_msl | n = 336 | Fluxes: 1
 Grade: D — no evidence — do not announce a threshold
-Reasons: multi-window stability=0.29 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.52, p_ar1=0.129 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
-Threshold T0 (level_shift): hour_index = 124 | effect_d = -6.027 CI95% [-7.486, -4.820] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
+Reasons: multi-window stability=0.29 < 0.6; ARIMA_1_1_0 surrogate null failed (level_shift, phi=0.52, p_ar1=0.090 > 0.05) — break may be autocorrelation/random-walk artifact; split-half produced opposite significant effects — non-stationary drift suspected; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
+Threshold T0 (level_shift): hour_index = 124 CI95% [53.95, 291] | effect_d = -6.027 CI95% [-7.486, -4.820] | p_screen = 0.0050 | p_refined = 0.0005 | p_raw[target_permutation_scan] = 0.0005 | p_holm(m=4) = 0.0020
 Pre/Post (mean): pre_stat = 1020 | post_stat = 1013
 Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
 L5 roughness contrast around T0 (124/212 pts, 13 dimension estimators):
@@ -14,9 +14,12 @@ L5 roughness contrast around T0 (124/212 pts, 13 dimension estimators):
   BoxCounting             : left=1.5294  right=1.2904  delta=-0.2391
   Sevcik                  : left=1.3673  right=1.1815  delta=-0.1858
   Higuchi                 : left=1.5055  right=1.3426  delta=-0.1629
-Evaluated channels (m=4): level=124.0 (d=-6.03, p_adj=0.0020) | jump=125.0 (d=-5.50, p_adj=0.2935) | slope=128.0 (t=23.90, p_adj=0.0020) | vol=158.0 (d=-0.60, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Evaluated channels (m=4): level=124.0 (d=-6.03, p_adj=0.0020) | jump=125.0 (d=-5.50, p_adj=0.2637) | slope=128.0 (t=23.90, p_adj=0.0100) | vol=158.0 (d=-0.60, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes, periodic_guard=False): []
+Joint evidence status: no_confirmed_break
 Multi-threshold segmentation (5 breaks): [81, 123, 156, 228, 249]
-Walk-forward F1: 0.5 (conservative: 0.5) | Multi-window stability: 0.2852077593258049
+Walk-forward persistence (strictly causal, past-only detector/window/refit): 0.5 (voted=4, abstained=0, conservative=0.5) | Multi-window stability: 0.2852077593258049
 Rename invariance: True (P3)
-Manifest: sha256=317cbdc943281c2e... seed=42 mode=fast elapsed=4.12s
+Axis regularity: regular (dt_cv=0.000, dt_ratio=1.00, slope_units=per_unit_hour_index)
+Manifest: sha256=317cbdc943281c2e... values_sha256=1eecec2e3f261620... seed=42 mode=fast elapsed=2.76s
 Limits: detection + falsification only. Independent replication required before action.

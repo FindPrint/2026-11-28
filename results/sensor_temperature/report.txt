@@ -1,8 +1,8 @@
-UNIVERSAL_LOG v7.5.0-universal — Universal Threshold & Falsification Report
+UNIVERSAL_LOG v8.0.0-universal — Universal Threshold & Falsification Report
 Control: day | Target: temperature | n = 365 | Fluxes: 1
-Grade: D — no evidence — do not announce a threshold
-Reasons: walk-forward: only 1 voted split(s), need >= 2 (abstentions=3); white-noise null achieved comparable |d| — non-specific detector; AR1 surrogate null failed (detrended_jump, phi=0.77, p_ar1=0.731 > 0.05) — break may be autocorrelation/random-walk artifact; compound falsification failure (autocorrelated/wandering non-stationary drift) — downgraded to Grade D
-Threshold T0 (detrended_jump): day = 200 | effect_d = 3.011 CI95% [2.218, 4.427] | p_screen = 0.0498 | p_refined = 0.0215 | p_raw[residual_block_permutation_scan] = 0.0215 | p_holm(m=4) = 0.0215
+Grade: C — weak evidence — do not base decisions on this threshold
+Reasons: AR1 surrogate null failed (detrended_jump, phi=0.79, p_ar1=0.806 > 0.05) — break may be autocorrelation/random-walk artifact
+Threshold T0 (detrended_jump): day = 200 CI95% [51.8, 301] | effect_d = 3.011 CI95% [2.218, 4.427] | p_screen = 0.0498 | p_refined = 0.0215 | p_raw[residual_block_permutation_scan] = 0.0215 | p_holm(m=4) = 0.0215
 Pre/Post (extrapolated_boundary_level): pre_stat = 16.11 | post_stat = 21.04
 Direction L1: up | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.02148925537231384
 L5 roughness contrast around T0 (200/165 pts, 13 dimension estimators):
@@ -14,9 +14,12 @@ L5 roughness contrast around T0 (200/165 pts, 13 dimension estimators):
   Higuchi                 : left=1.8909  right=1.9756  delta=+0.0847
   LocalPCA                : left=3.8248  right=3.9003  delta=+0.0755
   LevinaBickel            : left=1.9899  right=1.9210  delta=-0.0690
-Evaluated channels (m=4): level=145.0 (d=-2.57, p_adj=0.0020) | jump=200.0 (d=3.01, p_adj=0.0215) | slope=243.0 (t=23.15, p_adj=0.0020) | vol=181.0 (d=0.92, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Evaluated channels (m=4): level=145.0 (d=-2.57, p_adj=0.0020) | jump=200.0 (d=3.01, p_adj=0.0215) | slope=243.0 (t=23.15, p_adj=0.0100) | vol=181.0 (d=0.92, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multi-regime (v7.7.0+): multi_regime_confirmed (3 breaks, 4 regimes, periodic_guard=False): [172 (d=-2.81, p_surr=0.0100), 239 (d=-1.78, p_surr=0.0100), 313 (d=+1.79, p_surr=0.0100)]
+Joint evidence status: multi_regime_confirmed
 Multi-threshold segmentation (5 breaks): [34, 143, 172, 239, 313]
-Walk-forward F1: 1.0 (conservative: 0.25) | Multi-window stability: 0.6438564746771052
+Walk-forward persistence (strictly causal, past-only detector/window/refit): 0.75 (voted=4, abstained=0, conservative=0.75) | Multi-window stability: 0.6438564746771052
 Rename invariance: True (P3)
-Manifest: sha256=8f7b71afa9699c2a... seed=42 mode=fast elapsed=4.82s
+Axis regularity: regular (dt_cv=0.000, dt_ratio=1.00, slope_units=per_unit_day)
+Manifest: sha256=8f7b71afa9699c2a... values_sha256=d521f0c307e8f9a5... seed=42 mode=fast elapsed=10.45s
 Limits: detection + falsification only. Independent replication required before action.

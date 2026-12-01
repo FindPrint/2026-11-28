@@ -53,6 +53,9 @@ def copy_curated_reports() -> List[Dict[str, str]]:
         ("holdout_v792b_ar1_irreg_slope", "Holdout v7.9.2: 4x Irreg Slope + AR(1)=0.20", "Grade B", "two_lines_x slope_break @ 183.0 (phi_sb=0.164, dBIC=+675.0)", "results/holdout_v792b/h12_pos_10_slope_ar1_020_irreg4x/report.html"),
         ("holdout_v793_vol_boxcar", "Holdout v7.9.3: 4x Irreg RW 2-Break Vol Boxcar", "Multi k=2", "vol_arima_0_1_0 @ [101, 199]; volatility_shift", "results/holdout_v793/h13_pos_09_vol_boxcar_2break_rw_irreg/report.html"),
         ("holdout_v793_pow15_neg", "Holdout v7.9.3: Exp u^1.5 Smooth Curve (NEG)", "Grade D", "Rejected: Single D, Multi k=0 (span H0_quad)", "results/holdout_v793/h13_neg_02_pow15_exp_lownoise/report.html"),
+        ("holdout_v800_sharp_t0_ci", "Holdout v8.0.0: Sharp Step T0 CI95=[130, 130]", "Grade A", "bootstrap_ci_t0 width=0.0 + SVG CI band", "results/holdout_v800/h14_pos_07_sharp_step_tight_t0_ci/report.html"),
+        ("holdout_v800_periodic_null", "Holdout v8.0.0: Pure Diurnal Wave (NEG)", "Grade D", "periodic_des=True -> Single D, MR k=0 (0/5 NAB)", "results/holdout_v800/h14_neg_01_periodic_diurnal_pure/report.html"),
+        ("holdout_v800_staircase_joint", "Holdout v8.0.0: Monotone Staircase (joint_evidence)", "Multi k=2", "joint=staircase_multi_regime_confirmed @ [100, 200]", "results/holdout_v800/h14_pos_10_staircase_2break_joint/report.html"),
     ]
     # Enrich case-study grade/detector tags dynamically from case_studies_summary.json
     cs_path = ROOT / "results/real_case_studies/case_studies_summary.json"
@@ -105,6 +108,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     h792b = json.loads(h792b_path.read_text(encoding="utf-8")) if h792b_path.exists() else {}
     h793_path = ROOT / "results/holdout_v793/holdout_v793_summary.json"
     h793 = json.loads(h793_path.read_text(encoding="utf-8")) if h793_path.exists() else {}
+    h800_path = ROOT / "results/holdout_v800/holdout_v800_summary.json"
+    h800 = json.loads(h800_path.read_text(encoding="utf-8")) if h800_path.exists() else {}
     sota_mr_path = ROOT / "results/sota_multi_regime/sota_multi_regime_summary.json"
     sota_mr = json.loads(sota_mr_path.read_text(encoding="utf-8")) if sota_mr_path.exists() else {}
     mv_mc_path = ROOT / "results/mc_multivariate/mc_multivariate_summary.json"
@@ -230,6 +235,22 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"</tr>"
         )
 
+    h800_rows = []
+    for r in h800.get("results", []):
+        sg = str(r.get("grade", "D"))
+        verdict_cls = "badge-a" if r.get("passed") else "badge-c"
+        verdict_txt = "PASS" if r.get("passed") else "FAIL (kept as-is)"
+        ci_txt = f"[{r.get('t0_ci_low')}, {r.get('t0_ci_high')}]"
+        h800_rows.append(
+            f"<tr>"
+            f"<td><strong>{_esc(r['id'])}</strong><br><small>axis={_esc(r['axis_regularity'])}, n={_esc(r['n_valid'])}, T0 CI95={_esc(ci_txt)}</small></td>"
+            f"<td><code>{_esc(r['role'])}</code></td>"
+            f'<td><span class="badge badge-{sg.lower()}">Grade {_esc(sg)}</span> <code>{_esc(r["detector"])}</code> (d={_esc(r["cohen_d"])}, MR k={_esc(r.get("mr_n_breaks", 0))})</td>'
+            f'<td><span class="badge {verdict_cls}">{verdict_txt}</span></td>'
+            f"<td><small>{_esc(r.get('note', ''))}</small></td>"
+            f"</tr>"
+        )
+
     h793_rows = []
     for r in h793.get("results", []):
         sg = str(r.get("grade", "D"))
@@ -345,7 +366,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIVERSAL_LOG v7.9.3 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
+<title>UNIVERSAL_LOG v8.0.0 — Domain-Agnostic Threshold, Multi-Regime &amp; Multivariate Falsification</title>
 <style>
   :root {{
     --bg: #0b1220; --surface: #121c2e; --card: #172338; --border: #253653;
@@ -400,22 +421,23 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 <body>
 <div class="wrap">
   <header>
-    <h1>UNIVERSAL_LOG v7.9.3</h1>
-    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with hardened <code>detect_multi_regime()</code> (physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature guard + pipeline-matched <code>vol_arima_0_1_0</code>/<code>vol_arima_1_1_0</code>/<code>vol_ar1</code> surrogates on <code>volatility_shift</code>), physical-axis <code>two_lines_x</code> within-regime AR(1) detrending &amp; IEEE-754 zero-residual guard, strictly past-only causal <code>walk_forward()</code> (fixed retained observations), pre-holdout L7 motif selection, canonical numeric <code>values_hash</code> P3 invariance (including Pandas &lt; 3.1 CSV round-trip), <code>B=100</code> vectorized nulls, physical-axis OLS <code>slope_break</code>, Holm–Bonferroni control, Cholesky-coupled multivariate surrogate falsification (<code>scan_multivariate_channels()</code>), interactive SVG reports, autonomous H0 persistent homology, and 3 complementary analytical tracks.</p>
+    <h1>UNIVERSAL_LOG v8.0.0 (<code>develop</code>)</h1>
+    <p>Domain-agnostic structural threshold, multi-regime, and multivariate break detection with multi-null falsification for time series. Built on principles P1–P8 with <code>v8.0.0</code> additions: within-regime residual block-bootstrap 95% confidence interval on threshold location <em>T</em><sub>0</sub> (<code>bootstrap_ci_t0</code>), spectral multi-cycle periodic-harmonic immunity in <code>detect_multi_regime()</code> (eliminating <code>numenta/NAB</code> diurnal null false alarms <code>3/5 &rarr; 0/5</code>, plus short-series <code>n&ge;28</code> and <code>max_breaks=6</code>), and additive <code>joint_evidence</code> staircase confirmation—atop physical-axis <code>two_lines_x</code> AR(1) detrending &amp; IEEE-754 zero-residual guard, span <em>H</em><sub>0,quad</sub>, strictly past-only <code>walk_forward()</code>, pre-holdout L7, canonical <code>values_hash</code> P3 invariance, Cholesky multivariate surrogates, and interactive HTML5/SVG reports.</p>
     <div class="cta-row">
       <a class="cta primary" href="https://pypi.org/project/universal-log-ts/" target="_blank" rel="noopener">PyPI: pip install universal-log-ts</a>
       <a class="cta" href="https://doi.org/10.5281/zenodo.24637051" target="_blank" rel="noopener">Zenodo Concept DOI</a>
-      <a class="cta" href="https://doi.org/10.5281/zenodo.24702881" target="_blank" rel="noopener">v7.9.3 DOI: 10.5281/zenodo.24702881</a>
+      <a class="cta" href="https://doi.org/10.5281/zenodo.24702881" target="_blank" rel="noopener">v7.9.3 Release DOI: 10.5281/zenodo.24702881</a>
       <a class="cta" href="{colab1}" target="_blank" rel="noopener">Colab 01: Quickstart</a>
       <a class="cta" href="{colab2}" target="_blank" rel="noopener">Colab 02: Multi-Regime &amp; Multivariate</a>
       <a class="cta" href="{colab3}" target="_blank" rel="noopener">Colab 03: PDAC Gradient Audit</a>
-      <a class="cta" href="{repo}/blob/main/paper/UNIVERSAL_LOG_v7.9.3_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v7.9.3)</a>
-      <a class="cta" href="{repo}/blob/main/results/tcpd_benchmark/tcpd_report.md" target="_blank" rel="noopener">External TCPD Benchmark (32 Series)</a>
+      <a class="cta" href="{repo}/blob/develop/paper/UNIVERSAL_LOG_v8.0.0_preprint.pdf" target="_blank" rel="noopener">Preprint PDF (v8.0.0)</a>
+      <a class="cta" href="{repo}/blob/develop/results/nab_benchmark/nab_report.md" target="_blank" rel="noopener">External NAB Benchmark (18 Streams: 0/5 Null)</a>
+      <a class="cta" href="{repo}/blob/develop/results/tcpd_benchmark/tcpd_report.md" target="_blank" rel="noopener">External TCPD Benchmark (32 Series)</a>
       <a class="cta" href="{repo}/blob/main/results/v790_ablation/v793_before_after_report.md" target="_blank" rel="noopener">v7.9.3 Before/After (910 Runs)</a>
       <a class="cta" href="{repo}/blob/main/results/v792_phi_study/v792_phi_model_comparison.md" target="_blank" rel="noopener">v7.9.2 Physical-Axis Study</a>
       <a class="cta" href="{repo}/blob/main/docs/audits/2026-11-29_audit_v7.8.0_d02275d.md" target="_blank" rel="noopener">External Audit (v7.8.0)</a>
       <a class="cta" href="{repo}/blob/main/docs/quickstart.md" target="_blank" rel="noopener">5-Min Quickstart</a>
-      <a class="cta" href="{repo}/blob/main/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
+      <a class="cta" href="{repo}/blob/develop/LIVRE_BLANC.md" target="_blank" rel="noopener">Living Whitepaper</a>
       <a class="cta" href="{repo}" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
   </header>
@@ -424,12 +446,12 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     <div class="kpi">
       <div class="kpi-val">{100*ul_sota['FPR']:.1f}% FPR</div>
       <div class="kpi-lbl">External SOTA Single-Break ({ul_sota['FP']}/{ul_sota['N_neg']} NEG-CTRL)</div>
-      <div class="kpi-sub">vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, v7.9.3 Signal A/B: 127/220, 1/910 diff vs v7.9.2)</div>
+      <div class="kpi-sub">TPR 70% (7/10 A/B) vs 40% PELT-RBF, 70% Pettitt/CUSUM/Sup-F, 90% PELT-L2 ({mc_fpr_pct:.1f}% MC Null FPR, Signal A/B: 127/220)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">3.1% vs 45–87%</div>
       <div class="kpi-lbl">Multi-Regime SOTA vs ruptures (240 runs)</div>
-      <div class="kpi-sub">Null FPR (&ge;1): 3.1% (&ge;2: <strong>0.0%</strong>) vs 45.0% PELT-RBF &amp; 86.9% PELT-L2 · Signal F1 = 0.992 (96.2% exact-k)</div>
+      <div class="kpi-sub">Null FPR (&ge;1): 3.1% (&ge;2: <strong>0.0%</strong>) vs 45.0% PELT-RBF &amp; 86.9% PELT-L2 · Signal F1 = 0.992 (96.2% exact-k) · NAB Null: <strong>0/5</strong></div>
     </div>
     <div class="kpi">
       <div class="kpi-val">{mv_v780_fpr:.1f}% vs {mv_iid_fpr:.1f}%</div>
@@ -437,9 +459,9 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       <div class="kpi-sub">23.7&times; FPR reduction on 180 correlated K=3 nulls (r=0.70) · 100.0% (60/60) true-break TPR, med err 0.0</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">0 / 51</div>
+      <div class="kpi-val">0 / 57</div>
       <div class="kpi-lbl">False Grade A/B on SHA-256 Holdouts</div>
-      <div class="kpi-sub">Across 12 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v7.9.3) · v7.9.3 13th holdout: 12/13 (0/6 NEG, 0/6 MR FP, 5/6 POS, 1/1 probe)</div>
+      <div class="kpi-sub">Across 13 post-v7.3.1 blind holdout cohorts (v7.3.1 &rarr; v8.0.0) · v8.0.0 14th holdout: 13/14 (0/6 NEG, 0/6 MR FP, 6/7 POS, 1/1 probe)</div>
     </div>
   </div>
 
@@ -504,6 +526,25 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       </thead>
       <tbody>
         {"".join(sota_mr_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>14th Pre-Committed Two-Commit SHA-256 Blind Holdout (v8.0.0 — <em>T</em><sub>0</sub> CI, Periodicity &amp; Joint Evidence)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Frozen in Commit 1 (<code>b63cea9</code>, 30/30 SHA-256 hashes verified before evaluation) and evaluated single-look in Commit 2: <strong>13/14</strong> pre-registered criteria passed — <strong>0/6</strong> false Grade A/B and <strong>0/6</strong> false <code>multi_regime</code> breaks (including pure diurnal &amp; square waves suppressed via <code>periodic_deseasonalized=True</code>, 95% Wilson upper bound 31.1%, cumulative <strong>0/57</strong> across 13 post-v7.3.1 cohorts), <strong>6/7</strong> core positives (sharp step &amp; noiseless hinge <code>t0_ci_width=0.0</code>, periodic+step Grade A <code>MR k=1</code>, staircase <code>joint=staircase_multi_regime_confirmed</code>, irregular RW vol boxcar <code>[101, 197]</code>, short <code>n=38</code> stream <code>MR k=1</code>), <strong>1/1</strong> weak-step boundary stress probe (<code>t0_ci_width=10.05</code>), and <strong>1 transparently preserved miss</strong> (<code>h14_pos_11_boxcar_5break_dense</code>: single Grade A <code>level_shift</code>, <code>MR k=0</code> because an equally spaced 3-cycle square wave matches a stationary harmonic spectrum).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Holdout Series (v8.0.0)</th>
+          <th>Role</th>
+          <th>Grade &amp; Detector</th>
+          <th>Criterion</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(h800_rows)}
       </tbody>
     </table>
   </section>
@@ -701,7 +742,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 
   <section>
     <h2>External Human-Annotated TCPD Benchmark (Alan Turing Institute, N = 32 Series)</h2>
-    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated unmodified (<code>mode="fast"</code>, zero retuning) across all 32 datasets bundled in <a href="https://github.com/alan-turing-institute/TCPD" target="_blank" rel="noopener">alan-turing-institute/TCPD</a> (5 human annotators per series, official <code>f_measure</code> at <code>margin = 5</code> and <code>covering</code> metrics from <em>van den Burg &amp; Williams 2020</em>). <code>UNIVERSAL_LOG v7.9.3</code> achieves the highest precision (<strong>0.974</strong> Multi-Regime; <strong>1.000</strong> Single A/B) and <strong>0/2</strong> false alarms on unanimous zero-change controls (<code>bank</code>, <code>quality_control_5</code>, vs 1/2 for all L2 methods), outperforming <code>PELT-RBF</code> in mean F1 (<strong>0.721</strong> vs <strong>0.701</strong>) with parsimonious <code>0.41</code> breaks/series and conservative recall (<code>0.607</code> vs <code>0.649–0.733</code>).</p>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated unmodified (<code>mode="fast"</code>, zero retuning) across all 32 datasets bundled in <a href="https://github.com/alan-turing-institute/TCPD" target="_blank" rel="noopener">alan-turing-institute/TCPD</a> (5 human annotators per series, official <code>f_measure</code> at <code>margin = 5</code> and <code>covering</code> metrics from <em>van den Burg &amp; Williams 2020</em>). <code>UNIVERSAL_LOG v8.0.0</code> preserves the highest precision (<strong>0.974</strong> Multi-Regime; <strong>1.000</strong> Single A/B) and <strong>0/2</strong> false alarms on unanimous zero-change controls (<code>bank</code>, <code>quality_control_5</code>, vs 1/2 for all L2 methods and <code>BOCPD</code>), outperforming both <code>PELT-RBF</code> (<code>0.701</code>) and <code>BOCPD</code> (<code>0.701</code>) in mean F1 (<strong>0.721</strong>) with parsimonious <code>0.41</code> breaks/series and conservative recall (<code>0.607</code> vs <code>0.649–0.808</code>).</p>
     <table>
       <thead>
         <tr>
@@ -723,7 +764,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
 
   <section>
     <h2>Second External Streaming Benchmark (<code>numenta/NAB</code>, MIT, N = 18 Official Streams)</h2>
-    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated unmodified (<code>mode="fast"</code>, zero retuning) directly on raw uncompressed CSV streams across 3 complete <a href="https://github.com/numenta/NAB" target="_blank" rel="noopener">numenta/NAB</a> folders (<code>artificialNoAnomaly</code> [5], <code>artificialWithAnomaly</code> [6], <code>realKnownCause</code> [7], 25 labeled windows). Single-threshold <strong>Grade A/B</strong> achieves <strong>0/5 (0.0%)</strong> null false alarms and <strong>1/1 (100.0%)</strong> break precision, whereas <code>Multi-Regime v7.9.3</code> fires 10 breaks across periodic diurnal waves (vs 84 for L2 and 110 for <code>BOCPD</code>) — explicitly motivating diurnal periodicity handling in <code>v8.0.0</code>.</p>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated unmodified (<code>mode="fast"</code>, zero retuning) directly on raw uncompressed CSV streams across 3 complete <a href="https://github.com/numenta/NAB" target="_blank" rel="noopener">numenta/NAB</a> folders (<code>artificialNoAnomaly</code> [5], <code>artificialWithAnomaly</code> [6], <code>realKnownCause</code> [7], 25 labeled windows). With <code>v8.0.0</code> regular-grid spectral periodic immunity (<code>dom_frac &ge; 0.50</code>), <code>Multi-Regime v8.0.0</code> drops diurnal null false alarms from <code>3/5 (60.0%, 10 brks)</code> in <code>v7.9.3</code> to <strong>0/5 (0.0%, 0 brks)</strong> vs <strong>84</strong> for <code>Binseg-L2</code>/<code>PELT-L2</code> and <strong>110</strong> for <code>BOCPD</code>, while improving window recall to <strong>7/25 (28.0%)</strong>, precision to <strong>9/21 (42.9%)</strong>, and window F1 to <strong>0.339</strong> (and Single Grade A/B stays <strong>0/5 (0.0%)</strong> null FPR, <strong>1/1 (100.0%)</strong> precision).</p>
     <table>
       <thead>
         <tr>
@@ -742,7 +783,7 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   </section>
 
   <footer>
-    <strong>Scientific Non-Claims &amp; Scope (v7.9.3):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. In <code>v7.9.3</code>, <code>detect_multi_regime()</code> evaluates physical-axis local linear continuity + span <em>H</em><sub>0,quad</sub> curvature and uses pipeline-matched raw-to-volatility surrogates (<code>vol_arima_0_1_0</code> / <code>vol_arima_1_1_0</code> / <code>vol_ar1</code>) when <code>volatility_shift</code> is active (0/6 false MR breaks on the 13th blind holdout; equal-jump monotonic staircases confirm all breaks in <code>multi_regime</code> while single-threshold <code>level_shift</code> stays conservatively Grade C). Physical-axis <code>two_lines_x</code> detrending in <code>within_regime_ar1()</code> uses centering and an IEEE-754 relative roundoff floor; strictly past-only <code>walk_forward()</code> invariance holds for a fixed retained-observation count and split boundaries (mutating future finite values leaves finished splits bit-for-bit identical; introducing future <code>NaN</code>s dropped upfront shrinks <em>n</em> and shifts split edges); L7 motif selection freezes boundaries and pairs strictly on pre-holdout segments. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> · Concept DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · v7.9.3 DOI: <a href="https://doi.org/10.5281/zenodo.24702881">10.5281/zenodo.24702881</a> · Repository: <a href="{repo}">{repo}</a>.
+    <strong>Scientific Non-Claims &amp; Scope (v8.0.0):</strong> UNIVERSAL_LOG is a threshold and multi-regime detection and falsification instrument. It is NOT causal proof, NOT a medical diagnosis, and NOT financial advice. In <code>v8.0.0</code> (<code>develop</code>), <code>bootstrap_ci_t0()</code> quantifies threshold-location uncertainty around physical-axis OLS/<code>two_lines_x</code> residuals with an IEEE-754 zero-residual floor; <code>detect_multi_regime()</code> suppresses stationary regular-grid harmonics (<code>0/5</code> NAB NoAnomaly; explicit square-wave caveat on equally spaced &ge;3-cycle alternations such as <code>h14_pos_11</code>), supports <code>n&ge;28</code> and <code>max_breaks=6</code>, and surfaces monotonic staircases via <code>joint_evidence</code>; physical-axis <em>H</em><sub>0,quad</sub> and pipeline-matched volatility surrogates (<code>vol_arima_*</code>) remain active; strictly past-only <code>walk_forward()</code> invariance holds for a fixed retained-observation count and split boundaries (mutating future finite values leaves finished splits bit-for-bit identical; introducing future <code>NaN</code>s dropped upfront shrinks <em>n</em> and shifts split edges); L7 motif selection freezes boundaries and pairs strictly on pre-holdout segments. Even a Grade A detection requires independent replication before action. MIT License · PyPI: <a href="https://pypi.org/project/universal-log-ts/">universal-log-ts</a> (latest PyPI/Zenodo prod release: <code>v7.9.3</code>, DOI <a href="https://doi.org/10.5281/zenodo.24702881">10.5281/zenodo.24702881</a>) · Concept DOI: <a href="https://doi.org/10.5281/zenodo.24637051">10.5281/zenodo.24637051</a> · Repository: <a href="{repo}">{repo}</a>.
   </footer>
 </div>
 <script>

@@ -33,7 +33,7 @@ from typing import Any, Callable, Dict, List, Tuple
 import numpy as np
 import ruptures as rpt
 
-from universal_log import detect_multi_regime
+from universal_log import __version__, detect_multi_regime
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "results" / "sota_multi_regime"
@@ -109,7 +109,7 @@ def main() -> None:
     t0 = time.perf_counter()
 
     methods = [
-        ("ul_v793_multi_regime", "UNIVERSAL_LOG v7.9.3"),
+        ("ul_multi_regime", f"UNIVERSAL_LOG v{__version__}"),
         ("pelt_rbf", "PELT-RBF (ruptures)"),
         ("window_l2", "Window-L2 (ruptures)"),
         ("binseg_l2", "Binseg-L2 (ruptures)"),
@@ -162,7 +162,7 @@ def main() -> None:
             rng = np.random.default_rng(50000 + si * 100 + rep)
             y = gen_fn(rng)
             for mkey, _ in methods:
-                if mkey == "ul_v793_multi_regime":
+                if mkey == "ul_multi_regime":
                     mr = detect_multi_regime(x240, y, seed=42 + rep)
                     bps = [bp["idx"] for bp in mr["breakpoints"]]
                 else:
@@ -198,7 +198,7 @@ def main() -> None:
             rng = np.random.default_rng(60000 + si * 100 + rep)
             y = gen_fn(rng)
             for mkey, _ in methods:
-                if mkey == "ul_v793_multi_regime":
+                if mkey == "ul_multi_regime":
                     mr = detect_multi_regime(x300, y, seed=42 + rep)
                     bps = [bp["idx"] for bp in mr["breakpoints"]]
                 else:
@@ -250,7 +250,7 @@ def main() -> None:
 
     elapsed = round(time.perf_counter() - t0, 2)
     payload = {
-        "version": "v7.9.3",
+        "version": f"v{__version__}",
         "elapsed_seconds": elapsed,
         "summary": summary_rows,
         "null_per_regime": null_per_regime,
@@ -259,7 +259,7 @@ def main() -> None:
     (OUT_DIR / "sota_multi_regime_summary.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     md = [
-        "# Multi-Regime SOTA Benchmark — `UNIVERSAL_LOG v7.9.3` vs `ruptures` (`PELT` / `Binseg` / `Window`)",
+        f"# Multi-Regime SOTA Benchmark — `UNIVERSAL_LOG v{__version__}` vs `ruptures` (`PELT` / `Binseg` / `Window`)",
         "",
         f"- **Evaluated:** `160` null trajectories (`8` processes × `20`) + `80` multi-/single-regime signal trajectories (`4` regimes × `20`) in `{elapsed}s`",
         "",

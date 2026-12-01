@@ -1,10 +1,10 @@
-UNIVERSAL_LOG v7.6.0-universal — Universal Threshold & Falsification Report
+UNIVERSAL_LOG v8.0.0-universal — Universal Threshold & Falsification Report
 Control: Temperature | Target: Magnetization | n = 100 | Fluxes: 4
 Grade: C — weak evidence — do not base decisions on this threshold
 Reasons: strong monotonic trend Spearman rho=-1.00 (detector=level_shift) — break threshold may reflect smooth trend rather than discrete shift
-Threshold T0 (level_shift): Temperature = 2.379 | effect_d = -4.914 CI95% [-7.974, -3.697] | p_screen = 0.0050 | p_refined = 0.0010 | p_raw[target_permutation_scan] = 0.0010 | p_holm(m=4) = 0.0020
+Threshold T0 (level_shift): Temperature = 2.379 CI95% [2.379, 2.379] | effect_d = -4.914 CI95% [-7.974, -3.697] | p_screen = 0.0050 | p_refined = 0.0010 | p_raw[target_permutation_scan] = 0.0010 | p_holm(m=4) = 0.0030
 Pre/Post (mean): pre_stat = 0.659 | post_stat = 0.3189
-Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.001999000499750125
+Direction L1: down | Regime L3: transition | Signal L4: strong | p_channel_adjusted = 0.0029985007496251873
 L5 roughness contrast around T0 (58/42 pts, 10 dimension estimators):
   TwoNN                   : left=3.0745  right=1.6172  delta=-1.4573
   LocalPCA                : left=1.0451  right=1.8872  delta=+0.8421
@@ -14,10 +14,13 @@ L5 roughness contrast around T0 (58/42 pts, 10 dimension estimators):
   Higuchi                 : left=1.3643  right=1.6762  delta=+0.3118
   BoxCounting             : left=1.1700  right=1.3585  delta=+0.1885
   PCA_Participation       : left=1.0603  right=1.1868  delta=+0.1265
-Evaluated channels (m=4): level=2.37879 (d=-4.91, p_adj=0.0020) | jump=2.37879 (d=-3.47, p_adj=0.6567) | slope=2.10606 (t=-19.17, p_adj=0.0020) | vol=2.22727 (d=1.44, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
-Multivariate composite: Temperature = 2.379 | composite_d = 3.640 | p = 0.0100
+Evaluated channels (m=4): level=2.37879 (d=-4.91, p_adj=0.0030) | jump=2.37879 (d=-3.47, p_adj=0.6965) | slope=2.10606 (t=-19.17, p_adj=0.0100) | vol=2.22727 (d=1.44, p_adj=0.0020) | deseas=N/A (d=nan, p_adj=nan)
+Multivariate composite: Temperature = 2.379 | composite_d = 3.640 | p_perm = 0.0050 | p_surr = 0.0100 | verdict = multivariate_break_confirmed
+Multi-regime (v7.7.0+): no_multi_regime_evidence (0 breaks, 1 regimes, periodic_guard=False): []
+Joint evidence status: multivariate_confirmed
 Multi-threshold segmentation (3 breaks): [1.879, 2.379, 2.545]
-Walk-forward F1: 1.0 (conservative: 1.0) | Multi-window stability: 1.0
+Walk-forward persistence (strictly causal, past-only detector/window/refit): 1.0 (voted=4, abstained=0, conservative=1.0) | Multi-window stability: 1.0
 Rename invariance: True (P3)
-Manifest: sha256=058f8abfcbe7f4b5... seed=42 mode=fast elapsed=3.13s
+Axis regularity: regular (dt_cv=0.000, dt_ratio=1.00, slope_units=per_unit_Temperature)
+Manifest: sha256=058f8abfcbe7f4b5... values_sha256=ef51ddc108465ce6... seed=42 mode=fast elapsed=1.62s
 Limits: detection + falsification only. Independent replication required before action.
