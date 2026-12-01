@@ -5,14 +5,14 @@ from __future__ import annotations
 
 from .config import MODE_PRESETS, VERSION, VERSION_MASTER, UniversalConfig
 from .data import UniversalDataset, demo_dataset, generate_example_csv, load_universal_dataset
-from .detection import scan_multivariate_channels
+from .detection import bootstrap_ci_t0, scan_multivariate_channels
 from .falsification import detect_multi_regime, grade_evidence
 from .pipeline import analyze
 from .prediction import predict_universal
 from .regression import run_regression_tests
 from .report_html import render_html_report
 
-__version__ = "7.9.3"
+__version__ = "8.0.0"
 
 __all__ = [
     "VERSION",
@@ -24,6 +24,7 @@ __all__ = [
     "demo_dataset",
     "generate_example_csv",
     "analyze",
+    "bootstrap_ci_t0",
     "detect_multi_regime",
     "scan_multivariate_channels",
     "predict_universal",

@@ -42,6 +42,7 @@ from .detection import (
     _local_linear_stats_vec,
     _scan_max_d,
     _volatility_deviation_series,
+    bootstrap_ci_t0,
     cascade_5_thresholds,
     detect_multiple_thresholds,
     scan_multivariate_channels,
@@ -608,6 +609,41 @@ def analyze(
         mt_tgt = des_mt[0] if des_mt is not None else ds.target
     else:
         mt_ctrl, mt_tgt = ds.control, ds.target
+
+    if best.get("status") == "ok":
+        t0_det = str(best.get("detector", "level_shift"))
+        t0_ctrl, t0_tgt = (
+            (mt_ctrl, mt_tgt)
+            if t0_det in ("volatility_shift", "deseasonalized_shift")
+            else (ds.control, ds.target)
+        )
+        t0_idx = (
+            int(max(cfg.min_group, min(len(t0_tgt) - cfg.min_group, int(best["idx"]) - 1)))
+            if t0_det == "volatility_shift"
+            else int(best["idx"])
+        )
+        t0_seed = int.from_bytes(bytes.fromhex(ds.values_hash[:8]), "little") ^ int(cfg.seed)
+        t0_ci = bootstrap_ci_t0(
+            t0_ctrl,
+            t0_tgt,
+            idx=t0_idx,
+            window=int(best.get("window_used", w_sm)),
+            detector=t0_det,
+            min_group=cfg.min_group,
+            n_boot=cfg.n_bootstrap,
+            seed=t0_seed,
+        )
+        if t0_ci.get("status") == "ok":
+            best.update(
+                {
+                    "t0_ci_low": t0_ci["t0_ci_low"],
+                    "t0_ci_high": t0_ci["t0_ci_high"],
+                    "t0_ci_std": t0_ci["t0_ci_std"],
+                    "t0_ci_width": t0_ci["t0_ci_width"],
+                    "t0_ci_n_boot": t0_ci["t0_ci_n_boot"],
+                    "t0_ci_method": t0_ci["t0_ci_method"],
+                }
+            )
     multi_thresholds = detect_multiple_thresholds(
         mt_ctrl,
         mt_tgt,
@@ -661,6 +697,47 @@ def analyze(
     wf = walk_forward(ds, best, cfg)
     levels = level_universal(ds, best, cascade, est_by_flux, cfg, falsif=falsif)
     grade = grade_evidence(best, falsif, wf, cfg)
+
+    mr_bps_je = multi_regime.get("breakpoints", []) if isinstance(multi_regime, dict) else []
+    mr_k_je = int(multi_regime.get("n_breaks", 0)) if isinstance(multi_regime, dict) else 0
+    mr_signs_je = [
+        1 if float(bp.get("cohen_d", 0.0)) >= 0.0 else -1
+        for bp in mr_bps_je
+        if bp.get("cohen_d") is not None
+    ]
+    staircase_confirmed = (
+        mr_k_je >= 2
+        and len(mr_signs_je) >= 2
+        and len(set(mr_signs_je)) == 1
+        and grade["grade"] in ("C", "D")
+    )
+    mv_conf_je = (
+        isinstance(multivariate_scan, dict)
+        and multivariate_scan.get("verdict") == "multivariate_break_confirmed"
+    )
+    if grade["grade"] in ("A", "B"):
+        overall_je = "discrete_threshold_confirmed"
+    elif staircase_confirmed:
+        overall_je = "staircase_multi_regime_confirmed"
+    elif mr_k_je >= 1:
+        overall_je = "multi_regime_confirmed"
+    elif mv_conf_je:
+        overall_je = "multivariate_confirmed"
+    else:
+        overall_je = "no_confirmed_break"
+    joint_evidence = {
+        "single_grade": grade["grade"],
+        "multi_regime_n_breaks": mr_k_je,
+        "multivariate_confirmed": bool(mv_conf_je),
+        "staircase_multi_regime": bool(staircase_confirmed),
+        "overall_status": overall_je,
+        "note": (
+            "Equal-jump or monotonic staircase confirmed across >= 2 regimes by detect_multi_regime() "
+            "while single-cut level_shift remains conservatively Grade C/D."
+            if staircase_confirmed
+            else "Single-threshold Grade A-D remains independent and unmodified by secondary multi-regime/MV channels."
+        ),
+    }
 
     # Column-rename invariance check (P3)
     rename_ok: Optional[bool] = None
@@ -754,6 +831,7 @@ def analyze(
         "falsification": falsif,
         "walk_forward": wf,
         "grade": grade,
+        "joint_evidence": joint_evidence,
         "estimators_by_flux": est_by_flux,
         "estimator_validation_by_flux": validation_by_flux,
         "prediction_metadata": {
@@ -798,6 +876,8 @@ def analyze(
                 "pre_stat": best.get("pre_stat"),
                 "post_stat": best.get("post_stat"),
                 "control_value": best["control_value"],
+                "t0_ci_low": best.get("t0_ci_low"),
+                "t0_ci_high": best.get("t0_ci_high"),
                 "cohen_d": best["cohen_d"],
                 "ci_low": best.get("cohen_d_ci_low"),
                 "ci_high": best.get("cohen_d_ci_high"),
@@ -824,6 +904,8 @@ def analyze(
                     "pre_stat": None,
                     "post_stat": None,
                     "control_value": v.get("control_value"),
+                    "t0_ci_low": None,
+                    "t0_ci_high": None,
                     "cohen_d": None,
                     "ci_low": None,
                     "ci_high": None,
@@ -864,8 +946,15 @@ def analyze(
             stat_label = stat_kind
         pre_s_val = best.get("pre_stat")
         post_s_val = best.get("post_stat")
+        t0_lo_v = best.get("t0_ci_low")
+        t0_hi_v = best.get("t0_ci_high")
+        t0_ci_str = (
+            f" CI95% [{float(t0_lo_v):.4g}, {float(t0_hi_v):.4g}]"
+            if (t0_lo_v is not None and t0_hi_v is not None and math.isfinite(float(t0_lo_v)) and math.isfinite(float(t0_hi_v)))
+            else ""
+        )
         lines.append(
-            f"Threshold T0 ({best.get('detector', 'level_shift')}): {ds.control_name} = {best['control_value']:.4g} | "
+            f"Threshold T0 ({best.get('detector', 'level_shift')}): {ds.control_name} = {best['control_value']:.4g}{t0_ci_str} | "
             f"effect_d = {best['cohen_d']:.3f} CI95% [{best.get('cohen_d_ci_low'):.3f}, {best.get('cohen_d_ci_high'):.3f}] | "
             f"p_screen = {p_scr_str} | p_refined = {p_ref_str} | p_raw[{null_name}] = {p_raw_val:.4f} | p_holm(m={n_fam_val}) = {p_adj_val:.4f}"
         )
@@ -933,8 +1022,9 @@ def analyze(
         mr_vals = ", ".join(f"{b['control_value']:.4g} (d={b['cohen_d']:+.2f}, p_surr={b['p_surrogate_holm']:.4f})" for b in mr_bps)
         lines.append(
             f"Multi-regime (v7.7.0+): {multi_regime.get('verdict')} ({multi_regime.get('n_breaks', 0)} breaks, "
-            f"{multi_regime.get('n_regimes', 1)} regimes): [{mr_vals}]"
+            f"{multi_regime.get('n_regimes', 1)} regimes, periodic_guard={multi_regime.get('periodic_deseasonalized', False)}): [{mr_vals}]"
         )
+    lines.append(f"Joint evidence status: {joint_evidence['overall_status']}")
     if multi_thresholds.get("n_thresholds", 0) > 1:
         mt_vals = ", ".join(f"{t['control_value']:.4g}" for t in multi_thresholds["thresholds"])
         lines.append(f"Multi-threshold segmentation ({multi_thresholds['n_thresholds']} breaks): [{mt_vals}]")

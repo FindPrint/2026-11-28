@@ -71,6 +71,8 @@ def _series_svg(
     cascade_marks: List[Tuple[str, float]],
     mean_pre: Optional[float] = None,
     mean_post: Optional[float] = None,
+    t0_ci_low: Optional[float] = None,
+    t0_ci_high: Optional[float] = None,
     stroke_color: str = "#1d4ed8",
 ) -> str:
     mask = np.isfinite(ctrl) & np.isfinite(vals)
@@ -163,9 +165,17 @@ def _series_svg(
             )
 
     t0_svg = ""
+    if _is_finite(t0_ci_low) and _is_finite(t0_ci_high) and float(t0_ci_high) > float(t0_ci_low):
+        xlo = max(pad_l, min(width - pad_r, sx(float(t0_ci_low))))
+        xhi = max(pad_l, min(width - pad_r, sx(float(t0_ci_high))))
+        if xhi > xlo:
+            t0_svg += (
+                f"<rect x='{xlo:.1f}' y='{pad_t:.1f}' width='{(xhi - xlo):.1f}' height='{ph:.1f}' "
+                f"fill='#dc2626' fill-opacity='0.09' stroke='#fca5a5' stroke-width='0.8' stroke-dasharray='2,2'/>"
+            )
     if _is_finite(t0_val) and xmin <= float(t0_val) <= xmax:
         xt0 = sx(float(t0_val))
-        t0_svg = (
+        t0_svg += (
             f"<line x1='{xt0:.1f}' y1='{(pad_t - 4):.1f}' x2='{xt0:.1f}' y2='{(height - pad_b):.1f}' "
             f"stroke='#dc2626' stroke-width='2.3'/>"
             f"<rect x='{min(width - pad_r - 92, max(pad_l, xt0 - 46)):.1f}' y='4' width='92' height='19' rx='4' fill='#dc2626'/>"
@@ -329,6 +339,8 @@ def render_html_report(
         cascade_marks=cascade_marks,
         mean_pre=scan.get("mean_pre") if detector == "level_shift" else None,
         mean_post=scan.get("mean_post") if detector == "level_shift" else None,
+        t0_ci_low=scan.get("t0_ci_low"),
+        t0_ci_high=scan.get("t0_ci_high"),
         stroke_color="#1d4ed8",
     )
 
@@ -348,6 +360,8 @@ def render_html_report(
                 cascade_marks=cascade_marks,
                 mean_pre=scan.get("mean_pre"),
                 mean_post=scan.get("mean_post"),
+                t0_ci_low=scan.get("t0_ci_low"),
+                t0_ci_high=scan.get("t0_ci_high"),
                 stroke_color="#0f766e",
             )
 
@@ -693,7 +707,7 @@ def render_html_report(
 
   <section class="kpi-grid">
     <div class="kpi"><div class="kpi-label">Primary Detector</div><div class="kpi-val">{_esc(detector)}</div><div class="kpi-sub">status: {_esc(scan.get('status'))} &middot; {_esc(scan.get('stat_kind', 'mean'))}</div></div>
-    <div class="kpi"><div class="kpi-label">Threshold T0</div><div class="kpi-val">{_fmt(t0_val, '.4g')}</div><div class="kpi-sub">idx = {_esc(scan.get('idx', 'N/A'))}</div></div>
+    <div class="kpi"><div class="kpi-label">Threshold T0</div><div class="kpi-val">{_fmt(t0_val, '.4g')}</div><div class="kpi-sub">idx = {_esc(scan.get('idx', 'N/A'))} &middot; CI95% [{_fmt(scan.get('t0_ci_low'), '.4g')}, {_fmt(scan.get('t0_ci_high'), '.4g')}]</div></div>
     <div class="kpi"><div class="kpi-label">Effect Size</div><div class="kpi-val">{_fmt(scan.get('cohen_d'), '.3f')}</div><div class="kpi-sub">CI95% [{_fmt(scan.get('cohen_d_ci_low'), '.3f')}, {_fmt(scan.get('cohen_d_ci_high'), '.3f')}]</div></div>
     <div class="kpi"><div class="kpi-label">p Holm (m={_esc(scan.get('n_channels_family', 1))})</div><div class="kpi-val">{_fmt(scan.get('p_channel_adjusted', scan.get('p_scan_null')), '.4f')}</div><div class="kpi-sub">p_screen={_fmt(scan.get('p_screen'), '.4f')} &middot; p_refined={_fmt(scan.get('p_refined'), '.4f')} ({_esc(scan.get('null_model', 'N/A'))})</div></div>
     <div class="kpi"><div class="kpi-label">Walk-Forward Persistence</div><div class="kpi-val">{_fmt(wf.get('persistence_rate', wf.get('mean_f1')), '.3f')}</div><div class="kpi-sub">strictly causal (past-only) &middot; conservative = {_fmt(wf.get('persistence_rate_conservative', wf.get('mean_f1_conservative')), '.3f')} (voted={_esc(wf.get('n_voted', wf.get('n_splits_used', 0)))}, abst={_esc(wf.get('n_abstained', wf.get('n_abstentions', 0)))})</div></div>

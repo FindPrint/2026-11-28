@@ -1,0 +1,167 @@
+{
+  "protocol_version": "v8.0.0",
+  "package_version_at_freeze": "8.0.0",
+  "frozen_utc": "2026-12-01T02:45:25.508995+00:00",
+  "n_csvs": 14,
+  "entries": [
+    {
+      "id": "h14_neg_01_periodic_diurnal_pure",
+      "role": "NEG-PERIODIC",
+      "seed": 99401,
+      "criterion": "neg_periodic_mr0",
+      "expected": "Grade C/D (NOT A/B), periodic_deseasonalized=True AND multi_regime n_breaks=0",
+      "description": "Unseen pure multi-harmonic diurnal curve (period=24, n=720)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_neg_01_periodic_diurnal_pure.csv"
+    },
+    {
+      "id": "h14_neg_02_periodic_square_wave",
+      "role": "NEG-PERIODIC-SQ",
+      "seed": 99402,
+      "criterion": "neg_periodic_mr0",
+      "expected": "Grade C/D (NOT A/B), periodic_deseasonalized=True AND multi_regime n_breaks=0",
+      "description": "Unseen periodic square wave with Gaussian noise (period=36, n=540)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_neg_02_periodic_square_wave.csv"
+    },
+    {
+      "id": "h14_neg_03_cadence5x_line_offset",
+      "role": "NEG-CADENCE",
+      "seed": 99403,
+      "criterion": "neg_cadence_irreg_mr0",
+      "expected": "Grade C/D (NOT A/B), axis_regularity=irregular, multi_regime n_breaks=0",
+      "description": "Unseen 5x cadence-jump constant linear slope + 1e6 offset (n=240)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_neg_03_cadence5x_line_offset.csv"
+    },
+    {
+      "id": "h14_neg_04_pow15_exp_lownoise",
+      "role": "NEG-CURVATURE",
+      "seed": 99404,
+      "criterion": "neg_not_ab_mr0",
+      "expected": "Grade C/D (NOT A/B) AND multi_regime n_breaks=0",
+      "description": "Unseen exponential-spacing low-noise smooth convex u^1.5 curve (n=240)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_neg_04_pow15_exp_lownoise.csv"
+    },
+    {
+      "id": "h14_neg_05_arima110_irreg",
+      "role": "NEG-ARIMA",
+      "seed": 99405,
+      "criterion": "neg_not_ab_mr0",
+      "expected": "Grade C/D (NOT A/B) AND multi_regime n_breaks=0",
+      "description": "Unseen exponential-spacing integrated ARIMA(1,1,0) phi_dy=0.55 null (n=260)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_neg_05_arima110_irreg.csv"
+    },
+    {
+      "id": "h14_neg_06_mv3_correlated_ar1",
+      "role": "NEG-MV-AR1",
+      "seed": 99406,
+      "criterion": "neg_mv_and_mr0",
+      "expected": "Grade C/D (NOT A/B), MV rejected_autocorrelated_null, multi_regime n_breaks=0",
+      "description": "Unseen 3-channel correlated AR(1) phi=0.88 (r=0.70) null (n=240)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_neg_06_mv3_correlated_ar1.csv"
+    },
+    {
+      "id": "h14_pos_07_sharp_step_tight_t0_ci",
+      "role": "POS-T0-CI",
+      "seed": 99407,
+      "criterion": "pos_step_tight_ci",
+      "true_t0": 130.0,
+      "tol": 4.0,
+      "max_ci_width": 12.0,
+      "expected": "Grade A level_shift near 130 with tight T0 CI95% width <= 12 covering T0",
+      "description": "Unseen sharp mean step (+3.5, sd=0.6) at t=130 for T0 CI tightness verification (n=260)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_07_sharp_step_tight_t0_ci.csv"
+    },
+    {
+      "id": "h14_pos_08_noiseless_hinge_offset_t0",
+      "role": "POS-IEEE-T0-CI",
+      "seed": 99408,
+      "criterion": "pos_noiseless_hinge_ci0",
+      "true_t0": 320.0,
+      "expected": "Grade B slope_break at x0=320.0 with t0_ci_width == 0.0",
+      "description": "Unseen noiseless slope hinge at x=320.0 shifted by +1e6 offset (n=240)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_08_noiseless_hinge_offset_t0.csv"
+    },
+    {
+      "id": "h14_pos_09_periodic_plus_step",
+      "role": "POS-PERIODIC-STEP",
+      "seed": 99409,
+      "criterion": "pos_periodic_step",
+      "true_t0": 240.0,
+      "expected": "Single deseasonalized_shift Grade A/B AND multi_regime k=1 near 240",
+      "description": "Unseen multi-cycle harmonic curve + discrete +5.0 step at t=240 (n=480)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_09_periodic_plus_step.csv"
+    },
+    {
+      "id": "h14_pos_10_staircase_2break_joint",
+      "role": "POS-STAIRCASE",
+      "seed": 99410,
+      "criterion": "pos_staircase_joint",
+      "expected": "MR k=2 at [100, 200] AND joint_evidence=staircase_multi_regime_confirmed",
+      "description": "Unseen equal-jump 2-break staircase at idx 100 & 200 across 3.5x cadence jump (n=300)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_10_staircase_2break_joint.csv"
+    },
+    {
+      "id": "h14_pos_11_boxcar_5break_dense",
+      "role": "POS-MR-5BREAK",
+      "seed": 99411,
+      "criterion": "pos_mr5_dense",
+      "expected": "MR exact k=5 near [70, 140, 210, 280, 350]",
+      "description": "Unseen 5-break alternating regime stream (n=420) exercising v8.0.0 max_breaks=6",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_11_boxcar_5break_dense.csv"
+    },
+    {
+      "id": "h14_pos_12_vol_boxcar_irreg",
+      "role": "POS-VOL-MR",
+      "seed": 99412,
+      "criterion": "pos_vol_mr2",
+      "expected": "volatility_shift, MR k=2 near [100, 200] using vol_* surrogates",
+      "description": "Unseen 2-break RW volatility boxcar [100, 200] on 4x irregular grid (n=300)",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_12_vol_boxcar_irreg.csv"
+    },
+    {
+      "id": "h14_pos_13_short_step_n38",
+      "role": "POS-SHORT-MR",
+      "seed": 99413,
+      "criterion": "pos_short_mr1",
+      "expected": "MR k=1 near idx 19 on short n=38 stream",
+      "description": "Unseen short n=38 discrete shift (+4.0 at idx 19) exercising v8.0.0 n<72 seg_min",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_pos_13_short_step_n38.csv"
+    },
+    {
+      "id": "h14_probe_14_weak_step_t0_ci",
+      "role": "POS-BOUNDARY",
+      "seed": 99414,
+      "criterion": "probe_weak_ci_wider",
+      "expected": "t0_ci covers T0 and t0_ci_width > sharp h14_pos_07 width (uncertainty calibration)",
+      "description": "Weak SNR=1.4 step probing wider bootstrap T0 localization CI than sharp h14_pos_07",
+      "control": "t",
+      "target": "y",
+      "csv": "datasets_holdout_v800/h14_probe_14_weak_step_t0_ci.csv"
+    }
+  ]
+}

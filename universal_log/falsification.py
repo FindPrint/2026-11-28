@@ -1387,19 +1387,20 @@ def detect_multi_regime(
     min_seg_len: Optional[int] = None,
     min_cohen_d: float = 1.00,
     alpha: float = 0.05,
-    max_breaks: int = 4,
+    max_breaks: int = 6,
     n_perm: int = 250,
     n_surrogates: int = 300,
     seed: int = 42,
     raw_target_for_volatility: Optional[Any] = None,
     raw_control_for_volatility: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Calibrated falsified multi-regime detector (v7.7.0, hardened in v7.9.3).
+    """Calibrated falsified multi-regime detector (v7.7.0, hardened v7.9.3, periodic guard v8.0.0).
 
     Two-pass domain-free algorithm (P1-P7):
     1. Pass 1 (Candidate Proposal): Top-down binary segmentation proposing up to
        ``max_breaks`` interior splits passing local scan-corrected permutation tests
-       and minimum effect size ``min_cohen_d``.
+       and minimum effect size ``min_cohen_d`` (after removing dominant narrowband
+       multi-cycle periodic modes when ``dom_frac >= 0.50`` on regular grids).
     2. Pass 2 (Iterative Adjacent-Regime Surrogate Pruning): Each candidate breakpoint
        ``c_j`` is evaluated strictly on its isolated two-regime span ``[c_{j-1}, c_{j+1})``
        (uncontaminated by neighboring breaks) using:
@@ -1434,11 +1435,27 @@ def detect_multi_regime(
             vol_raw_y = r_y
             vol_raw_x = r_x
 
-    seg_min = (
-        int(max(2 * min_group + 2, min_seg_len))
-        if min_seg_len is not None
-        else int(max(24, min(60, n // 8)))
-    )
+    periodic_deseasonalized = False
+    fundamental_fft_bin: Optional[int] = None
+    dominant_power_fraction: Optional[float] = None
+    if vol_raw_y is None and n >= 24:
+        diffs = np.diff(x)
+        med_d = float(np.median(diffs)) if len(diffs) else 0.0
+        regular_x = len(diffs) >= 3 and med_d > 0.0 and float(np.max(np.abs(diffs - med_d))) / med_d <= 0.25
+        if regular_x:
+            des_info = _deseasonalize_fft_dominant(y, min_dom_frac=0.50)
+            if des_info is not None:
+                y = np.asarray(des_info[0], dtype=float)
+                periodic_deseasonalized = True
+                dominant_power_fraction = float(des_info[1])
+                fundamental_fft_bin = int(des_info[2])
+
+    if min_seg_len is not None:
+        seg_min = int(max(2 * min_group + 2, min_seg_len))
+    elif n < 72:
+        seg_min = int(max(12, min(24, n // 3)))
+    else:
+        seg_min = int(max(24, min(60, n // 8)))
     if n < 2 * seg_min or int(max_breaks) < 1:
         return {
             "status": "insufficient_data",
@@ -1448,6 +1465,9 @@ def detect_multi_regime(
             "min_seg_len": seg_min,
             "n_candidates_proposed": 0,
             "n_candidates_pruned": 0,
+            "periodic_deseasonalized": periodic_deseasonalized,
+            "fundamental_fft_bin": fundamental_fft_bin,
+            "dominant_power_fraction": dominant_power_fraction,
             "breakpoints": [],
             "regimes": [],
         }
@@ -1731,6 +1751,9 @@ def detect_multi_regime(
         "min_cohen_d": float(min_cohen_d),
         "n_candidates_proposed": int(n_proposed),
         "n_candidates_pruned": int(n_pruned),
+        "periodic_deseasonalized": periodic_deseasonalized,
+        "fundamental_fft_bin": fundamental_fft_bin,
+        "dominant_power_fraction": dominant_power_fraction,
         "breakpoints": final_evals,
         "regimes": regimes,
     }

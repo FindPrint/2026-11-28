@@ -61,7 +61,7 @@ def read_package_version() -> str:
 
 
 def verify_latest_holdout() -> Tuple[str, str, int, int]:
-    for folder in ("datasets_holdout_v793", "datasets_holdout_v792b", "datasets_holdout_v792", "datasets_holdout_v791", "datasets_holdout_v790", "datasets_holdout_v780", "datasets_holdout_v770", "datasets_holdout_v760", "datasets_holdout_v750", "datasets_holdout_v740"):
+    for folder in ("datasets_holdout_v800", "datasets_holdout_v793", "datasets_holdout_v792b", "datasets_holdout_v792", "datasets_holdout_v791", "datasets_holdout_v790", "datasets_holdout_v780", "datasets_holdout_v770", "datasets_holdout_v760", "datasets_holdout_v750", "datasets_holdout_v740"):
         manifest_path = ROOT / folder / "HOLDOUT_MANIFEST.sha256"
         if manifest_path.exists():
             data = json.loads(manifest_path.read_text(encoding="utf-8"))

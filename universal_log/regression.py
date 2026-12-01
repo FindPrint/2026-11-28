@@ -310,6 +310,40 @@ def run_regression_tests() -> Dict[str, Any]:
             and all(str(b.get("surrogate_model", "")).startswith("vol_") for b in r_vb.get("multi_regime", {}).get("breakpoints", [])),
             f"pow={mr_pow_chk.get('n_breaks')} rw_mr={r_rw_n.get('multi_regime', {}).get('n_breaks')} vb_mr={r_vb.get('multi_regime', {}).get('n_breaks')}",
         )
+        _check(
+            "v8.0.0 bootstrap T0 localization CI present and P3 rename-invariant",
+            r_p3_a["scan"].get("t0_ci_low") is not None
+            and r_p3_a["scan"].get("t0_ci_high") is not None
+            and r_p3_a["scan"]["t0_ci_low"] == r_p3_b["scan"]["t0_ci_low"]
+            and r_p3_a["scan"]["t0_ci_high"] == r_p3_b["scan"]["t0_ci_high"]
+            and r_p3_a["scan"]["t0_ci_low"] <= r_p3_a["scan"]["control_value"] <= r_p3_a["scan"]["t0_ci_high"],
+            f"t0_ci=[{r_p3_a['scan'].get('t0_ci_low')}, {r_p3_a['scan'].get('t0_ci_high')}]",
+        )
+        t_per = np.arange(360, dtype=float)
+        y_per = 10.0 * np.sin(2.0 * np.pi * t_per / 24.0) + 2.0 * np.cos(4.0 * np.pi * t_per / 24.0)
+        mr_per = detect_multi_regime(t_per, y_per, seed=42)
+        _check(
+            "v8.0.0 multi_regime rejects pure multi-cycle periodic wave via FFT deseasonalization",
+            mr_per.get("periodic_deseasonalized") is True and mr_per.get("n_breaks") == 0,
+            f"des={mr_per.get('periodic_deseasonalized')} n_breaks={mr_per.get('n_breaks')}",
+        )
+        rng_sc = np.random.default_rng(8001)
+        idx_sc = np.arange(300, dtype=float)
+        y_sc = rng_sc.normal(0.0, 0.8, 300) + np.where(idx_sc >= 100, 3.0, 0.0) + np.where(idx_sc >= 200, 3.0, 0.0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            r_sc = analyze(pd.DataFrame({"t": idx_sc, "y": y_sc}), config=cfg, output_dir=f"{tmpdir}/sc_v8")
+        _check(
+            "v8.0.0 joint_evidence surfaces multi-regime staircase confirmation",
+            r_sc.get("multi_regime", {}).get("n_breaks") == 2
+            and r_sc.get("joint_evidence", {}).get("staircase_multi_regime") is True
+            and r_sc.get("joint_evidence", {}).get("overall_status") == "staircase_multi_regime_confirmed",
+            f"joint={r_sc.get('joint_evidence', {}).get('overall_status')}",
+        )
+        _check(
+            "v8.0.0 noiseless hinge T0 CI collapses to zero width",
+            float(r_nl["scan"].get("t0_ci_width", 1.0)) == 0.0,
+            f"width={r_nl['scan'].get('t0_ci_width')}",
+        )
 
         ok_all = all(c["passed"] for c in checks)
         print(

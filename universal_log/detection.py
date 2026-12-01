@@ -111,12 +111,19 @@ def _sliding_cohen_d_vec(target: np.ndarray, w: int) -> Tuple[np.ndarray, np.nda
     return idx, d
 
 
-def _sliding_cohen_d_batch(Y: np.ndarray, w: int) -> np.ndarray:
+def _sliding_cohen_d_batch(
+    Y: np.ndarray,
+    w: int,
+    return_argmax: bool = False,
+) -> Any:
     """O(B*n) prefix-sum batched max |Cohen's d| across B finite rows of length n."""
     arr = np.asarray(Y, dtype=float)
     b_cnt, n = arr.shape
     if n < 2 * w + 1 or w < 2 or b_cnt == 0:
-        return np.full(b_cnt, np.nan, dtype=float)
+        nan_vals = np.full(b_cnt, np.nan, dtype=float)
+        if return_argmax:
+            return nan_vals, np.full(b_cnt, -1, dtype=int)
+        return nan_vals
 
     xc = arr - np.mean(arr, axis=1, keepdims=True)
     cs1 = np.zeros((b_cnt, n + 1), dtype=float)
@@ -145,8 +152,12 @@ def _sliding_cohen_d_batch(Y: np.ndarray, w: int) -> np.ndarray:
         abs_d = np.abs(d)
         all_nan = np.all(~np.isfinite(abs_d), axis=1)
         safe = np.where(np.isfinite(abs_d), abs_d, -1.0)
-        out = np.max(safe, axis=1)
+        best_pos = np.argmax(safe, axis=1)
+        out = safe[np.arange(b_cnt), best_pos]
         out = np.where(all_nan, np.nan, out)
+        best_idx = np.where(all_nan, -1, idx[best_pos])
+    if return_argmax:
+        return out, best_idx
     return out
 
 
@@ -229,12 +240,16 @@ def _local_linear_stats_batch(
     w: int,
     stat: str = "jump",
     control: Optional[np.ndarray] = None,
-) -> np.ndarray:
+    return_argmax: bool = False,
+) -> Any:
     """O(B*n) prefix-sum batched max |d_jump| or max |t_slope| across B finite rows on physical x."""
     arr = np.asarray(Y, dtype=float)
     b_cnt, n = arr.shape
     if n < 2 * w + 1 or w < 4 or b_cnt == 0:
-        return np.full(b_cnt, np.nan, dtype=float)
+        nan_vals = np.full(b_cnt, np.nan, dtype=float)
+        if return_argmax:
+            return nan_vals, np.full(b_cnt, -1, dtype=int)
+        return nan_vals
 
     u, _ = _normalized_control_axis(n, control)
     yc = arr - np.mean(arr, axis=1, keepdims=True)
@@ -282,7 +297,11 @@ def _local_linear_stats_batch(
         u_cut = u[idx][None, :]
         jump = (a_coef[:, ir] + b_coef[:, ir] * u_cut) - (a_coef[:, il] + b_coef[:, il] * u_cut)
         vals = np.abs(jump / sd)
-    return np.max(vals, axis=1)
+    best_pos = np.argmax(vals, axis=1)
+    max_vals = vals[np.arange(b_cnt), best_pos]
+    if return_argmax:
+        return max_vals, idx[best_pos]
+    return max_vals
 
 
 def _scan_max_d(
@@ -524,6 +543,93 @@ def scan_threshold(
         "p_scan_null_median_abs_d": float(p_scan_null_med),
         "p_scan_null_p95_abs_d": float(p_scan_null_p95),
         "cohen_d_global": float(d_global),
+    }
+
+
+def bootstrap_ci_t0(
+    control: Any,
+    target: Any,
+    idx: int,
+    window: int = 80,
+    detector: str = "level_shift",
+    min_group: int = 4,
+    n_boot: int = 100,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> Dict[str, Any]:
+    """Within-regime residual block-bootstrap confidence interval for threshold location T0."""
+    x_raw = np.asarray(control, dtype=float)
+    y_raw = np.asarray(target, dtype=float)
+    good = np.isfinite(x_raw) & np.isfinite(y_raw)
+    x = x_raw[good]
+    y = y_raw[good]
+    n = len(y)
+    if n < 2 * min_group + 4:
+        return {"status": "insufficient_data"}
+
+    cut = int(max(min_group, min(n - min_group, int(idx))))
+    min_w = 4 if detector in ("detrended_jump", "slope_break") else max(2, int(min_group))
+    w = int(max(min_w, min(int(window), max(min_w, n // 3))))
+    if n < 2 * w + 2:
+        w = max(min_w, (n - 2) // 2)
+    if n < 2 * w + 1:
+        return {"status": "insufficient_data"}
+
+    u, _ = _normalized_control_axis(n, x)
+    if detector in ("detrended_jump", "slope_break"):
+        c_l = np.polyfit(u[:cut], y[:cut], 1) if len(np.unique(u[:cut])) >= 2 else [0.0, float(np.mean(y[:cut]))]
+        c_r = np.polyfit(u[cut:], y[cut:], 1) if len(np.unique(u[cut:])) >= 2 else [0.0, float(np.mean(y[cut:]))]
+        hat_l = np.polyval(c_l, u[:cut])
+        hat_r = np.polyval(c_r, u[cut:])
+    else:
+        hat_l = np.full(cut, float(np.mean(y[:cut])), dtype=float)
+        hat_r = np.full(n - cut, float(np.mean(y[cut:])), dtype=float)
+
+    res_l = y[:cut] - hat_l
+    res_r = y[cut:] - hat_r
+    t0_val = float(x[cut])
+    y_ref_scale = max(float(np.std(y)), float(np.max(np.abs(y))), 1.0)
+    eps_floor = 1000.0 * float(np.finfo(float).eps) * y_ref_scale
+    if float(np.max(np.abs(res_l))) <= eps_floor and float(np.max(np.abs(res_r))) <= eps_floor:
+        return {
+            "status": "ok",
+            "t0_ci_low": t0_val,
+            "t0_ci_high": t0_val,
+            "t0_ci_std": 0.0,
+            "t0_ci_width": 0.0,
+            "t0_ci_n_boot": int(max(40, min(120, int(n_boot)))),
+            "t0_ci_method": "within_regime_residual_block_bootstrap",
+        }
+
+    b_cnt = int(max(40, min(120, int(n_boot))))
+    bl = int(max(2, min(8, w // 4)))
+    rng = np.random.default_rng(int(seed))
+    boot_l = hat_l[None, :] + _block_permute_batch(res_l, bl, b_cnt, rng)
+    boot_r = hat_r[None, :] + _block_permute_batch(res_r, bl, b_cnt, rng)
+    y_boot = np.hstack([boot_l, boot_r])
+
+    if detector == "slope_break":
+        _, best_indices = _local_linear_stats_batch(y_boot, w, stat="slope", control=x, return_argmax=True)
+    elif detector == "detrended_jump":
+        _, best_indices = _local_linear_stats_batch(y_boot, w, stat="jump", control=x, return_argmax=True)
+    else:
+        _, best_indices = _sliding_cohen_d_batch(y_boot, w, return_argmax=True)
+
+    valid = (best_indices >= 0) & (best_indices < n)
+    b_idx = best_indices[valid]
+    if len(b_idx) < 5:
+        return {"status": "insufficient_data"}
+
+    boot_x = x[b_idx]
+    lo, hi = np.percentile(boot_x, [100.0 * alpha / 2.0, 100.0 * (1.0 - alpha / 2.0)])
+    return {
+        "status": "ok",
+        "t0_ci_low": float(lo),
+        "t0_ci_high": float(hi),
+        "t0_ci_std": float(np.std(boot_x)),
+        "t0_ci_width": float(max(0.0, hi - lo)),
+        "t0_ci_n_boot": int(len(boot_x)),
+        "t0_ci_method": "within_regime_residual_block_bootstrap",
     }
 
 

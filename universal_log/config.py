@@ -18,8 +18,8 @@ import math
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List
 
-VERSION = "v7.9.3-universal"
-VERSION_MASTER = "v7.9.3-universal-modular-calibrated"
+VERSION = "v8.0.0-universal"
+VERSION_MASTER = "v8.0.0-universal-calibrated-ci"
 RANDOM_SEED = 42
 
 # Mathematical constants retained solely for optional harmonic ablation tests (P4).
@@ -75,8 +75,8 @@ class UniversalConfig:
     min_analyses_for_prediction: int = 5
     run_complexity_diagnostics: bool = False  # Exploratory 29 estimators + L5/L7 sliding interactions
     run_estimator_validation: bool = False
-    run_multi_regime: bool = True  # Calibrated falsified multi-regime segmentation (v7.7.0)
-    multi_regime_max_breaks: int = 4
+    run_multi_regime: bool = True  # Calibrated falsified multi-regime segmentation (v7.7.0, periodic guard v8.0.0)
+    multi_regime_max_breaks: int = 6
     detection_mode: str = "auto"  # "auto" (mean / detrended_jump / slope / vol) or "mean"
     grade_rules: Dict[str, Any] = field(
         default_factory=lambda: {
