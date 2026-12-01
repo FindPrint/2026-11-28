@@ -1,7 +1,7 @@
 # External Benchmark — Alan Turing Institute TCPD (`UNIVERSAL_LOG v7.9.3` vs `ruptures`, `N = 32` Human-Annotated Real Series)
 
 - **Source:** [`alan-turing-institute/TCPD`](https://github.com/alan-turing-institute/TCPD) (`32` in-repo JSON datasets: `31` univariate + `run_log` multivariate, `5` human annotators per series; metrics per `van den Burg & Williams 2020`, `margin = 5`, zero post-hoc tuning).
-- **Runtime:** `29.04s` (`UNIVERSAL_LOG` run with default `mode="fast"`).
+- **Runtime:** `31.17s` (`UNIVERSAL_LOG` run with default `mode="fast"`).
 
 | Method | Mean F1 (all 32) | Mean Precision | Mean Recall | Mean Covering (all 32) | Mean F1 (`n >= 30`, 29) | Mean Covering (`n >= 30`, 29) | Zero-Change FP (`bank`, `qc5`) | Mean `k` pred |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -12,6 +12,7 @@
 | **Window-L2 (ruptures, BIC)** | **0.729** | `0.860` | `0.698` | **0.665** | `0.712` | `0.671` | `1/2` | `1.56` |
 | **Binseg-L2 (ruptures, BIC)** | **0.752** | `0.843` | `0.733` | **0.677** | `0.738` | `0.685` | `1/2` | `1.84` |
 | **PELT-L2 (ruptures, BIC)** | **0.736** | `0.830` | `0.724` | **0.680** | `0.721` | `0.687` | `1/2` | `1.84` |
+| **BOCPD (Adams & MacKay 2007)** | **0.701** | `0.675` | `0.808` | **0.638** | `0.696` | `0.642` | `1/2` | `5.22` |
 
 ## Per-Series Breakdown (`32` Bundled TCPD Series)
 

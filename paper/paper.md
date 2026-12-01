@@ -132,7 +132,7 @@ In the read-only open-data PDAC cross-audit (TCGA-PAAD $n=179$, GEO GSE71729 $n=
 
 ### External Human-Annotated TCPD Benchmark (`N = 32` Official Series, Zero Retuning)
 
-To measure out-of-sample generalization on independently curated real-world time series without post-hoc tuning, we evaluated unmodified `UNIVERSAL_LOG v7.9.3` (`mode="fast"`) against `ruptures` (`BIC = 3 d \log n` on standardized series) across all **32 datasets bundled in the Alan Turing Institute TCPD benchmark** (`tests/run_tcpd_benchmark.py`: 31 univariate series plus `run_log` dim=2, 5 human annotators per series) using the exact official `f_measure` ($\text{margin} = 5$) and `covering` metrics [@vandenburg2020]:
+To measure out-of-sample generalization on independently curated real-world time series without post-hoc tuning, we evaluated unmodified `UNIVERSAL_LOG v7.9.3` (`mode="fast"`) against `ruptures` (`BIC = 3 d \log n` on standardized series) and **Bayesian Online Changepoint Detection** (`BOCPD`; exact conjugate Normal-Inverse-Gamma with MAP backtracking, hazard $\lambda=100$) [@adams2007] across all **32 datasets bundled in the Alan Turing Institute TCPD benchmark** (`tests/run_tcpd_benchmark.py`: 31 univariate series plus `run_log` dim=2, 5 human annotators per series) using the exact official `f_measure` ($\text{margin} = 5$) and `covering` metrics [@vandenburg2020]:
 
 | Method (`N = 32` TCPD Series) | Mean F1 | Mean Precision | Mean Recall | Covering | `n >= 30` F1 (29) | Zero-Change FP (`bank`, `qc5`) | Mean $k$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -142,8 +142,15 @@ To measure out-of-sample generalization on independently curated real-world time
 | `Window-L2` (`ruptures`, BIC) | 0.729 | 0.860 | 0.698 | 0.665 | 0.712 | 1/2 | 1.56 |
 | `Binseg-L2` (`ruptures`, BIC) | 0.752 | 0.843 | 0.733 | 0.677 | 0.738 | 1/2 | 1.84 |
 | `PELT-L2` (`ruptures`, BIC) | 0.736 | 0.830 | 0.724 | 0.680 | 0.721 | 1/2 | 1.84 |
+| `BOCPD` (Adams & MacKay 2007) | 0.701 | 0.675 | 0.808 | 0.638 | 0.696 | 1/2 | 5.22 |
 
-`UNIVERSAL_LOG v7.9.3` achieves the **highest mean precision (`0.974` Multi-Regime; `1.000` Single A/B)** and **0/2 false alarms** on unanimous zero-change series (`bank`, `quality_control_5`, where all three L2 baselines trigger `1/2` false positive), while beating `PELT-RBF` in mean F1 (`0.721` vs `0.701`). Consistent with its falsification-first design, recall is more conservative (`0.607` vs `0.649–0.733`) on high-frequency or gradual shifts (`well_log`, `run_log`, `co2_canada`, and very short series $n \le 24$).
+`UNIVERSAL_LOG v7.9.3` achieves the **highest mean precision (`0.974` Multi-Regime; `1.000` Single A/B)** and **0/2 false alarms** on unanimous zero-change series (`bank`, `quality_control_5`, where all three L2 baselines and `BOCPD` trigger `1/2` false positive), while beating both `PELT-RBF` (`0.701`) and `BOCPD` (`0.701`, `mean k = 5.22`) in mean F1 (`0.721`, **Figure 6**). Consistent with its falsification-first design, recall is more conservative (`0.607` vs `0.649–0.808`) on high-frequency or gradual shifts (`well_log`, `run_log`, `co2_canada`, and very short series $n \le 24$).
+
+![External Alan Turing Institute TCPD Benchmark (32 Human-Annotated Real Series) vs ruptures and BOCPD.](figures/fig6_tcpd_benchmark.png)
+
+### Second External Streaming Benchmark: `numenta/NAB` (`N = 18` Official Streams, Zero Retuning)
+
+To evaluate robustness on raw uncompressed telemetry streams (`n = 1,882` to `22,695`), we benchmarked unmodified `v7.9.3` alongside `ruptures` (`Window-L2`, `Binseg-L2`, `PELT-L2`) and `BOCPD` across all **18 streams** spanning three complete `numenta/NAB` categories (`artificialNoAnomaly` [5], `artificialWithAnomaly` [6], `realKnownCause` [7], total `25` labeled anomaly windows) [@lavin2015] via `tests/run_nab_benchmark.py`: single-threshold **Grade A/B (`v7.9.3`) achieved `0/5` (0.0%) null false alarms** and **`1/1` (100.0%) break precision** (confirming `realKnownCause/rogue_agent_key_hold.csv`, while brief point spikes yielded conservative `1/25` window recall). Meanwhile, `detect_multi_regime()` (`v7.9.3`) recorded `10` false breaks (`3/5`) on purely periodic diurnal curves (`art_daily_no_noise`, `art_daily_small_noise`, `art_daily_perfect_square_wave`) versus **`84` (`Binseg-L2`/`PELT-L2`)** and **`110` (`BOCPD`)** false null breaks (`5/25` window recall vs `7/25` `Window-L2`), transparently exposing periodic diurnal harmonics in `detect_multi_regime()` as an explicit target for `v8.0.0`.
 
 # Software Availability, Citation, Testing, and Non-Claims
 

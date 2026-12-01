@@ -7,6 +7,7 @@ Figures produced:
   3. fig3_h0_iaaft_and_holdouts.png  — H0_UnionFind 26-series IAAFT study + 5-Holdout chronology
   4. fig4_real_case_studies.png      — 5 unseen external real-world series (CO2, GISTEMP, CH4, USGS M>=6, OWID)
   5. fig5_multi_regime_and_multivariate.png — Multi-regime SOTA vs ruptures + v7.8.0 Multivariate Cholesky surrogate
+  6. fig6_tcpd_benchmark.png         — External Alan Turing Institute TCPD benchmark (32 series: UL vs ruptures & BOCPD)
 
 Usage:
     python tools/generate_paper_figures.py
@@ -514,6 +515,90 @@ def make_fig5_multi_regime_and_multivariate() -> Path:
     return out
 
 
+def make_fig6_tcpd() -> Path:
+    """Visualize external 32-series Alan Turing Institute TCPD benchmark results."""
+    tcpd = json.loads((ROOT / "results/tcpd_benchmark/tcpd_summary.json").read_text(encoding="utf-8"))
+    rows = [r for r in tcpd["summary"] if r["method"] != "ul_combined"]
+
+    short_labels = {
+        "ul_multi_regime": "UL\n(Multi-Regime)",
+        "ul_single_ab": "UL\n(Single A/B)",
+        "pelt_rbf": "PELT-RBF\n(BIC)",
+        "window_l2": "Window-L2\n(BIC)",
+        "binseg_l2": "Binseg-L2\n(BIC)",
+        "pelt_l2": "PELT-L2\n(BIC)",
+        "bocpd": "BOCPD\n(Bayes)",
+    }
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.9), gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    # Panel (a): Precision, Recall, Mean F1 across all 32 human-annotated TCPD series
+    ax = axes[0]
+    labels = [short_labels.get(r["method"], r["label"]) for r in rows]
+    f1s = [r["mean_f1_all32"] for r in rows]
+    precs = [r["mean_precision_all32"] for r in rows]
+    recs = [r["mean_recall_all32"] for r in rows]
+
+    x = np.arange(len(rows))
+    w = 0.25
+    b_p = ax.bar(x - w, precs, width=w, color="#2e8b57", edgecolor="#222", linewidth=0.6, label="Mean Precision", zorder=3)
+    b_f = ax.bar(x, f1s, width=w, color="#1b4f72", edgecolor="#222", linewidth=0.6, label="Mean F1 (margin=5)", zorder=3)
+    b_r = ax.bar(x + w, recs, width=w, color="#64748b", edgecolor="#222", linewidth=0.6, label="Mean Recall", zorder=3)
+
+    for rect, val in zip(b_p, precs):
+        ax.text(rect.get_x() + rect.get_width() / 2, val + 0.015, f"{val:.2f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold")
+    for rect, val in zip(b_f, f1s):
+        ax.text(rect.get_x() + rect.get_width() / 2, val + 0.015, f"{val:.2f}", ha="center", va="bottom", fontsize=7.0)
+    for rect, val in zip(b_r, recs):
+        ax.text(rect.get_x() + rect.get_width() / 2, val + 0.015, f"{val:.2f}", ha="center", va="bottom", fontsize=7.0)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=8.0)
+    ax.set_ylim(0.0, 1.18)
+    ax.set_ylabel("TCPDBench Score (0 to 1)")
+    ax.set_title(f"(a) Alan Turing Institute TCPD ({tcpd['n_series']} Real Series, Zero Retuning)")
+    ax.grid(axis="y", alpha=0.25, zorder=1)
+    ax.legend(loc="upper right", ncol=3, fontsize=7.6, frameon=True)
+
+    # Panel (b): Break count parsimony vs human mean & unanimous zero-change false alarms
+    ax2 = axes[1]
+    mean_ks = [r["mean_k_predicted"] for r in rows]
+    zfps = [r["zero_change_fp_of_2"] for r in rows]
+    human_mean_k = float(np.mean([s["human_mean_breaks"] for s in tcpd["series"]]))
+
+    colors2 = ["#2e8b57" if fp == 0 else "#d9534f" for fp in zfps]
+    y_pos = np.arange(len(rows))
+    bars = ax2.barh(y_pos, mean_ks, height=0.58, color=colors2, edgecolor="#222", linewidth=0.6, zorder=3)
+    ax2.axvline(human_mean_k, color="#1b4f72", linestyle="--", linewidth=1.4, zorder=4, label=f"Human Mean ({human_mean_k:.2f})")
+
+    for bar, mk, fp in zip(bars, mean_ks, zfps):
+        ax2.text(
+            mk + 0.09,
+            bar.get_y() + bar.get_height() / 2,
+            f"k={mk:.2f}  |  zero-FP: {fp}/2",
+            va="center",
+            ha="left",
+            fontsize=7.6,
+            fontweight="bold" if fp == 0 else "normal",
+            color="#14532d" if fp == 0 else "#7f1d1d",
+        )
+
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels([lbl.replace("\n", " ") for lbl in labels], fontsize=8.0)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0.0, max(mean_ks) * 1.52)
+    ax2.set_xlabel("Mean Predicted Breakpoints per Series")
+    ax2.set_title("(b) Break Parsimony & Unanimous Zero-Change FP (bank, qc5)")
+    ax2.grid(axis="x", alpha=0.25, zorder=1)
+    ax2.legend(loc="upper right", fontsize=7.8, frameon=True)
+
+    fig.tight_layout()
+    out = FIG_DIR / "fig6_tcpd_benchmark.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_ASSETS.mkdir(parents=True, exist_ok=True)
@@ -523,6 +608,7 @@ def main() -> None:
         make_fig3_h0_and_holdouts(),
         make_fig4_case_studies(),
         make_fig5_multi_regime_and_multivariate(),
+        make_fig6_tcpd(),
     ]
     for p in outs:
         shutil.copy2(p, DOCS_ASSETS / p.name)

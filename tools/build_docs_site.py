@@ -113,6 +113,8 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
     ft = json.loads(ft_path.read_text(encoding="utf-8")) if ft_path.exists() else {}
     tcpd_path = ROOT / "results/tcpd_benchmark/tcpd_summary.json"
     tcpd = json.loads(tcpd_path.read_text(encoding="utf-8")) if tcpd_path.exists() else {}
+    nab_path = ROOT / "results/nab_benchmark/nab_summary.json"
+    nab = json.loads(nab_path.read_text(encoding="utf-8")) if nab_path.exists() else {}
 
     ul_sota = sota["summary"][0]
     agg_null = mc["aggregate_null"]
@@ -210,6 +212,21 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
             f"<td><code>{_esc(f1g_s)}</code></td>"
             f"<td><code>{_esc(r['zero_change_fp_of_2'])}/2</code></td>"
             f"<td><code>{_esc(mk_s)}</code></td>"
+            f"</tr>"
+        )
+
+    nab_rows = []
+    for r in nab.get("summary", []):
+        is_ul = str(r.get("method", "")).startswith("ul_")
+        lbl_html = f"<strong>{_esc(r['label'])}</strong>" if is_ul else _esc(r["label"])
+        nab_rows.append(
+            f"<tr>"
+            f"<td>{lbl_html}</td>"
+            f"<td><code>{r['null_fp_streams']}/{r['null_streams']}</code> ({100.0 * r['null_fpr']:.1f}%, {r['null_total_breaks']} brks)</td>"
+            f"<td><code>{r['pos_hit_streams']}/{r['pos_streams']}</code> ({100.0 * r['stream_tpr']:.1f}%)</td>"
+            f"<td><code>{r['hit_windows']}/{r['total_windows']}</code> ({100.0 * r['window_recall']:.1f}%)</td>"
+            f"<td><code>{r['true_preds']}/{r['total_preds']}</code> ({100.0 * r['break_precision']:.1f}%)</td>"
+            f"<td><strong>{r['window_f1']:.3f}</strong></td>"
             f"</tr>"
         )
 
@@ -429,6 +446,10 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
   <section>
     <h2>Publication Figures (300 DPI, Generated Directly from Verified Outputs)</h2>
     <div class="fig-grid">
+      <figure class="fig-card">
+        <img src="assets/fig6_tcpd_benchmark.png" alt="External TCPD 32-series benchmark vs ruptures and BOCPD">
+        <figcaption><strong>Figure 6 — External Alan Turing Institute TCPD Benchmark (32 real series):</strong> Precision, F1, Recall, break parsimony, and unanimous zero-change false positives vs <code>ruptures</code> and Bayesian Online Changepoint Detection (<code>BOCPD</code>, Adams &amp; MacKay 2007).</figcaption>
+      </figure>
       <figure class="fig-card">
         <img src="assets/fig5_multi_regime_and_multivariate.png" alt="Multi-Regime SOTA vs ruptures and v7.8.0 Multivariate Cholesky Calibration">
         <figcaption><strong>Figure 5 (v7.8.0) — Multi-Regime SOTA vs <code>ruptures</code> &amp; Multivariate Cholesky Falsification:</strong> Head-to-head 240-run multi-regime comparison against PELT-RBF, Window-L2, Binseg-L2, and PELT-L2 (left) and 240-run Cholesky-coupled multivariate surrogate calibration (right).</figcaption>
@@ -696,6 +717,26 @@ def build_index_html(reports: List[Dict[str, str]]) -> str:
       </thead>
       <tbody>
         {"".join(tcpd_rows)}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Second External Streaming Benchmark (<code>numenta/NAB</code>, MIT, N = 18 Official Streams)</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-top:-6px;">Evaluated unmodified (<code>mode="fast"</code>, zero retuning) directly on raw uncompressed CSV streams across 3 complete <a href="https://github.com/numenta/NAB" target="_blank" rel="noopener">numenta/NAB</a> folders (<code>artificialNoAnomaly</code> [5], <code>artificialWithAnomaly</code> [6], <code>realKnownCause</code> [7], 25 labeled windows). Single-threshold <strong>Grade A/B</strong> achieves <strong>0/5 (0.0%)</strong> null false alarms and <strong>1/1 (100.0%)</strong> break precision, whereas <code>Multi-Regime v7.9.3</code> fires 10 breaks across periodic diurnal waves (vs 84 for L2 and 110 for <code>BOCPD</code>) — explicitly motivating diurnal periodicity handling in <code>v8.0.0</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>NoAnomaly Null FPR (5)</th>
+          <th>Stream Hit (13)</th>
+          <th>Window Recall (25)</th>
+          <th>Break Precision</th>
+          <th>Window F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(nab_rows)}
       </tbody>
     </table>
   </section>

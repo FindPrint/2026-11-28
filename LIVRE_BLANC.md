@@ -37,7 +37,7 @@
 | **Voie 2 (`v7.1.5` socle P1–P8)** | 1 789 lignes (111.0 Ko) | `tracks/voie_2_socle_p1_p8_v7.1.5/UNIVERSAL_LOG_v7.1.5_universal.py` · `525d625eb707` |
 | **Voie 3 — Monolithe `.py`** | 8 172 lignes (341.5 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.3_universal.py` · `b5de89f180f3` |
 | **Voie 3 — Monolithe `.ipynb`** | notebook JSON (420.9 Ko) | `monoliths/UNIVERSAL_LOG_v7.9.3_universal.ipynb` · `3f5e97857d4e` |
-| **Suite de tests & benchmarks** | 40 scripts (12 fichiers `pytest`) | `tests/` |
+| **Suite de tests & benchmarks** | 41 scripts (12 fichiers `pytest`) | `tests/` |
 | **Outils de build & audit** | 9 scripts | `build_docs_site.py, build_monolith.py, build_notebook.py, build_preprint_pdf.py, check_docs_links.py, compare_tracks.py, generate_paper_figures.py, make_manifest.py, sync_whitepaper.py` |
 | **Jeux synthétiques (`datasets/`)** | 9 CSV | Benchmark synthétique contrôlé |
 | **Jeux réels (`datasets_real/`)** | 20 CSV | Corpus empirique multi-domaines (+ occupancy) |
@@ -478,6 +478,7 @@ pytest -v && python -m universal_log --self-test
 <!-- CHANGELOG:START -->
 | Date (UTC) | Version | Événement vérifié |
 |---|---|---|
+| `2026-12-01 02:17 UTC` | `v7.9.3` | Add Figure 6 (TCPD + BOCPD), Numenta NAB 18-stream external benchmark, and verified v7.9.3 Colab notebooks |
 | `2026-11-30 10:48 UTC` | `v7.9.3` | Durcissement v7.9.3 de detect_multi_regime() : control=x_span dans _local_linear_at_cut, hypothese nulle quadratique centree H0_quad sur x_span (|rho|>=0.80) et substituts pipeline-apparies vol_arima_0_1_0 / vol_arima_1_1_0 / vol_ar1 lorsque volatility_shift est actif. SOTA 240 runs : 3.1% (>=1) et 0.0% (>=2, 0/160) vs 45-87% ruptures, 910 trajectoires : 1/910 bascule (mr::random_walk::13 2->0), 13e holdout SHA-256 4e3cdac->f701187 (28/28 SHA-256 intacts, 12/13 criteres, 0/6 NEG A/B & 0/6 NEG MR portant le cumul a 0/51 sur 12 cohortes post-v7.3.1, escalier h13_pos_08 conserve Grade C mono-seuil et k=2 en MR). |
 | `2026-11-29 21:25 UTC` | `v7.9.2` | Release candidate v7.9.2 : within_regime_ar1() sur axe physique (two_lines_x retenu face a continuous_hinge_x et row_index : 70/70 vs 64/70 vs 45/70, meme 1/130 negatif, 0/910 diff vs v7.9.1) + garde-fou numerique IEEE-754 (centrage et seuil relatif 1000*eps*scale : charniere sans bruit exacte a 310,0 avec constantes 0..+1e9, bruit 1e-5 preserve), 11e holdout candidat 8ceec6d conserve intact (10/12), 12e holdout final 2da6e2c->477eaa4 (26/26 SHA-256 intacts, 13/13, 0/6 NEG portant le cumul a 0/45 sur 11 cohortes post-v7.3.1), durcissement multi_regime sur volatility_shift et courbes lisses reserve a v7.9.3. |
 | `2026-11-29 19:29 UTC` | `v7.9.1` | Release candidate v7.9.1 : walk_forward strictement causal sur prefixe passe (a effectif retenu fixe apres filtrage NaN), selection L7 pre-holdout (segment_boundary_scope=pre_holdout_prefix_only, motif_selection_scope=pre_holdout_segments_only), 910 trajectoires (3/210 nuls inchanges, 129->127/220 signaux A/B), 10e holdout 2 commits 9cfa945->2fb1517 (27/27 SHA-256 intacts, 13/14 criteres, 0/4 NEG portant le cumul a 0/33 sur 9 cohortes, echec h10_pos_08 conserve tel quel et diagnostique pour v7.9.2 via detrending par indice de ligne dans within_regime_ar1). |

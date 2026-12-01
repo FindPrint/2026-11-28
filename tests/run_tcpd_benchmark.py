@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """External Human-Annotated Benchmark — Turing Change Point Dataset (TCPD, 32 Series).
 
-Evaluates unmodified UNIVERSAL_LOG v7.9.3 against ruptures baselines (PELT-RBF,
-Window-L2, Binseg-L2, PELT-L2) across the 32 official JSON datasets bundled in
-alan-turing-institute/TCPD (van den Burg & Williams, 2020, arXiv:2003.06222),
-using the exact official F1-measure (margin=5) and Covering metrics from TCPDBench.
+Evaluates unmodified UNIVERSAL_LOG against Bayesian Online Changepoint Detection
+(BOCPD; Adams & MacKay, 2007) and ruptures baselines (PELT-RBF, Window-L2, Binseg-L2,
+PELT-L2) across the 32 official JSON datasets bundled in alan-turing-institute/TCPD
+(van den Burg & Williams, 2020, arXiv:2003.06222), using the exact official F1-measure
+(margin=5) and Covering metrics from TCPDBench.
 
-Zero gate retuning, zero post-hoc adjustments: UNIVERSAL_LOG v7.9.3 runs with default
+Zero gate retuning, zero post-hoc adjustments: UNIVERSAL_LOG runs with default
 mode="fast" directly on each raw series.
 """
 
@@ -168,6 +169,85 @@ def _run_ruptures(mat: np.ndarray, kept_idx: np.ndarray, method: str) -> List[in
     return [int(kept_idx[b]) for b in bkps[:-1] if 1 <= b < n_clean]
 
 
+def run_bocpd_adams_mackay(
+    mat: np.ndarray,
+    kept_idx: np.ndarray,
+    hazard_lambda: float = 100.0,
+    kappa0: float = 1.0,
+    alpha0: float = 1.0,
+    beta0: float = 1.0,
+    prune_eps: float = 1e-6,
+) -> List[int]:
+    """Adams & MacKay (2007) exact conjugate Normal-Inverse-Gamma BOCPD with MAP backtracking."""
+    from scipy.special import gammaln
+
+    n_clean, d = mat.shape
+    if n_clean < 12:
+        return []
+    z = np.empty_like(mat, dtype=float)
+    for col in range(d):
+        v = mat[:, col]
+        sd = float(np.std(v))
+        z[:, col] = (v - float(np.mean(v))) / sd if sd > 1e-12 else 0.0
+
+    h = 1.0 / max(hazard_lambda, 2.0)
+    mu0 = 0.0
+    rls = np.array([0], dtype=int)
+    probs = np.array([1.0], dtype=float)
+    mu = np.full((1, d), mu0, dtype=float)
+    kappa = np.full((1, d), kappa0, dtype=float)
+    alpha = np.full((1, d), alpha0, dtype=float)
+    beta = np.full((1, d), beta0, dtype=float)
+    map_rls = np.zeros(n_clean, dtype=int)
+
+    for t in range(n_clean):
+        x = z[t]
+        df = 2.0 * alpha
+        scale2 = beta * (kappa + 1.0) / (alpha * kappa)
+        diff = x[None, :] - mu
+        log_pred = (
+            gammaln((df + 1.0) / 2.0)
+            - gammaln(df / 2.0)
+            - 0.5 * np.log(df * math.pi * scale2)
+            - ((df + 1.0) / 2.0) * np.log1p((diff * diff) / (df * scale2))
+        )
+        pred = np.exp(np.clip(np.sum(log_pred, axis=1), -60.0, 20.0))
+        growth = probs * pred * (1.0 - h)
+        cp_prob = float(np.sum(probs * pred * h))
+        new_probs = np.concatenate(([cp_prob], growth))
+        s = float(np.sum(new_probs))
+        new_probs = new_probs / s if s > 0.0 else np.eye(1, len(new_probs))[0]
+        new_rls = np.concatenate(([0], rls + 1))
+
+        kappa_next = kappa + 1.0
+        mu_next = (kappa * mu + x[None, :]) / kappa_next
+        alpha_next = alpha + 0.5
+        beta_next = beta + 0.5 * kappa * ((x[None, :] - mu) ** 2) / kappa_next
+
+        mu = np.vstack((np.full((1, d), mu0), mu_next))
+        kappa = np.vstack((np.full((1, d), kappa0), kappa_next))
+        alpha = np.vstack((np.full((1, d), alpha0), alpha_next))
+        beta = np.vstack((np.full((1, d), beta0), beta_next))
+        rls, probs = new_rls, new_probs
+
+        keep = (rls == 0) | (probs > prune_eps)
+        if int(np.sum(keep)) < len(probs):
+            rls, probs = rls[keep], probs[keep]
+            probs /= float(np.sum(probs))
+            mu, kappa, alpha, beta = mu[keep], kappa[keep], alpha[keep], beta[keep]
+
+        map_rls[t] = int(rls[int(np.argmax(probs))])
+
+    cps: List[int] = []
+    idx = n_clean - 1
+    while idx > 0:
+        cp = idx - int(map_rls[idx])
+        if 3 <= cp < n_clean - 3:
+            cps.append(int(kept_idx[cp]))
+        idx = cp - 1
+    return sorted(set(cps))
+
+
 def _clean_series_df(d: Dict[str, Any]) -> Tuple[pd.DataFrame, np.ndarray, np.ndarray]:
     n_obs = int(d["n_obs"])
     t_arr = np.arange(n_obs, dtype=float)
@@ -203,6 +283,7 @@ def main() -> None:
         ("window_l2", "Window-L2 (ruptures, BIC)"),
         ("binseg_l2", "Binseg-L2 (ruptures, BIC)"),
         ("pelt_l2", "PELT-L2 (ruptures, BIC)"),
+        ("bocpd", "BOCPD (Adams & MacKay 2007)"),
     ]
 
     per_series: List[Dict[str, Any]] = []
@@ -249,6 +330,7 @@ def main() -> None:
                 "window_l2": _run_ruptures(mat_clean, kept_idx, "window_l2"),
                 "binseg_l2": _run_ruptures(mat_clean, kept_idx, "binseg_l2"),
                 "pelt_l2": _run_ruptures(mat_clean, kept_idx, "pelt_l2"),
+                "bocpd": run_bocpd_adams_mackay(mat_clean, kept_idx),
             }
 
             is_unanimous_zero = all(len(v) == 0 for v in ann.values())
